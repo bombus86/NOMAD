@@ -1,0 +1,41 @@
+<Project>
+
+  <!--
+    Єдине джерело версії NOMAD ВІ 2.1 — VERSION.txt у корені проєкту.
+    Версія має бути числовою (наприклад 2.1.0).
+  -->
+  <PropertyGroup>
+    <NomadVersionFile>$(MSBuildThisFileDirectory)VERSION.txt</NomadVersionFile>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="Exists('$(NomadVersionFile)')">
+    <NomadVersion>$([System.IO.File]::ReadAllText('$(NomadVersionFile)').Trim())</NomadVersion>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(NomadVersion)' == ''">
+    <NomadVersion>0.0.0</NomadVersion>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <Version>$(NomadVersion)</Version>
+    <AssemblyVersion>$(NomadVersion).0</AssemblyVersion>
+    <FileVersion>$(NomadVersion).0</FileVersion>
+    <InformationalVersion>$(NomadVersion)</InformationalVersion>
+    <Product>NOMAD ВІ</Product>
+    <Company>NOMAD</Company>
+    <Copyright>NOMAD</Copyright>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <NomadEdition>2.1</NomadEdition>
+    <NomadRevision>EMBEDDING-01</NomadRevision>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AssemblyMetadata Include="NomadEdition" Value="$(NomadEdition)" />
+    <AssemblyMetadata Include="NomadRevision" Value="$(NomadRevision)" />
+  </ItemGroup>
+
+</Project>

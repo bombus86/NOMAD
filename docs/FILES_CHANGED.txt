@@ -1,0 +1,98 @@
+NOMAD ВІ 2.1 — FOUNDATION-01: перелік створених і змінених файлів
+Робочий каталог: D:\NOMAD AI CHAT\NOMAD\
+Дата: 2026-12-17 (UTC+02:00)
+Позначки: NEW — створено; FIX — створено й виправлено під час циклів перевірки; GEN — генерується/службове.
+Старий проєкт D:\NOMAD AI CHAT\NOMAD AI\ — НЕ ЗМІНЮВАВСЯ (22 165 файлів, 0 розбіжностей із відбитком).
+
+== Корінь проєкту ==
+NEW  .gitignore
+NEW  BACKLOG.md
+NEW  Directory.Build.props
+NEW  Nomad.slnx
+FIX  Start.bat                      (Цикл 2: прибрано неекрановані дужки в echo, CRLF)
+FIX  Start-Dev.bat                  (Цикл 2: CRLF)
+FIX  Start.ps1                      (Цикл 2: CRLF + UTF-8 BOM для PowerShell 5.1)
+NEW  VERSION.txt                    (2.1.0)
+NEW  nomad.root
+NEW  start.sh
+NEW  start-dev.sh
+
+== config/ ==
+NEW  config/nomad.json              (без секретів; authToken — порожня заглушка)
+GEN  config/nomad.local.json        (створено під час першого запуску; 48-hex api.authToken; у .gitignore; не входить у portable-архів)
+
+== docs/ ==
+NEW  docs/NOMAD_DEV_LOG.md
+NEW  docs/ERRORS.md
+NEW  docs/ERRORS-DEV.md
+NEW  docs/REPORT.md
+NEW  docs/FILES_CHANGED.txt         (цей файл)
+NEW  docs/TEST_RESULTS.md
+NEW  docs/CURRENT_STATE.md          (TRANSITION-01, створено раніше)
+NEW  docs/REUSE_MAP.md              (TRANSITION-01, створено раніше)
+NEW  docs/REPLACEMENT_LIST.md       (TRANSITION-01, створено раніше)
+NEW  docs/MIGRATION_PLAN.md         (TRANSITION-01, створено раніше)
+NEW  docs/BACKUP_MANIFEST.md        (TRANSITION-01, створено раніше)
+NEW  docs/specs/**                  (47 файлів і 5 каталогів, розпаковано з NOMAD_VI_TZ_SPECIFICATIONS_2.1.zip, без змін)
+
+== src/Nomad.Core ==
+NEW  src/Nomad.Core/Nomad.Core.csproj
+NEW  src/Nomad.Core/NomadInfo.cs
+NEW  src/Nomad.Core/NomadPaths.cs
+FIX  src/Nomad.Core/Errors/NomadError.cs                (додано код NOMAD_CLI_INVALID_ARGUMENT)
+NEW  src/Nomad.Core/Configuration/NomadConfig.cs
+NEW  src/Nomad.Core/Logging/NomadLogger.cs
+NEW  src/Nomad.Core/Security/PathGuard.cs
+NEW  src/Nomad.Core/Security/PromptGuard.cs
+NEW  src/Nomad.Core/Security/SecretRedactor.cs
+NEW  src/Nomad.Core/Resources/ResourcePolicy.cs
+NEW  src/Nomad.Core/Storage/NomadDatabase.cs
+
+== src/Nomad.Chat ==
+NEW  src/Nomad.Chat/Nomad.Chat.csproj
+NEW  src/Nomad.Chat/ChatModule.cs
+
+== src/Nomad.Ai ==
+NEW  src/Nomad.Ai/Nomad.Ai.csproj
+NEW  src/Nomad.Ai/AiContracts.cs
+
+== src/Nomad.Api ==
+NEW  src/Nomad.Api/Nomad.Api.csproj
+NEW  src/Nomad.Api/Contracts.cs
+NEW  src/Nomad.Api/PlatformProfile.cs
+NEW  src/Nomad.Api/NomadApplication.cs
+FIX  src/Nomad.Api/SystemStatusService.cs               (виправлено імена властивостей ConfigLoadResult)
+NEW  src/Nomad.Api/NomadApiHost.cs
+
+== src/Nomad.Cli ==
+NEW  src/Nomad.Cli/Nomad.Cli.csproj
+NEW  src/Nomad.Cli/Program.cs
+FIX  src/Nomad.Cli/CliRenderer.cs                       (Цикл 2: ReserveLabel — «ок»/«порушено» замість True/False)
+
+== tests/Nomad.Tests ==
+NEW  tests/Nomad.Tests/Nomad.Tests.csproj
+NEW  tests/Nomad.Tests/AssemblyInfo.cs
+NEW  tests/Nomad.Tests/TestWorkspace.cs
+NEW  tests/Nomad.Tests/RootDiscoveryTests.cs
+FIX  tests/Nomad.Tests/ConfigTests.cs                   (виправлено імена властивостей і хибну перевірку authToken)
+NEW  tests/Nomad.Tests/DatabaseTests.cs
+NEW  tests/Nomad.Tests/SecurityTests.cs
+NEW  tests/Nomad.Tests/ApiIntegrationTests.cs
+
+== tools/ ==
+FIX  tools/build-portable.ps1       (CRLF + UTF-8 BOM)
+NEW  tools/build-portable.sh
+
+== web/ ==
+NEW  web/index.html
+
+== Генероване / службове (не вихідний код, у .gitignore або похідне збірки) ==
+GEN  app/                           (self-contained публікація win-x64, ≈109 МБ; створюється tools/build-portable.*)
+GEN  src/*/bin/, src/*/obj/, tests/Nomad.Tests/bin/, tests/Nomad.Tests/obj/
+GEN  data/nomad.db                  (нова БД, схема v1)
+GEN  data/logs/nomad-20261217.log   (runtime-журнал)
+GEN  data/backups/                  (порожньо; резервні копії з'являться перед міграціями наявної БД)
+
+== Поза проєктом (тимчасове, видалено після перевірок) ==
+TMP  C:\Users\bombu\WorkBuddy AI\2026-12-17-23-22-26\_work\   (перевірочний харнес Cycle 1/2 та результати)
+TMP  %TEMP%\nomad-cycle1\                                      (тимчасові корені для перевірки root discovery)

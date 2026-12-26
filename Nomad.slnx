@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Nomad.Core/Nomad.Core.csproj" />
+    <Project Path="src/Nomad.Chat/Nomad.Chat.csproj" />
+    <Project Path="src/Nomad.Ai/Nomad.Ai.csproj" />
+    <Project Path="src/Nomad.Api/Nomad.Api.csproj" />
+    <Project Path="src/Nomad.Cli/Nomad.Cli.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Nomad.Tests/Nomad.Tests.csproj" />
+  </Folder>
+</Solution>

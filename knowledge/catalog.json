@@ -1,0 +1,4033 @@
+[
+  {
+    "id": "KB-PROGRAMMING-M-01",
+    "title": "Основи програмування",
+    "kind": "MANUALS",
+    "topic": "Програмування",
+    "language": "uk",
+    "path": "MANUALS/programming/KB-PROGRAMMING-M-01.md",
+    "related": [
+      "KB-PROGRAMMING-M-02",
+      "KB-PROGRAMMING-M-03",
+      "KB-PROGRAMMING-W-01"
+    ],
+    "reference": "https://docs.python.org/3/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-PROGRAMMING-M-02",
+    "title": "Структури даних та алгоритми",
+    "kind": "MANUALS",
+    "topic": "Програмування",
+    "language": "uk",
+    "path": "MANUALS/programming/KB-PROGRAMMING-M-02.md",
+    "related": [
+      "KB-PROGRAMMING-M-01",
+      "KB-PROGRAMMING-M-03",
+      "KB-PROGRAMMING-W-01"
+    ],
+    "reference": "https://docs.python.org/3/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-PROGRAMMING-M-03",
+    "title": "Git і перевірка змін",
+    "kind": "MANUALS",
+    "topic": "Програмування",
+    "language": "uk",
+    "path": "MANUALS/programming/KB-PROGRAMMING-M-03.md",
+    "related": [
+      "KB-PROGRAMMING-M-01",
+      "KB-PROGRAMMING-M-02",
+      "KB-PROGRAMMING-W-01"
+    ],
+    "reference": "https://docs.python.org/3/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-PROGRAMMING-F-01",
+    "title": "Що обрати список чи словник?",
+    "kind": "FAQ",
+    "topic": "Програмування",
+    "language": "uk",
+    "path": "FAQ/programming/KB-PROGRAMMING-F-01.md",
+    "related": [
+      "KB-PROGRAMMING-M-01",
+      "KB-PROGRAMMING-M-02",
+      "KB-PROGRAMMING-M-03"
+    ],
+    "reference": "https://docs.python.org/3/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "List or dictionary which to choose?",
+      "Что выбрать список или словарь?",
+      "Як вибрати між списком і словником?"
+    ]
+  },
+  {
+    "id": "KB-PROGRAMMING-F-02",
+    "title": "Як перевірити зміни в Git?",
+    "kind": "FAQ",
+    "topic": "Програмування",
+    "language": "uk",
+    "path": "FAQ/programming/KB-PROGRAMMING-F-02.md",
+    "related": [
+      "KB-PROGRAMMING-M-01",
+      "KB-PROGRAMMING-M-02",
+      "KB-PROGRAMMING-M-03"
+    ],
+    "reference": "https://docs.python.org/3/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "How to check Git changes?",
+      "Как проверить изменения в Git?",
+      "Як подивитися незбережені зміни Git?"
+    ]
+  },
+  {
+    "id": "KB-PROGRAMMING-F-03",
+    "title": "Навіщо потрібні модульні тести?",
+    "kind": "FAQ",
+    "topic": "Програмування",
+    "language": "uk",
+    "path": "FAQ/programming/KB-PROGRAMMING-F-03.md",
+    "related": [
+      "KB-PROGRAMMING-M-01",
+      "KB-PROGRAMMING-M-02",
+      "KB-PROGRAMMING-M-03"
+    ],
+    "reference": "https://docs.python.org/3/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Why use unit tests?",
+      "Зачем нужны модульные тесты?",
+      "Для чого тестувати окремі функції?"
+    ]
+  },
+  {
+    "id": "KB-PROGRAMMING-W-01",
+    "title": "HTTP API",
+    "kind": "WIKI",
+    "topic": "Програмування",
+    "language": "uk",
+    "path": "WIKI/programming/KB-PROGRAMMING-W-01.md",
+    "related": [
+      "KB-PROGRAMMING-M-01",
+      "KB-PROGRAMMING-M-02",
+      "KB-PROGRAMMING-M-03"
+    ],
+    "reference": "https://docs.python.org/3/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-PROGRAMMING-W-02",
+    "title": "SQL і транзакції",
+    "kind": "WIKI",
+    "topic": "Програмування",
+    "language": "uk",
+    "path": "WIKI/programming/KB-PROGRAMMING-W-02.md",
+    "related": [
+      "KB-PROGRAMMING-M-01",
+      "KB-PROGRAMMING-M-02",
+      "KB-PROGRAMMING-M-03"
+    ],
+    "reference": "https://docs.python.org/3/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-PROGRAMMING-P-01",
+    "title": "Перевірка змін перед комітом",
+    "kind": "PROCEDURES",
+    "topic": "Програмування",
+    "language": "uk",
+    "path": "PROCEDURES/programming/KB-PROGRAMMING-P-01.md",
+    "related": [
+      "KB-PROGRAMMING-M-01",
+      "KB-PROGRAMMING-M-02",
+      "KB-PROGRAMMING-M-03"
+    ],
+    "reference": "https://docs.python.org/3/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-PROGRAMMING-G-01",
+    "title": "Терміни: Програмування",
+    "kind": "GLOSSARY",
+    "topic": "Програмування",
+    "language": "uk",
+    "path": "GLOSSARY/programming/KB-PROGRAMMING-G-01.md",
+    "related": [
+      "KB-PROGRAMMING-M-01",
+      "KB-PROGRAMMING-M-02",
+      "KB-PROGRAMMING-M-03"
+    ],
+    "reference": "https://docs.python.org/3/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-PROGRAMMING-F-04",
+    "title": "Що таке цикл?",
+    "kind": "FAQ",
+    "topic": "Програмування",
+    "language": "uk",
+    "path": "FAQ/programming/KB-PROGRAMMING-F-04.md",
+    "related": [
+      "KB-PROGRAMMING-M-01",
+      "KB-PROGRAMMING-M-02",
+      "KB-PROGRAMMING-M-03"
+    ],
+    "reference": "https://docs.python.org/3/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Що робить for або while?"
+    ]
+  },
+  {
+    "id": "KB-PROGRAMMING-F-05",
+    "title": "Що робить параметризований SQL-запит?",
+    "kind": "FAQ",
+    "topic": "Програмування",
+    "language": "uk",
+    "path": "FAQ/programming/KB-PROGRAMMING-F-05.md",
+    "related": [
+      "KB-PROGRAMMING-M-01",
+      "KB-PROGRAMMING-M-02",
+      "KB-PROGRAMMING-M-03"
+    ],
+    "reference": "https://docs.python.org/3/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Як захистити SQL запит від ін’єкції?"
+    ]
+  },
+  {
+    "id": "KB-PROGRAMMING-R-01",
+    "title": "Швидкий довідник: Програмування",
+    "kind": "REFERENCE",
+    "topic": "Програмування",
+    "language": "uk",
+    "path": "REFERENCE/programming/KB-PROGRAMMING-R-01.md",
+    "related": [
+      "KB-PROGRAMMING-M-01",
+      "KB-PROGRAMMING-M-02",
+      "KB-PROGRAMMING-M-03"
+    ],
+    "reference": "https://docs.python.org/3/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-SYSADMIN-M-01",
+    "title": "Діагностика мережі",
+    "kind": "MANUALS",
+    "topic": "Системне адміністрування",
+    "language": "uk",
+    "path": "MANUALS/sysadmin/KB-SYSADMIN-M-01.md",
+    "related": [
+      "KB-SYSADMIN-M-02",
+      "KB-SYSADMIN-M-03",
+      "KB-SYSADMIN-W-01"
+    ],
+    "reference": "https://learn.microsoft.com/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-SYSADMIN-M-02",
+    "title": "Резервне копіювання та відновлення",
+    "kind": "MANUALS",
+    "topic": "Системне адміністрування",
+    "language": "uk",
+    "path": "MANUALS/sysadmin/KB-SYSADMIN-M-02.md",
+    "related": [
+      "KB-SYSADMIN-M-01",
+      "KB-SYSADMIN-M-03",
+      "KB-SYSADMIN-W-01"
+    ],
+    "reference": "https://learn.microsoft.com/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-SYSADMIN-M-03",
+    "title": "Служби та журнали серверів",
+    "kind": "MANUALS",
+    "topic": "Системне адміністрування",
+    "language": "uk",
+    "path": "MANUALS/sysadmin/KB-SYSADMIN-M-03.md",
+    "related": [
+      "KB-SYSADMIN-M-01",
+      "KB-SYSADMIN-M-02",
+      "KB-SYSADMIN-W-01"
+    ],
+    "reference": "https://learn.microsoft.com/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-SYSADMIN-F-01",
+    "title": "Як відрізнити проблему DNS від мережі?",
+    "kind": "FAQ",
+    "topic": "Системне адміністрування",
+    "language": "uk",
+    "path": "FAQ/sysadmin/KB-SYSADMIN-F-01.md",
+    "related": [
+      "KB-SYSADMIN-M-01",
+      "KB-SYSADMIN-M-02",
+      "KB-SYSADMIN-M-03"
+    ],
+    "reference": "https://learn.microsoft.com/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "How to distinguish DNS from a network problem?",
+      "Как отличить проблему DNS от сети?",
+      "Як перевірити DNS на сервері?"
+    ]
+  },
+  {
+    "id": "KB-SYSADMIN-F-02",
+    "title": "Чи достатньо однієї резервної копії?",
+    "kind": "FAQ",
+    "topic": "Системне адміністрування",
+    "language": "uk",
+    "path": "FAQ/sysadmin/KB-SYSADMIN-F-02.md",
+    "related": [
+      "KB-SYSADMIN-M-01",
+      "KB-SYSADMIN-M-02",
+      "KB-SYSADMIN-M-03"
+    ],
+    "reference": "https://learn.microsoft.com/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Is one backup enough?",
+      "Достаточно ли одной резервной копии?",
+      "Як перевірити резервну копію?"
+    ]
+  },
+  {
+    "id": "KB-SYSADMIN-F-03",
+    "title": "Де шукати помилки служби Linux?",
+    "kind": "FAQ",
+    "topic": "Системне адміністрування",
+    "language": "uk",
+    "path": "FAQ/sysadmin/KB-SYSADMIN-F-03.md",
+    "related": [
+      "KB-SYSADMIN-M-01",
+      "KB-SYSADMIN-M-02",
+      "KB-SYSADMIN-M-03"
+    ],
+    "reference": "https://learn.microsoft.com/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Where are Linux service errors logged?",
+      "Где искать ошибки службы Linux?",
+      "Де подивитися журнал служби Linux?"
+    ]
+  },
+  {
+    "id": "KB-SYSADMIN-W-01",
+    "title": "DNS і DHCP",
+    "kind": "WIKI",
+    "topic": "Системне адміністрування",
+    "language": "uk",
+    "path": "WIKI/sysadmin/KB-SYSADMIN-W-01.md",
+    "related": [
+      "KB-SYSADMIN-M-01",
+      "KB-SYSADMIN-M-02",
+      "KB-SYSADMIN-M-03"
+    ],
+    "reference": "https://learn.microsoft.com/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-SYSADMIN-W-02",
+    "title": "Віртуалізація і контейнери",
+    "kind": "WIKI",
+    "topic": "Системне адміністрування",
+    "language": "uk",
+    "path": "WIKI/sysadmin/KB-SYSADMIN-W-02.md",
+    "related": [
+      "KB-SYSADMIN-M-01",
+      "KB-SYSADMIN-M-02",
+      "KB-SYSADMIN-M-03"
+    ],
+    "reference": "https://learn.microsoft.com/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-SYSADMIN-P-01",
+    "title": "Діагностика недоступного сервісу",
+    "kind": "PROCEDURES",
+    "topic": "Системне адміністрування",
+    "language": "uk",
+    "path": "PROCEDURES/sysadmin/KB-SYSADMIN-P-01.md",
+    "related": [
+      "KB-SYSADMIN-M-01",
+      "KB-SYSADMIN-M-02",
+      "KB-SYSADMIN-M-03"
+    ],
+    "reference": "https://learn.microsoft.com/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-SYSADMIN-G-01",
+    "title": "Терміни: Системне адміністрування",
+    "kind": "GLOSSARY",
+    "topic": "Системне адміністрування",
+    "language": "uk",
+    "path": "GLOSSARY/sysadmin/KB-SYSADMIN-G-01.md",
+    "related": [
+      "KB-SYSADMIN-M-01",
+      "KB-SYSADMIN-M-02",
+      "KB-SYSADMIN-M-03"
+    ],
+    "reference": "https://learn.microsoft.com/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-SYSADMIN-F-04",
+    "title": "Що таке RTO?",
+    "kind": "FAQ",
+    "topic": "Системне адміністрування",
+    "language": "uk",
+    "path": "FAQ/sysadmin/KB-SYSADMIN-F-04.md",
+    "related": [
+      "KB-SYSADMIN-M-01",
+      "KB-SYSADMIN-M-02",
+      "KB-SYSADMIN-M-03"
+    ],
+    "reference": "https://learn.microsoft.com/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Скільки часу можна відновлювати сервіс RTO?"
+    ]
+  },
+  {
+    "id": "KB-SYSADMIN-F-05",
+    "title": "Що перевіряє Test-NetConnection?",
+    "kind": "FAQ",
+    "topic": "Системне адміністрування",
+    "language": "uk",
+    "path": "FAQ/sysadmin/KB-SYSADMIN-F-05.md",
+    "related": [
+      "KB-SYSADMIN-M-01",
+      "KB-SYSADMIN-M-02",
+      "KB-SYSADMIN-M-03"
+    ],
+    "reference": "https://learn.microsoft.com/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Як перевірити TCP порт у Windows?"
+    ]
+  },
+  {
+    "id": "KB-SYSADMIN-R-01",
+    "title": "Швидкий довідник: Системне адміністрування",
+    "kind": "REFERENCE",
+    "topic": "Системне адміністрування",
+    "language": "uk",
+    "path": "REFERENCE/sysadmin/KB-SYSADMIN-R-01.md",
+    "related": [
+      "KB-SYSADMIN-M-01",
+      "KB-SYSADMIN-M-02",
+      "KB-SYSADMIN-M-03"
+    ],
+    "reference": "https://learn.microsoft.com/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-SECURITY-M-01",
+    "title": "Захист облікових записів",
+    "kind": "MANUALS",
+    "topic": "Кібербезпека",
+    "language": "uk",
+    "path": "MANUALS/security/KB-SECURITY-M-01.md",
+    "related": [
+      "KB-SECURITY-M-02",
+      "KB-SECURITY-M-03",
+      "KB-SECURITY-W-01"
+    ],
+    "reference": "https://www.cisa.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-SECURITY-M-02",
+    "title": "Робота з інцидентами",
+    "kind": "MANUALS",
+    "topic": "Кібербезпека",
+    "language": "uk",
+    "path": "MANUALS/security/KB-SECURITY-M-02.md",
+    "related": [
+      "KB-SECURITY-M-01",
+      "KB-SECURITY-M-03",
+      "KB-SECURITY-W-01"
+    ],
+    "reference": "https://www.cisa.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-SECURITY-M-03",
+    "title": "Безпечне налаштування систем",
+    "kind": "MANUALS",
+    "topic": "Кібербезпека",
+    "language": "uk",
+    "path": "MANUALS/security/KB-SECURITY-M-03.md",
+    "related": [
+      "KB-SECURITY-M-01",
+      "KB-SECURITY-M-02",
+      "KB-SECURITY-W-01"
+    ],
+    "reference": "https://www.cisa.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-SECURITY-F-01",
+    "title": "Що робити з підозрілим листом?",
+    "kind": "FAQ",
+    "topic": "Кібербезпека",
+    "language": "uk",
+    "path": "FAQ/security/KB-SECURITY-F-01.md",
+    "related": [
+      "KB-SECURITY-M-01",
+      "KB-SECURITY-M-02",
+      "KB-SECURITY-M-03"
+    ],
+    "reference": "https://www.cisa.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "What to do with a suspicious email?",
+      "Что делать с подозрительным письмом?",
+      "Як розпізнати фішинговий лист?"
+    ]
+  },
+  {
+    "id": "KB-SECURITY-F-02",
+    "title": "Навіщо потрібна MFA?",
+    "kind": "FAQ",
+    "topic": "Кібербезпека",
+    "language": "uk",
+    "path": "FAQ/security/KB-SECURITY-F-02.md",
+    "related": [
+      "KB-SECURITY-M-01",
+      "KB-SECURITY-M-02",
+      "KB-SECURITY-M-03"
+    ],
+    "reference": "https://www.cisa.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Why is MFA needed?",
+      "Зачем нужна MFA?",
+      "Для чого двофакторна автентифікація?"
+    ]
+  },
+  {
+    "id": "KB-SECURITY-F-03",
+    "title": "Що означає найменший привілей?",
+    "kind": "FAQ",
+    "topic": "Кібербезпека",
+    "language": "uk",
+    "path": "FAQ/security/KB-SECURITY-F-03.md",
+    "related": [
+      "KB-SECURITY-M-01",
+      "KB-SECURITY-M-02",
+      "KB-SECURITY-M-03"
+    ],
+    "reference": "https://www.cisa.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "What is least privilege?",
+      "Что такое минимальные привилегии?",
+      "Як працюють мінімальні права?"
+    ]
+  },
+  {
+    "id": "KB-SECURITY-W-01",
+    "title": "Шифрування і хешування",
+    "kind": "WIKI",
+    "topic": "Кібербезпека",
+    "language": "uk",
+    "path": "WIKI/security/KB-SECURITY-W-01.md",
+    "related": [
+      "KB-SECURITY-M-01",
+      "KB-SECURITY-M-02",
+      "KB-SECURITY-M-03"
+    ],
+    "reference": "https://www.cisa.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-SECURITY-W-02",
+    "title": "Фішинг",
+    "kind": "WIKI",
+    "topic": "Кібербезпека",
+    "language": "uk",
+    "path": "WIKI/security/KB-SECURITY-W-02.md",
+    "related": [
+      "KB-SECURITY-M-01",
+      "KB-SECURITY-M-02",
+      "KB-SECURITY-M-03"
+    ],
+    "reference": "https://www.cisa.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-SECURITY-P-01",
+    "title": "Перевірка доступів",
+    "kind": "PROCEDURES",
+    "topic": "Кібербезпека",
+    "language": "uk",
+    "path": "PROCEDURES/security/KB-SECURITY-P-01.md",
+    "related": [
+      "KB-SECURITY-M-01",
+      "KB-SECURITY-M-02",
+      "KB-SECURITY-M-03"
+    ],
+    "reference": "https://www.cisa.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-SECURITY-G-01",
+    "title": "Терміни: Кібербезпека",
+    "kind": "GLOSSARY",
+    "topic": "Кібербезпека",
+    "language": "uk",
+    "path": "GLOSSARY/security/KB-SECURITY-G-01.md",
+    "related": [
+      "KB-SECURITY-M-01",
+      "KB-SECURITY-M-02",
+      "KB-SECURITY-M-03"
+    ],
+    "reference": "https://www.cisa.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-SECURITY-F-04",
+    "title": "Що таке passkey?",
+    "kind": "FAQ",
+    "topic": "Кібербезпека",
+    "language": "uk",
+    "path": "FAQ/security/KB-SECURITY-F-04.md",
+    "related": [
+      "KB-SECURITY-M-01",
+      "KB-SECURITY-M-02",
+      "KB-SECURITY-M-03"
+    ],
+    "reference": "https://www.cisa.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Як працюють ключі passkey?"
+    ]
+  },
+  {
+    "id": "KB-SECURITY-F-05",
+    "title": "Чи є хеш резервною копією?",
+    "kind": "FAQ",
+    "topic": "Кібербезпека",
+    "language": "uk",
+    "path": "FAQ/security/KB-SECURITY-F-05.md",
+    "related": [
+      "KB-SECURITY-M-01",
+      "KB-SECURITY-M-02",
+      "KB-SECURITY-M-03"
+    ],
+    "reference": "https://www.cisa.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Чи можна відновити файл із хешу?"
+    ]
+  },
+  {
+    "id": "KB-SECURITY-R-01",
+    "title": "Швидкий довідник: Кібербезпека",
+    "kind": "REFERENCE",
+    "topic": "Кібербезпека",
+    "language": "uk",
+    "path": "REFERENCE/security/KB-SECURITY-R-01.md",
+    "related": [
+      "KB-SECURITY-M-01",
+      "KB-SECURITY-M-02",
+      "KB-SECURITY-M-03"
+    ],
+    "reference": "https://www.cisa.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-IOT-M-01",
+    "title": "Основи проєктування IoT",
+    "kind": "MANUALS",
+    "topic": "IoT та електроніка",
+    "language": "uk",
+    "path": "MANUALS/iot/KB-IOT-M-01.md",
+    "related": [
+      "KB-IOT-M-02",
+      "KB-IOT-M-03",
+      "KB-IOT-W-01"
+    ],
+    "reference": "https://docs.espressif.com/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-IOT-M-02",
+    "title": "Телеметрія через MQTT",
+    "kind": "MANUALS",
+    "topic": "IoT та електроніка",
+    "language": "uk",
+    "path": "MANUALS/iot/KB-IOT-M-02.md",
+    "related": [
+      "KB-IOT-M-01",
+      "KB-IOT-M-03",
+      "KB-IOT-W-01"
+    ],
+    "reference": "https://docs.espressif.com/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-IOT-M-03",
+    "title": "Діагностика мікроконтролера",
+    "kind": "MANUALS",
+    "topic": "IoT та електроніка",
+    "language": "uk",
+    "path": "MANUALS/iot/KB-IOT-M-03.md",
+    "related": [
+      "KB-IOT-M-01",
+      "KB-IOT-M-02",
+      "KB-IOT-W-01"
+    ],
+    "reference": "https://docs.espressif.com/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-IOT-F-01",
+    "title": "Що таке MQTT broker?",
+    "kind": "FAQ",
+    "topic": "IoT та електроніка",
+    "language": "uk",
+    "path": "FAQ/iot/KB-IOT-F-01.md",
+    "related": [
+      "KB-IOT-M-01",
+      "KB-IOT-M-02",
+      "KB-IOT-M-03"
+    ],
+    "reference": "https://docs.espressif.com/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "What is an MQTT broker?",
+      "Что такое MQTT broker?",
+      "Як працює MQTT broker?"
+    ]
+  },
+  {
+    "id": "KB-IOT-F-02",
+    "title": "Чи можна подавати 5 В на будь-який GPIO ESP32?",
+    "kind": "FAQ",
+    "topic": "IoT та електроніка",
+    "language": "uk",
+    "path": "FAQ/iot/KB-IOT-F-02.md",
+    "related": [
+      "KB-IOT-M-01",
+      "KB-IOT-M-02",
+      "KB-IOT-M-03"
+    ],
+    "reference": "https://docs.espressif.com/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Can I apply 5V to ESP32 GPIO?",
+      "Можно ли подавать 5 В на GPIO ESP32?",
+      "Яка напруга GPIO ESP32?"
+    ]
+  },
+  {
+    "id": "KB-IOT-F-03",
+    "title": "Чому покази датчика застарівають?",
+    "kind": "FAQ",
+    "topic": "IoT та електроніка",
+    "language": "uk",
+    "path": "FAQ/iot/KB-IOT-F-03.md",
+    "related": [
+      "KB-IOT-M-01",
+      "KB-IOT-M-02",
+      "KB-IOT-M-03"
+    ],
+    "reference": "https://docs.espressif.com/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Why is sensor data stale?",
+      "Почему устаревают показания датчика?",
+      "Чому датчик показує старі дані?"
+    ]
+  },
+  {
+    "id": "KB-IOT-W-01",
+    "title": "GPIO та інтерфейси",
+    "kind": "WIKI",
+    "topic": "IoT та електроніка",
+    "language": "uk",
+    "path": "WIKI/iot/KB-IOT-W-01.md",
+    "related": [
+      "KB-IOT-M-01",
+      "KB-IOT-M-02",
+      "KB-IOT-M-03"
+    ],
+    "reference": "https://docs.espressif.com/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-IOT-W-02",
+    "title": "Калібрування датчика",
+    "kind": "WIKI",
+    "topic": "IoT та електроніка",
+    "language": "uk",
+    "path": "WIKI/iot/KB-IOT-W-02.md",
+    "related": [
+      "KB-IOT-M-01",
+      "KB-IOT-M-02",
+      "KB-IOT-M-03"
+    ],
+    "reference": "https://docs.espressif.com/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-IOT-P-01",
+    "title": "Перевірка телеметрії",
+    "kind": "PROCEDURES",
+    "topic": "IoT та електроніка",
+    "language": "uk",
+    "path": "PROCEDURES/iot/KB-IOT-P-01.md",
+    "related": [
+      "KB-IOT-M-01",
+      "KB-IOT-M-02",
+      "KB-IOT-M-03"
+    ],
+    "reference": "https://docs.espressif.com/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-IOT-G-01",
+    "title": "Терміни: IoT та електроніка",
+    "kind": "GLOSSARY",
+    "topic": "IoT та електроніка",
+    "language": "uk",
+    "path": "GLOSSARY/iot/KB-IOT-G-01.md",
+    "related": [
+      "KB-IOT-M-01",
+      "KB-IOT-M-02",
+      "KB-IOT-M-03"
+    ],
+    "reference": "https://docs.espressif.com/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-IOT-F-04",
+    "title": "Що таке I2C?",
+    "kind": "FAQ",
+    "topic": "IoT та електроніка",
+    "language": "uk",
+    "path": "FAQ/iot/KB-IOT-F-04.md",
+    "related": [
+      "KB-IOT-M-01",
+      "KB-IOT-M-02",
+      "KB-IOT-M-03"
+    ],
+    "reference": "https://docs.espressif.com/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Як працює шина I2C?"
+    ]
+  },
+  {
+    "id": "KB-IOT-F-05",
+    "title": "Навіщо мітка часу датчика?",
+    "kind": "FAQ",
+    "topic": "IoT та електроніка",
+    "language": "uk",
+    "path": "FAQ/iot/KB-IOT-F-05.md",
+    "related": [
+      "KB-IOT-M-01",
+      "KB-IOT-M-02",
+      "KB-IOT-M-03"
+    ],
+    "reference": "https://docs.espressif.com/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Навіщо датчику час вимірювання?"
+    ]
+  },
+  {
+    "id": "KB-IOT-R-01",
+    "title": "Швидкий довідник: IoT та електроніка",
+    "kind": "REFERENCE",
+    "topic": "IoT та електроніка",
+    "language": "uk",
+    "path": "REFERENCE/iot/KB-IOT-R-01.md",
+    "related": [
+      "KB-IOT-M-01",
+      "KB-IOT-M-02",
+      "KB-IOT-M-03"
+    ],
+    "reference": "https://docs.espressif.com/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-OS-M-01",
+    "title": "Файлові системи та простір",
+    "kind": "MANUALS",
+    "topic": "Операційні системи",
+    "language": "uk",
+    "path": "MANUALS/os/KB-OS-M-01.md",
+    "related": [
+      "KB-OS-M-02",
+      "KB-OS-M-03",
+      "KB-OS-W-01"
+    ],
+    "reference": "https://learn.microsoft.com/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-OS-M-02",
+    "title": "Права доступу Windows і Linux",
+    "kind": "MANUALS",
+    "topic": "Операційні системи",
+    "language": "uk",
+    "path": "MANUALS/os/KB-OS-M-02.md",
+    "related": [
+      "KB-OS-M-01",
+      "KB-OS-M-03",
+      "KB-OS-W-01"
+    ],
+    "reference": "https://learn.microsoft.com/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-OS-M-03",
+    "title": "Процеси та оновлення ОС",
+    "kind": "MANUALS",
+    "topic": "Операційні системи",
+    "language": "uk",
+    "path": "MANUALS/os/KB-OS-M-03.md",
+    "related": [
+      "KB-OS-M-01",
+      "KB-OS-M-02",
+      "KB-OS-W-01"
+    ],
+    "reference": "https://learn.microsoft.com/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-OS-F-01",
+    "title": "Як перевірити вільне місце Linux?",
+    "kind": "FAQ",
+    "topic": "Операційні системи",
+    "language": "uk",
+    "path": "FAQ/os/KB-OS-F-01.md",
+    "related": [
+      "KB-OS-M-01",
+      "KB-OS-M-02",
+      "KB-OS-M-03"
+    ],
+    "reference": "https://learn.microsoft.com/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "How to check free disk space on Linux?",
+      "Как проверить свободное место Linux?",
+      "Як дізнатися скільки вільного місця на диску Linux?"
+    ]
+  },
+  {
+    "id": "KB-OS-F-02",
+    "title": "Як переглянути томи Windows?",
+    "kind": "FAQ",
+    "topic": "Операційні системи",
+    "language": "uk",
+    "path": "FAQ/os/KB-OS-F-02.md",
+    "related": [
+      "KB-OS-M-01",
+      "KB-OS-M-02",
+      "KB-OS-M-03"
+    ],
+    "reference": "https://learn.microsoft.com/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "How to list Windows volumes?",
+      "Как посмотреть тома Windows?",
+      "Як подивитися список томів у Windows?"
+    ]
+  },
+  {
+    "id": "KB-OS-F-03",
+    "title": "Що означає x у правах Linux?",
+    "kind": "FAQ",
+    "topic": "Операційні системи",
+    "language": "uk",
+    "path": "FAQ/os/KB-OS-F-03.md",
+    "related": [
+      "KB-OS-M-01",
+      "KB-OS-M-02",
+      "KB-OS-M-03"
+    ],
+    "reference": "https://learn.microsoft.com/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "What does x mean in Linux permissions?",
+      "Что означает x в правах Linux?",
+      "Що означає виконання x у Linux?"
+    ]
+  },
+  {
+    "id": "KB-OS-W-01",
+    "title": "Ядро і процеси",
+    "kind": "WIKI",
+    "topic": "Операційні системи",
+    "language": "uk",
+    "path": "WIKI/os/KB-OS-W-01.md",
+    "related": [
+      "KB-OS-M-01",
+      "KB-OS-M-02",
+      "KB-OS-M-03"
+    ],
+    "reference": "https://learn.microsoft.com/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-OS-W-02",
+    "title": "Пакетні менеджери",
+    "kind": "WIKI",
+    "topic": "Операційні системи",
+    "language": "uk",
+    "path": "WIKI/os/KB-OS-W-02.md",
+    "related": [
+      "KB-OS-M-01",
+      "KB-OS-M-02",
+      "KB-OS-M-03"
+    ],
+    "reference": "https://learn.microsoft.com/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-OS-P-01",
+    "title": "Перевірка нестачі дискового простору",
+    "kind": "PROCEDURES",
+    "topic": "Операційні системи",
+    "language": "uk",
+    "path": "PROCEDURES/os/KB-OS-P-01.md",
+    "related": [
+      "KB-OS-M-01",
+      "KB-OS-M-02",
+      "KB-OS-M-03"
+    ],
+    "reference": "https://learn.microsoft.com/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-OS-G-01",
+    "title": "Терміни: Операційні системи",
+    "kind": "GLOSSARY",
+    "topic": "Операційні системи",
+    "language": "uk",
+    "path": "GLOSSARY/os/KB-OS-G-01.md",
+    "related": [
+      "KB-OS-M-01",
+      "KB-OS-M-02",
+      "KB-OS-M-03"
+    ],
+    "reference": "https://learn.microsoft.com/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-OS-F-04",
+    "title": "Чим відрізняються RAM і диск?",
+    "kind": "FAQ",
+    "topic": "Операційні системи",
+    "language": "uk",
+    "path": "FAQ/os/KB-OS-F-04.md",
+    "related": [
+      "KB-OS-M-01",
+      "KB-OS-M-02",
+      "KB-OS-M-03"
+    ],
+    "reference": "https://learn.microsoft.com/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Яка різниця між RAM і диском?"
+    ]
+  },
+  {
+    "id": "KB-OS-F-05",
+    "title": "Що показує ps?",
+    "kind": "FAQ",
+    "topic": "Операційні системи",
+    "language": "uk",
+    "path": "FAQ/os/KB-OS-F-05.md",
+    "related": [
+      "KB-OS-M-01",
+      "KB-OS-M-02",
+      "KB-OS-M-03"
+    ],
+    "reference": "https://learn.microsoft.com/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Як подивитися процеси Linux?"
+    ]
+  },
+  {
+    "id": "KB-OS-R-01",
+    "title": "Швидкий довідник: Операційні системи",
+    "kind": "REFERENCE",
+    "topic": "Операційні системи",
+    "language": "uk",
+    "path": "REFERENCE/os/KB-OS-R-01.md",
+    "related": [
+      "KB-OS-M-01",
+      "KB-OS-M-02",
+      "KB-OS-M-03"
+    ],
+    "reference": "https://learn.microsoft.com/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-GAMEDEV-M-01",
+    "title": "Ігровий цикл і механіки",
+    "kind": "MANUALS",
+    "topic": "Розробка ігор",
+    "language": "uk",
+    "path": "MANUALS/gamedev/KB-GAMEDEV-M-01.md",
+    "related": [
+      "KB-GAMEDEV-M-02",
+      "KB-GAMEDEV-M-03",
+      "KB-GAMEDEV-W-01"
+    ],
+    "reference": "https://docs.godotengine.org/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-GAMEDEV-M-02",
+    "title": "Сцени та ресурси ігрового рушія",
+    "kind": "MANUALS",
+    "topic": "Розробка ігор",
+    "language": "uk",
+    "path": "MANUALS/gamedev/KB-GAMEDEV-M-02.md",
+    "related": [
+      "KB-GAMEDEV-M-01",
+      "KB-GAMEDEV-M-03",
+      "KB-GAMEDEV-W-01"
+    ],
+    "reference": "https://docs.godotengine.org/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-GAMEDEV-M-03",
+    "title": "Збереження та продуктивність гри",
+    "kind": "MANUALS",
+    "topic": "Розробка ігор",
+    "language": "uk",
+    "path": "MANUALS/gamedev/KB-GAMEDEV-M-03.md",
+    "related": [
+      "KB-GAMEDEV-M-01",
+      "KB-GAMEDEV-M-02",
+      "KB-GAMEDEV-W-01"
+    ],
+    "reference": "https://docs.godotengine.org/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-GAMEDEV-F-01",
+    "title": "Що таке ігровий цикл?",
+    "kind": "FAQ",
+    "topic": "Розробка ігор",
+    "language": "uk",
+    "path": "FAQ/gamedev/KB-GAMEDEV-F-01.md",
+    "related": [
+      "KB-GAMEDEV-M-01",
+      "KB-GAMEDEV-M-02",
+      "KB-GAMEDEV-M-03"
+    ],
+    "reference": "https://docs.godotengine.org/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "What is a game loop?",
+      "Что такое игровой цикл?",
+      "Як працює ігровий цикл?"
+    ]
+  },
+  {
+    "id": "KB-GAMEDEV-F-02",
+    "title": "Навіщо профайлер у грі?",
+    "kind": "FAQ",
+    "topic": "Розробка ігор",
+    "language": "uk",
+    "path": "FAQ/gamedev/KB-GAMEDEV-F-02.md",
+    "related": [
+      "KB-GAMEDEV-M-01",
+      "KB-GAMEDEV-M-02",
+      "KB-GAMEDEV-M-03"
+    ],
+    "reference": "https://docs.godotengine.org/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Why use a game profiler?",
+      "Зачем профилировщик в игре?",
+      "Для чого профайлер гри?"
+    ]
+  },
+  {
+    "id": "KB-GAMEDEV-F-03",
+    "title": "Чому збереження гри має версію?",
+    "kind": "FAQ",
+    "topic": "Розробка ігор",
+    "language": "uk",
+    "path": "FAQ/gamedev/KB-GAMEDEV-F-03.md",
+    "related": [
+      "KB-GAMEDEV-M-01",
+      "KB-GAMEDEV-M-02",
+      "KB-GAMEDEV-M-03"
+    ],
+    "reference": "https://docs.godotengine.org/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Why version a save file?",
+      "Зачем версия сохранения игры?",
+      "Навіщо версія файлу збереження?"
+    ]
+  },
+  {
+    "id": "KB-GAMEDEV-W-01",
+    "title": "Фізичний крок",
+    "kind": "WIKI",
+    "topic": "Розробка ігор",
+    "language": "uk",
+    "path": "WIKI/gamedev/KB-GAMEDEV-W-01.md",
+    "related": [
+      "KB-GAMEDEV-M-01",
+      "KB-GAMEDEV-M-02",
+      "KB-GAMEDEV-M-03"
+    ],
+    "reference": "https://docs.godotengine.org/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-GAMEDEV-W-02",
+    "title": "Машина станів персонажа",
+    "kind": "WIKI",
+    "topic": "Розробка ігор",
+    "language": "uk",
+    "path": "WIKI/gamedev/KB-GAMEDEV-W-02.md",
+    "related": [
+      "KB-GAMEDEV-M-01",
+      "KB-GAMEDEV-M-02",
+      "KB-GAMEDEV-M-03"
+    ],
+    "reference": "https://docs.godotengine.org/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-GAMEDEV-P-01",
+    "title": "Перевірка збереження гри",
+    "kind": "PROCEDURES",
+    "topic": "Розробка ігор",
+    "language": "uk",
+    "path": "PROCEDURES/gamedev/KB-GAMEDEV-P-01.md",
+    "related": [
+      "KB-GAMEDEV-M-01",
+      "KB-GAMEDEV-M-02",
+      "KB-GAMEDEV-M-03"
+    ],
+    "reference": "https://docs.godotengine.org/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-GAMEDEV-G-01",
+    "title": "Терміни: Розробка ігор",
+    "kind": "GLOSSARY",
+    "topic": "Розробка ігор",
+    "language": "uk",
+    "path": "GLOSSARY/gamedev/KB-GAMEDEV-G-01.md",
+    "related": [
+      "KB-GAMEDEV-M-01",
+      "KB-GAMEDEV-M-02",
+      "KB-GAMEDEV-M-03"
+    ],
+    "reference": "https://docs.godotengine.org/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-GAMEDEV-F-04",
+    "title": "Що таке delta time?",
+    "kind": "FAQ",
+    "topic": "Розробка ігор",
+    "language": "uk",
+    "path": "FAQ/gamedev/KB-GAMEDEV-F-04.md",
+    "related": [
+      "KB-GAMEDEV-M-01",
+      "KB-GAMEDEV-M-02",
+      "KB-GAMEDEV-M-03"
+    ],
+    "reference": "https://docs.godotengine.org/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Що означає delta time у грі?"
+    ]
+  },
+  {
+    "id": "KB-GAMEDEV-F-05",
+    "title": "Що таке сигнал у Godot?",
+    "kind": "FAQ",
+    "topic": "Розробка ігор",
+    "language": "uk",
+    "path": "FAQ/gamedev/KB-GAMEDEV-F-05.md",
+    "related": [
+      "KB-GAMEDEV-M-01",
+      "KB-GAMEDEV-M-02",
+      "KB-GAMEDEV-M-03"
+    ],
+    "reference": "https://docs.godotengine.org/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Як працюють сигнали Godot?"
+    ]
+  },
+  {
+    "id": "KB-GAMEDEV-R-01",
+    "title": "Швидкий довідник: Розробка ігор",
+    "kind": "REFERENCE",
+    "topic": "Розробка ігор",
+    "language": "uk",
+    "path": "REFERENCE/gamedev/KB-GAMEDEV-R-01.md",
+    "related": [
+      "KB-GAMEDEV-M-01",
+      "KB-GAMEDEV-M-02",
+      "KB-GAMEDEV-M-03"
+    ],
+    "reference": "https://docs.godotengine.org/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-BLENDER-M-01",
+    "title": "Полігональне моделювання",
+    "kind": "MANUALS",
+    "topic": "3D-графіка та Blender",
+    "language": "uk",
+    "path": "MANUALS/blender/KB-BLENDER-M-01.md",
+    "related": [
+      "KB-BLENDER-M-02",
+      "KB-BLENDER-M-03",
+      "KB-BLENDER-W-01"
+    ],
+    "reference": "https://docs.blender.org/manual/en/latest/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-BLENDER-M-02",
+    "title": "Матеріали й освітлення",
+    "kind": "MANUALS",
+    "topic": "3D-графіка та Blender",
+    "language": "uk",
+    "path": "MANUALS/blender/KB-BLENDER-M-02.md",
+    "related": [
+      "KB-BLENDER-M-01",
+      "KB-BLENDER-M-03",
+      "KB-BLENDER-W-01"
+    ],
+    "reference": "https://docs.blender.org/manual/en/latest/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-BLENDER-M-03",
+    "title": "Анімація та експорт моделей",
+    "kind": "MANUALS",
+    "topic": "3D-графіка та Blender",
+    "language": "uk",
+    "path": "MANUALS/blender/KB-BLENDER-M-03.md",
+    "related": [
+      "KB-BLENDER-M-01",
+      "KB-BLENDER-M-02",
+      "KB-BLENDER-W-01"
+    ],
+    "reference": "https://docs.blender.org/manual/en/latest/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-BLENDER-F-01",
+    "title": "Чим Object Mode відрізняється від Edit Mode?",
+    "kind": "FAQ",
+    "topic": "3D-графіка та Blender",
+    "language": "uk",
+    "path": "FAQ/blender/KB-BLENDER-F-01.md",
+    "related": [
+      "KB-BLENDER-M-01",
+      "KB-BLENDER-M-02",
+      "KB-BLENDER-M-03"
+    ],
+    "reference": "https://docs.blender.org/manual/en/latest/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Object Mode versus Edit Mode?",
+      "Чем Object Mode отличается от Edit Mode?",
+      "Чим відрізняється режим об’єкта від редагування?"
+    ]
+  },
+  {
+    "id": "KB-BLENDER-F-02",
+    "title": "Що таке нормаль грані?",
+    "kind": "FAQ",
+    "topic": "3D-графіка та Blender",
+    "language": "uk",
+    "path": "FAQ/blender/KB-BLENDER-F-02.md",
+    "related": [
+      "KB-BLENDER-M-01",
+      "KB-BLENDER-M-02",
+      "KB-BLENDER-M-03"
+    ],
+    "reference": "https://docs.blender.org/manual/en/latest/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "What is a face normal?",
+      "Что такое нормаль грани?",
+      "Для чого нормалі у Blender?"
+    ]
+  },
+  {
+    "id": "KB-BLENDER-F-03",
+    "title": "Чому модель має інший масштаб після експорту?",
+    "kind": "FAQ",
+    "topic": "3D-графіка та Blender",
+    "language": "uk",
+    "path": "FAQ/blender/KB-BLENDER-F-03.md",
+    "related": [
+      "KB-BLENDER-M-01",
+      "KB-BLENDER-M-02",
+      "KB-BLENDER-M-03"
+    ],
+    "reference": "https://docs.blender.org/manual/en/latest/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Why is exported model scale different?",
+      "Почему изменился масштаб модели при экспорте?",
+      "Що перевірити при неправильному масштабі експорту?"
+    ]
+  },
+  {
+    "id": "KB-BLENDER-W-01",
+    "title": "UV-розгортка",
+    "kind": "WIKI",
+    "topic": "3D-графіка та Blender",
+    "language": "uk",
+    "path": "WIKI/blender/KB-BLENDER-W-01.md",
+    "related": [
+      "KB-BLENDER-M-01",
+      "KB-BLENDER-M-02",
+      "KB-BLENDER-M-03"
+    ],
+    "reference": "https://docs.blender.org/manual/en/latest/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Що таке UV-розгортка?"
+    ]
+  },
+  {
+    "id": "KB-BLENDER-W-02",
+    "title": "Рендер рушіїв",
+    "kind": "WIKI",
+    "topic": "3D-графіка та Blender",
+    "language": "uk",
+    "path": "WIKI/blender/KB-BLENDER-W-02.md",
+    "related": [
+      "KB-BLENDER-M-01",
+      "KB-BLENDER-M-02",
+      "KB-BLENDER-M-03"
+    ],
+    "reference": "https://docs.blender.org/manual/en/latest/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-BLENDER-P-01",
+    "title": "Підготовка моделі до експорту",
+    "kind": "PROCEDURES",
+    "topic": "3D-графіка та Blender",
+    "language": "uk",
+    "path": "PROCEDURES/blender/KB-BLENDER-P-01.md",
+    "related": [
+      "KB-BLENDER-M-01",
+      "KB-BLENDER-M-02",
+      "KB-BLENDER-M-03"
+    ],
+    "reference": "https://docs.blender.org/manual/en/latest/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-BLENDER-G-01",
+    "title": "Терміни: 3D-графіка та Blender",
+    "kind": "GLOSSARY",
+    "topic": "3D-графіка та Blender",
+    "language": "uk",
+    "path": "GLOSSARY/blender/KB-BLENDER-G-01.md",
+    "related": [
+      "KB-BLENDER-M-01",
+      "KB-BLENDER-M-02",
+      "KB-BLENDER-M-03"
+    ],
+    "reference": "https://docs.blender.org/manual/en/latest/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-BLENDER-F-04",
+    "title": "Що таке модифікатор?",
+    "kind": "FAQ",
+    "topic": "3D-графіка та Blender",
+    "language": "uk",
+    "path": "FAQ/blender/KB-BLENDER-F-04.md",
+    "related": [
+      "KB-BLENDER-M-01",
+      "KB-BLENDER-M-02",
+      "KB-BLENDER-M-03"
+    ],
+    "reference": "https://docs.blender.org/manual/en/latest/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Що таке модифікатор Blender?"
+    ]
+  },
+  {
+    "id": "KB-BLENDER-F-05",
+    "title": "Навіщо потрібна тестова UV-сітка?",
+    "kind": "FAQ",
+    "topic": "3D-графіка та Blender",
+    "language": "uk",
+    "path": "FAQ/blender/KB-BLENDER-F-05.md",
+    "related": [
+      "KB-BLENDER-M-01",
+      "KB-BLENDER-M-02",
+      "KB-BLENDER-M-03"
+    ],
+    "reference": "https://docs.blender.org/manual/en/latest/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Для чого тестова UV-сітка?"
+    ]
+  },
+  {
+    "id": "KB-BLENDER-R-01",
+    "title": "Швидкий довідник: 3D-графіка та Blender",
+    "kind": "REFERENCE",
+    "topic": "3D-графіка та Blender",
+    "language": "uk",
+    "path": "REFERENCE/blender/KB-BLENDER-R-01.md",
+    "related": [
+      "KB-BLENDER-M-01",
+      "KB-BLENDER-M-02",
+      "KB-BLENDER-M-03"
+    ],
+    "reference": "https://docs.blender.org/manual/en/latest/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-CONSTRUCTION-M-01",
+    "title": "Вибір будівельних матеріалів",
+    "kind": "MANUALS",
+    "topic": "Будівництво",
+    "language": "uk",
+    "path": "MANUALS/construction/KB-CONSTRUCTION-M-01.md",
+    "related": [
+      "KB-CONSTRUCTION-M-02",
+      "KB-CONSTRUCTION-M-03",
+      "KB-CONSTRUCTION-W-01"
+    ],
+    "reference": "https://www.energy.gov/energysaver",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-CONSTRUCTION-M-02",
+    "title": "Теплоізоляція огороджень",
+    "kind": "MANUALS",
+    "topic": "Будівництво",
+    "language": "uk",
+    "path": "MANUALS/construction/KB-CONSTRUCTION-M-02.md",
+    "related": [
+      "KB-CONSTRUCTION-M-01",
+      "KB-CONSTRUCTION-M-03",
+      "KB-CONSTRUCTION-W-01"
+    ],
+    "reference": "https://www.energy.gov/energysaver",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-CONSTRUCTION-M-03",
+    "title": "Планування ремонту приміщення",
+    "kind": "MANUALS",
+    "topic": "Будівництво",
+    "language": "uk",
+    "path": "MANUALS/construction/KB-CONSTRUCTION-M-03.md",
+    "related": [
+      "KB-CONSTRUCTION-M-01",
+      "KB-CONSTRUCTION-M-02",
+      "KB-CONSTRUCTION-W-01"
+    ],
+    "reference": "https://www.energy.gov/energysaver",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-CONSTRUCTION-F-01",
+    "title": "Що таке місток холоду?",
+    "kind": "FAQ",
+    "topic": "Будівництво",
+    "language": "uk",
+    "path": "FAQ/construction/KB-CONSTRUCTION-F-01.md",
+    "related": [
+      "KB-CONSTRUCTION-M-01",
+      "KB-CONSTRUCTION-M-02",
+      "KB-CONSTRUCTION-M-03"
+    ],
+    "reference": "https://www.energy.gov/energysaver",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "What is a thermal bridge?",
+      "Что такое мостик холода?",
+      "Що означає місток холоду?"
+    ]
+  },
+  {
+    "id": "KB-CONSTRUCTION-F-02",
+    "title": "Чому утеплювач намокає?",
+    "kind": "FAQ",
+    "topic": "Будівництво",
+    "language": "uk",
+    "path": "FAQ/construction/KB-CONSTRUCTION-F-02.md",
+    "related": [
+      "KB-CONSTRUCTION-M-01",
+      "KB-CONSTRUCTION-M-02",
+      "KB-CONSTRUCTION-M-03"
+    ],
+    "reference": "https://www.energy.gov/energysaver",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Why does insulation get wet?",
+      "Почему намокает утеплитель?",
+      "Звідки береться волога в утеплювачі?"
+    ]
+  },
+  {
+    "id": "KB-CONSTRUCTION-F-03",
+    "title": "Коли потрібен інженер для ремонту?",
+    "kind": "FAQ",
+    "topic": "Будівництво",
+    "language": "uk",
+    "path": "FAQ/construction/KB-CONSTRUCTION-F-03.md",
+    "related": [
+      "KB-CONSTRUCTION-M-01",
+      "KB-CONSTRUCTION-M-02",
+      "KB-CONSTRUCTION-M-03"
+    ],
+    "reference": "https://www.energy.gov/energysaver",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "When is a structural engineer needed?",
+      "Когда нужен строительный инженер?",
+      "Коли потрібен конструктор будівлі?"
+    ]
+  },
+  {
+    "id": "KB-CONSTRUCTION-W-01",
+    "title": "Фундамент і ґрунт",
+    "kind": "WIKI",
+    "topic": "Будівництво",
+    "language": "uk",
+    "path": "WIKI/construction/KB-CONSTRUCTION-W-01.md",
+    "related": [
+      "KB-CONSTRUCTION-M-01",
+      "KB-CONSTRUCTION-M-02",
+      "KB-CONSTRUCTION-M-03"
+    ],
+    "reference": "https://www.energy.gov/energysaver",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-CONSTRUCTION-W-02",
+    "title": "Вентиляція приміщення",
+    "kind": "WIKI",
+    "topic": "Будівництво",
+    "language": "uk",
+    "path": "WIKI/construction/KB-CONSTRUCTION-W-02.md",
+    "related": [
+      "KB-CONSTRUCTION-M-01",
+      "KB-CONSTRUCTION-M-02",
+      "KB-CONSTRUCTION-M-03"
+    ],
+    "reference": "https://www.energy.gov/energysaver",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-CONSTRUCTION-P-01",
+    "title": "Підготовка кошторису ремонту",
+    "kind": "PROCEDURES",
+    "topic": "Будівництво",
+    "language": "uk",
+    "path": "PROCEDURES/construction/KB-CONSTRUCTION-P-01.md",
+    "related": [
+      "KB-CONSTRUCTION-M-01",
+      "KB-CONSTRUCTION-M-02",
+      "KB-CONSTRUCTION-M-03"
+    ],
+    "reference": "https://www.energy.gov/energysaver",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-CONSTRUCTION-G-01",
+    "title": "Терміни: Будівництво",
+    "kind": "GLOSSARY",
+    "topic": "Будівництво",
+    "language": "uk",
+    "path": "GLOSSARY/construction/KB-CONSTRUCTION-G-01.md",
+    "related": [
+      "KB-CONSTRUCTION-M-01",
+      "KB-CONSTRUCTION-M-02",
+      "KB-CONSTRUCTION-M-03"
+    ],
+    "reference": "https://www.energy.gov/energysaver",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-CONSTRUCTION-F-04",
+    "title": "Що таке пароізоляція?",
+    "kind": "FAQ",
+    "topic": "Будівництво",
+    "language": "uk",
+    "path": "FAQ/construction/KB-CONSTRUCTION-F-04.md",
+    "related": [
+      "KB-CONSTRUCTION-M-01",
+      "KB-CONSTRUCTION-M-02",
+      "KB-CONSTRUCTION-M-03"
+    ],
+    "reference": "https://www.energy.gov/energysaver",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Що таке пароізоляція стіни?"
+    ]
+  },
+  {
+    "id": "KB-CONSTRUCTION-F-05",
+    "title": "Чому важлива вентиляція після заміни вікон?",
+    "kind": "FAQ",
+    "topic": "Будівництво",
+    "language": "uk",
+    "path": "FAQ/construction/KB-CONSTRUCTION-F-05.md",
+    "related": [
+      "KB-CONSTRUCTION-M-01",
+      "KB-CONSTRUCTION-M-02",
+      "KB-CONSTRUCTION-M-03"
+    ],
+    "reference": "https://www.energy.gov/energysaver",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Як перевірити вентиляцію після заміни вікон?"
+    ]
+  },
+  {
+    "id": "KB-CONSTRUCTION-R-01",
+    "title": "Швидкий довідник: Будівництво",
+    "kind": "REFERENCE",
+    "topic": "Будівництво",
+    "language": "uk",
+    "path": "REFERENCE/construction/KB-CONSTRUCTION-R-01.md",
+    "related": [
+      "KB-CONSTRUCTION-M-01",
+      "KB-CONSTRUCTION-M-02",
+      "KB-CONSTRUCTION-M-03"
+    ],
+    "reference": "https://www.energy.gov/energysaver",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-AGRONOMY-M-01",
+    "title": "Ґрунт і родючість",
+    "kind": "MANUALS",
+    "topic": "Сільське господарство та агрономія",
+    "language": "uk",
+    "path": "MANUALS/agronomy/KB-AGRONOMY-M-01.md",
+    "related": [
+      "KB-AGRONOMY-M-02",
+      "KB-AGRONOMY-M-03",
+      "KB-AGRONOMY-W-01"
+    ],
+    "reference": "https://www.fao.org/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-AGRONOMY-M-02",
+    "title": "Планування поливу",
+    "kind": "MANUALS",
+    "topic": "Сільське господарство та агрономія",
+    "language": "uk",
+    "path": "MANUALS/agronomy/KB-AGRONOMY-M-02.md",
+    "related": [
+      "KB-AGRONOMY-M-01",
+      "KB-AGRONOMY-M-03",
+      "KB-AGRONOMY-W-01"
+    ],
+    "reference": "https://www.fao.org/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-AGRONOMY-M-03",
+    "title": "Сівозміна і сезонний план",
+    "kind": "MANUALS",
+    "topic": "Сільське господарство та агрономія",
+    "language": "uk",
+    "path": "MANUALS/agronomy/KB-AGRONOMY-M-03.md",
+    "related": [
+      "KB-AGRONOMY-M-01",
+      "KB-AGRONOMY-M-02",
+      "KB-AGRONOMY-W-01"
+    ],
+    "reference": "https://www.fao.org/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-AGRONOMY-F-01",
+    "title": "Що показує pH ґрунту?",
+    "kind": "FAQ",
+    "topic": "Сільське господарство та агрономія",
+    "language": "uk",
+    "path": "FAQ/agronomy/KB-AGRONOMY-F-01.md",
+    "related": [
+      "KB-AGRONOMY-M-01",
+      "KB-AGRONOMY-M-02",
+      "KB-AGRONOMY-M-03"
+    ],
+    "reference": "https://www.fao.org/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "What does soil pH measure?",
+      "Что показывает pH почвы?",
+      "Як розуміти кислотність ґрунту?"
+    ]
+  },
+  {
+    "id": "KB-AGRONOMY-F-02",
+    "title": "Навіщо чергувати культури?",
+    "kind": "FAQ",
+    "topic": "Сільське господарство та агрономія",
+    "language": "uk",
+    "path": "FAQ/agronomy/KB-AGRONOMY-F-02.md",
+    "related": [
+      "KB-AGRONOMY-M-01",
+      "KB-AGRONOMY-M-02",
+      "KB-AGRONOMY-M-03"
+    ],
+    "reference": "https://www.fao.org/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Why rotate crops?",
+      "Зачем чередовать культуры?",
+      "Для чого потрібна сівозміна?"
+    ]
+  },
+  {
+    "id": "KB-AGRONOMY-F-03",
+    "title": "Чи завжди треба поливати щодня?",
+    "kind": "FAQ",
+    "topic": "Сільське господарство та агрономія",
+    "language": "uk",
+    "path": "FAQ/agronomy/KB-AGRONOMY-F-03.md",
+    "related": [
+      "KB-AGRONOMY-M-01",
+      "KB-AGRONOMY-M-02",
+      "KB-AGRONOMY-M-03"
+    ],
+    "reference": "https://www.fao.org/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Should plants be watered every day?",
+      "Нужно ли поливать каждый день?",
+      "Як визначити чи пора поливати рослини?"
+    ]
+  },
+  {
+    "id": "KB-AGRONOMY-W-01",
+    "title": "Ґрунтова текстура",
+    "kind": "WIKI",
+    "topic": "Сільське господарство та агрономія",
+    "language": "uk",
+    "path": "WIKI/agronomy/KB-AGRONOMY-W-01.md",
+    "related": [
+      "KB-AGRONOMY-M-01",
+      "KB-AGRONOMY-M-02",
+      "KB-AGRONOMY-M-03"
+    ],
+    "reference": "https://www.fao.org/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-AGRONOMY-W-02",
+    "title": "Мульчування",
+    "kind": "WIKI",
+    "topic": "Сільське господарство та агрономія",
+    "language": "uk",
+    "path": "WIKI/agronomy/KB-AGRONOMY-W-02.md",
+    "related": [
+      "KB-AGRONOMY-M-01",
+      "KB-AGRONOMY-M-02",
+      "KB-AGRONOMY-M-03"
+    ],
+    "reference": "https://www.fao.org/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-AGRONOMY-P-01",
+    "title": "Планування аналізу ґрунту",
+    "kind": "PROCEDURES",
+    "topic": "Сільське господарство та агрономія",
+    "language": "uk",
+    "path": "PROCEDURES/agronomy/KB-AGRONOMY-P-01.md",
+    "related": [
+      "KB-AGRONOMY-M-01",
+      "KB-AGRONOMY-M-02",
+      "KB-AGRONOMY-M-03"
+    ],
+    "reference": "https://www.fao.org/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-AGRONOMY-G-01",
+    "title": "Терміни: Сільське господарство та агрономія",
+    "kind": "GLOSSARY",
+    "topic": "Сільське господарство та агрономія",
+    "language": "uk",
+    "path": "GLOSSARY/agronomy/KB-AGRONOMY-G-01.md",
+    "related": [
+      "KB-AGRONOMY-M-01",
+      "KB-AGRONOMY-M-02",
+      "KB-AGRONOMY-M-03"
+    ],
+    "reference": "https://www.fao.org/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-AGRONOMY-F-04",
+    "title": "Що таке водопроникність ґрунту?",
+    "kind": "FAQ",
+    "topic": "Сільське господарство та агрономія",
+    "language": "uk",
+    "path": "FAQ/agronomy/KB-AGRONOMY-F-04.md",
+    "related": [
+      "KB-AGRONOMY-M-01",
+      "KB-AGRONOMY-M-02",
+      "KB-AGRONOMY-M-03"
+    ],
+    "reference": "https://www.fao.org/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Що означає водопроникність ґрунту?"
+    ]
+  },
+  {
+    "id": "KB-AGRONOMY-F-05",
+    "title": "Що таке покривна культура?",
+    "kind": "FAQ",
+    "topic": "Сільське господарство та агрономія",
+    "language": "uk",
+    "path": "FAQ/agronomy/KB-AGRONOMY-F-05.md",
+    "related": [
+      "KB-AGRONOMY-M-01",
+      "KB-AGRONOMY-M-02",
+      "KB-AGRONOMY-M-03"
+    ],
+    "reference": "https://www.fao.org/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Для чого покривні культури?"
+    ]
+  },
+  {
+    "id": "KB-AGRONOMY-R-01",
+    "title": "Швидкий довідник: Сільське господарство та агрономія",
+    "kind": "REFERENCE",
+    "topic": "Сільське господарство та агрономія",
+    "language": "uk",
+    "path": "REFERENCE/agronomy/KB-AGRONOMY-R-01.md",
+    "related": [
+      "KB-AGRONOMY-M-01",
+      "KB-AGRONOMY-M-02",
+      "KB-AGRONOMY-M-03"
+    ],
+    "reference": "https://www.fao.org/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-LIVESTOCK-M-01",
+    "title": "Організація утримання тварин",
+    "kind": "MANUALS",
+    "topic": "Тваринництво",
+    "language": "uk",
+    "path": "MANUALS/livestock/KB-LIVESTOCK-M-01.md",
+    "related": [
+      "KB-LIVESTOCK-M-02",
+      "KB-LIVESTOCK-M-03",
+      "KB-LIVESTOCK-W-01"
+    ],
+    "reference": "https://www.woah.org/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-LIVESTOCK-M-02",
+    "title": "Годівля і вода",
+    "kind": "MANUALS",
+    "topic": "Тваринництво",
+    "language": "uk",
+    "path": "MANUALS/livestock/KB-LIVESTOCK-M-02.md",
+    "related": [
+      "KB-LIVESTOCK-M-01",
+      "KB-LIVESTOCK-M-03",
+      "KB-LIVESTOCK-W-01"
+    ],
+    "reference": "https://www.woah.org/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-LIVESTOCK-M-03",
+    "title": "Гігієна господарства",
+    "kind": "MANUALS",
+    "topic": "Тваринництво",
+    "language": "uk",
+    "path": "MANUALS/livestock/KB-LIVESTOCK-M-03.md",
+    "related": [
+      "KB-LIVESTOCK-M-01",
+      "KB-LIVESTOCK-M-02",
+      "KB-LIVESTOCK-W-01"
+    ],
+    "reference": "https://www.woah.org/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-LIVESTOCK-F-01",
+    "title": "Що перевіряти в поїлках?",
+    "kind": "FAQ",
+    "topic": "Тваринництво",
+    "language": "uk",
+    "path": "FAQ/livestock/KB-LIVESTOCK-F-01.md",
+    "related": [
+      "KB-LIVESTOCK-M-01",
+      "KB-LIVESTOCK-M-02",
+      "KB-LIVESTOCK-M-03"
+    ],
+    "reference": "https://www.woah.org/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "What to check in animal drinkers?",
+      "Что проверять в поилках?",
+      "Як перевірити поїлку тварин?"
+    ]
+  },
+  {
+    "id": "KB-LIVESTOCK-F-02",
+    "title": "Що записувати про тварину?",
+    "kind": "FAQ",
+    "topic": "Тваринництво",
+    "language": "uk",
+    "path": "FAQ/livestock/KB-LIVESTOCK-F-02.md",
+    "related": [
+      "KB-LIVESTOCK-M-01",
+      "KB-LIVESTOCK-M-02",
+      "KB-LIVESTOCK-M-03"
+    ],
+    "reference": "https://www.woah.org/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "What animal records to keep?",
+      "Что записывать о животных?",
+      "Які дані вести про тварин?"
+    ]
+  },
+  {
+    "id": "KB-LIVESTOCK-F-03",
+    "title": "Що робити при раптовій зміні поведінки?",
+    "kind": "FAQ",
+    "topic": "Тваринництво",
+    "language": "uk",
+    "path": "FAQ/livestock/KB-LIVESTOCK-F-03.md",
+    "related": [
+      "KB-LIVESTOCK-M-01",
+      "KB-LIVESTOCK-M-02",
+      "KB-LIVESTOCK-M-03"
+    ],
+    "reference": "https://www.woah.org/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "What if animal behavior suddenly changes?",
+      "Что делать при изменении поведения животного?",
+      "Чому тварина раптово змінила поведінку?"
+    ]
+  },
+  {
+    "id": "KB-LIVESTOCK-W-01",
+    "title": "Добробут тварин",
+    "kind": "WIKI",
+    "topic": "Тваринництво",
+    "language": "uk",
+    "path": "WIKI/livestock/KB-LIVESTOCK-W-01.md",
+    "related": [
+      "KB-LIVESTOCK-M-01",
+      "KB-LIVESTOCK-M-02",
+      "KB-LIVESTOCK-M-03"
+    ],
+    "reference": "https://www.woah.org/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-LIVESTOCK-W-02",
+    "title": "Біобезпека господарства",
+    "kind": "WIKI",
+    "topic": "Тваринництво",
+    "language": "uk",
+    "path": "WIKI/livestock/KB-LIVESTOCK-W-02.md",
+    "related": [
+      "KB-LIVESTOCK-M-01",
+      "KB-LIVESTOCK-M-02",
+      "KB-LIVESTOCK-M-03"
+    ],
+    "reference": "https://www.woah.org/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-LIVESTOCK-P-01",
+    "title": "Щоденний огляд приміщення",
+    "kind": "PROCEDURES",
+    "topic": "Тваринництво",
+    "language": "uk",
+    "path": "PROCEDURES/livestock/KB-LIVESTOCK-P-01.md",
+    "related": [
+      "KB-LIVESTOCK-M-01",
+      "KB-LIVESTOCK-M-02",
+      "KB-LIVESTOCK-M-03"
+    ],
+    "reference": "https://www.woah.org/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-LIVESTOCK-G-01",
+    "title": "Терміни: Тваринництво",
+    "kind": "GLOSSARY",
+    "topic": "Тваринництво",
+    "language": "uk",
+    "path": "GLOSSARY/livestock/KB-LIVESTOCK-G-01.md",
+    "related": [
+      "KB-LIVESTOCK-M-01",
+      "KB-LIVESTOCK-M-02",
+      "KB-LIVESTOCK-M-03"
+    ],
+    "reference": "https://www.woah.org/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-LIVESTOCK-F-04",
+    "title": "Що таке підстилка?",
+    "kind": "FAQ",
+    "topic": "Тваринництво",
+    "language": "uk",
+    "path": "FAQ/livestock/KB-LIVESTOCK-F-04.md",
+    "related": [
+      "KB-LIVESTOCK-M-01",
+      "KB-LIVESTOCK-M-02",
+      "KB-LIVESTOCK-M-03"
+    ],
+    "reference": "https://www.woah.org/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Для чого підстилка?"
+    ]
+  },
+  {
+    "id": "KB-LIVESTOCK-F-05",
+    "title": "Навіщо вести журнал годівлі?",
+    "kind": "FAQ",
+    "topic": "Тваринництво",
+    "language": "uk",
+    "path": "FAQ/livestock/KB-LIVESTOCK-F-05.md",
+    "related": [
+      "KB-LIVESTOCK-M-01",
+      "KB-LIVESTOCK-M-02",
+      "KB-LIVESTOCK-M-03"
+    ],
+    "reference": "https://www.woah.org/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Навіщо журнал годівлі?"
+    ]
+  },
+  {
+    "id": "KB-LIVESTOCK-R-01",
+    "title": "Швидкий довідник: Тваринництво",
+    "kind": "REFERENCE",
+    "topic": "Тваринництво",
+    "language": "uk",
+    "path": "REFERENCE/livestock/KB-LIVESTOCK-R-01.md",
+    "related": [
+      "KB-LIVESTOCK-M-01",
+      "KB-LIVESTOCK-M-02",
+      "KB-LIVESTOCK-M-03"
+    ],
+    "reference": "https://www.woah.org/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-HEALTH-M-01",
+    "title": "Основи здоров’я та спостереження",
+    "kind": "MANUALS",
+    "topic": "Медицина та здоров’я",
+    "language": "uk",
+    "path": "MANUALS/health/KB-HEALTH-M-01.md",
+    "related": [
+      "KB-HEALTH-M-02",
+      "KB-HEALTH-M-03",
+      "KB-HEALTH-W-01"
+    ],
+    "reference": "https://www.who.int/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-HEALTH-M-02",
+    "title": "Безпечне читання інструкцій до ліків",
+    "kind": "MANUALS",
+    "topic": "Медицина та здоров’я",
+    "language": "uk",
+    "path": "MANUALS/health/KB-HEALTH-M-02.md",
+    "related": [
+      "KB-HEALTH-M-01",
+      "KB-HEALTH-M-03",
+      "KB-HEALTH-W-01"
+    ],
+    "reference": "https://www.who.int/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-HEALTH-M-03",
+    "title": "Підготовка до медичної консультації",
+    "kind": "MANUALS",
+    "topic": "Медицина та здоров’я",
+    "language": "uk",
+    "path": "MANUALS/health/KB-HEALTH-M-03.md",
+    "related": [
+      "KB-HEALTH-M-01",
+      "KB-HEALTH-M-02",
+      "KB-HEALTH-W-01"
+    ],
+    "reference": "https://www.who.int/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-HEALTH-F-01",
+    "title": "Чи можна визначити діагноз лише за температурою?",
+    "kind": "FAQ",
+    "topic": "Медицина та здоров’я",
+    "language": "uk",
+    "path": "FAQ/health/KB-HEALTH-F-01.md",
+    "related": [
+      "KB-HEALTH-M-01",
+      "KB-HEALTH-M-02",
+      "KB-HEALTH-M-03"
+    ],
+    "reference": "https://www.who.int/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Can temperature alone determine a diagnosis?",
+      "Можно ли поставить диагноз по температуре?",
+      "Чи достатньо температури для діагнозу?"
+    ]
+  },
+  {
+    "id": "KB-HEALTH-F-02",
+    "title": "Де перевірити протипоказання до ліків?",
+    "kind": "FAQ",
+    "topic": "Медицина та здоров’я",
+    "language": "uk",
+    "path": "FAQ/health/KB-HEALTH-F-02.md",
+    "related": [
+      "KB-HEALTH-M-01",
+      "KB-HEALTH-M-02",
+      "KB-HEALTH-M-03"
+    ],
+    "reference": "https://www.who.int/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Where to check drug contraindications?",
+      "Где проверить противопоказания к лекарству?",
+      "Де читати про протипоказання ліків?"
+    ]
+  },
+  {
+    "id": "KB-HEALTH-F-03",
+    "title": "Коли звертатися по екстрену допомогу?",
+    "kind": "FAQ",
+    "topic": "Медицина та здоров’я",
+    "language": "uk",
+    "path": "FAQ/health/KB-HEALTH-F-03.md",
+    "related": [
+      "KB-HEALTH-M-01",
+      "KB-HEALTH-M-02",
+      "KB-HEALTH-M-03"
+    ],
+    "reference": "https://www.who.int/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "When to call emergency services?",
+      "Когда обращаться за экстренной помощью?",
+      "Коли викликати екстрену допомогу?"
+    ]
+  },
+  {
+    "id": "KB-HEALTH-W-01",
+    "title": "Основні системи організму",
+    "kind": "WIKI",
+    "topic": "Медицина та здоров’я",
+    "language": "uk",
+    "path": "WIKI/health/KB-HEALTH-W-01.md",
+    "related": [
+      "KB-HEALTH-M-01",
+      "KB-HEALTH-M-02",
+      "KB-HEALTH-M-03"
+    ],
+    "reference": "https://www.who.int/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-HEALTH-W-02",
+    "title": "Побічні ефекти та взаємодії",
+    "kind": "WIKI",
+    "topic": "Медицина та здоров’я",
+    "language": "uk",
+    "path": "WIKI/health/KB-HEALTH-W-02.md",
+    "related": [
+      "KB-HEALTH-M-01",
+      "KB-HEALTH-M-02",
+      "KB-HEALTH-M-03"
+    ],
+    "reference": "https://www.who.int/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-HEALTH-P-01",
+    "title": "Підготовка списку ліків для лікаря",
+    "kind": "PROCEDURES",
+    "topic": "Медицина та здоров’я",
+    "language": "uk",
+    "path": "PROCEDURES/health/KB-HEALTH-P-01.md",
+    "related": [
+      "KB-HEALTH-M-01",
+      "KB-HEALTH-M-02",
+      "KB-HEALTH-M-03"
+    ],
+    "reference": "https://www.who.int/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-HEALTH-G-01",
+    "title": "Терміни: Медицина та здоров’я",
+    "kind": "GLOSSARY",
+    "topic": "Медицина та здоров’я",
+    "language": "uk",
+    "path": "GLOSSARY/health/KB-HEALTH-G-01.md",
+    "related": [
+      "KB-HEALTH-M-01",
+      "KB-HEALTH-M-02",
+      "KB-HEALTH-M-03"
+    ],
+    "reference": "https://www.who.int/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-HEALTH-F-04",
+    "title": "Що таке алергія?",
+    "kind": "FAQ",
+    "topic": "Медицина та здоров’я",
+    "language": "uk",
+    "path": "FAQ/health/KB-HEALTH-F-04.md",
+    "related": [
+      "KB-HEALTH-M-01",
+      "KB-HEALTH-M-02",
+      "KB-HEALTH-M-03"
+    ],
+    "reference": "https://www.who.int/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Що означає алергічна реакція?"
+    ]
+  },
+  {
+    "id": "KB-HEALTH-F-05",
+    "title": "Що означає строк придатності ліків?",
+    "kind": "FAQ",
+    "topic": "Медицина та здоров’я",
+    "language": "uk",
+    "path": "FAQ/health/KB-HEALTH-F-05.md",
+    "related": [
+      "KB-HEALTH-M-01",
+      "KB-HEALTH-M-02",
+      "KB-HEALTH-M-03"
+    ],
+    "reference": "https://www.who.int/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Як розуміти термін придатності ліків?"
+    ]
+  },
+  {
+    "id": "KB-HEALTH-R-01",
+    "title": "Швидкий довідник: Медицина та здоров’я",
+    "kind": "REFERENCE",
+    "topic": "Медицина та здоров’я",
+    "language": "uk",
+    "path": "REFERENCE/health/KB-HEALTH-R-01.md",
+    "related": [
+      "KB-HEALTH-M-01",
+      "KB-HEALTH-M-02",
+      "KB-HEALTH-M-03"
+    ],
+    "reference": "https://www.who.int/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-PREPAREDNESS-M-01",
+    "title": "Повсякденне спорядження EDC",
+    "kind": "MANUALS",
+    "topic": "EDC і автономність",
+    "language": "uk",
+    "path": "MANUALS/preparedness/KB-PREPAREDNESS-M-01.md",
+    "related": [
+      "KB-PREPAREDNESS-M-02",
+      "KB-PREPAREDNESS-M-03",
+      "KB-PREPAREDNESS-W-01"
+    ],
+    "reference": "https://www.ready.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-PREPAREDNESS-M-02",
+    "title": "Планування цивільного запасу",
+    "kind": "MANUALS",
+    "topic": "EDC і автономність",
+    "language": "uk",
+    "path": "MANUALS/preparedness/KB-PREPAREDNESS-M-02.md",
+    "related": [
+      "KB-PREPAREDNESS-M-01",
+      "KB-PREPAREDNESS-M-03",
+      "KB-PREPAREDNESS-W-01"
+    ],
+    "reference": "https://www.ready.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-PREPAREDNESS-M-03",
+    "title": "Безпечне планування походу",
+    "kind": "MANUALS",
+    "topic": "EDC і автономність",
+    "language": "uk",
+    "path": "MANUALS/preparedness/KB-PREPAREDNESS-M-03.md",
+    "related": [
+      "KB-PREPAREDNESS-M-01",
+      "KB-PREPAREDNESS-M-02",
+      "KB-PREPAREDNESS-W-01"
+    ],
+    "reference": "https://www.ready.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-PREPAREDNESS-F-01",
+    "title": "Що означає EDC?",
+    "kind": "FAQ",
+    "topic": "EDC і автономність",
+    "language": "uk",
+    "path": "FAQ/preparedness/KB-PREPAREDNESS-F-01.md",
+    "related": [
+      "KB-PREPAREDNESS-M-01",
+      "KB-PREPAREDNESS-M-02",
+      "KB-PREPAREDNESS-M-03"
+    ],
+    "reference": "https://www.ready.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "What does EDC mean?",
+      "Что означает EDC?",
+      "Як розшифровується EDC?"
+    ]
+  },
+  {
+    "id": "KB-PREPAREDNESS-F-02",
+    "title": "Навіщо офлайн-карта в поході?",
+    "kind": "FAQ",
+    "topic": "EDC і автономність",
+    "language": "uk",
+    "path": "FAQ/preparedness/KB-PREPAREDNESS-F-02.md",
+    "related": [
+      "KB-PREPAREDNESS-M-01",
+      "KB-PREPAREDNESS-M-02",
+      "KB-PREPAREDNESS-M-03"
+    ],
+    "reference": "https://www.ready.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Why use an offline hiking map?",
+      "Зачем офлайн карта в походе?",
+      "Для чого карта без інтернету в поході?"
+    ]
+  },
+  {
+    "id": "KB-PREPAREDNESS-F-03",
+    "title": "Як зберігати аварійні запаси?",
+    "kind": "FAQ",
+    "topic": "EDC і автономність",
+    "language": "uk",
+    "path": "FAQ/preparedness/KB-PREPAREDNESS-F-03.md",
+    "related": [
+      "KB-PREPAREDNESS-M-01",
+      "KB-PREPAREDNESS-M-02",
+      "KB-PREPAREDNESS-M-03"
+    ],
+    "reference": "https://www.ready.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "How to store emergency supplies?",
+      "Как хранить аварийные запасы?",
+      "Де тримати аварійний запас?"
+    ]
+  },
+  {
+    "id": "KB-PREPAREDNESS-W-01",
+    "title": "План сімейного зв’язку",
+    "kind": "WIKI",
+    "topic": "EDC і автономність",
+    "language": "uk",
+    "path": "WIKI/preparedness/KB-PREPAREDNESS-W-01.md",
+    "related": [
+      "KB-PREPAREDNESS-M-01",
+      "KB-PREPAREDNESS-M-02",
+      "KB-PREPAREDNESS-M-03"
+    ],
+    "reference": "https://www.ready.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-PREPAREDNESS-W-02",
+    "title": "Орієнтування за картою",
+    "kind": "WIKI",
+    "topic": "EDC і автономність",
+    "language": "uk",
+    "path": "WIKI/preparedness/KB-PREPAREDNESS-W-02.md",
+    "related": [
+      "KB-PREPAREDNESS-M-01",
+      "KB-PREPAREDNESS-M-02",
+      "KB-PREPAREDNESS-M-03"
+    ],
+    "reference": "https://www.ready.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-PREPAREDNESS-P-01",
+    "title": "Перевірка аварійного комплекту",
+    "kind": "PROCEDURES",
+    "topic": "EDC і автономність",
+    "language": "uk",
+    "path": "PROCEDURES/preparedness/KB-PREPAREDNESS-P-01.md",
+    "related": [
+      "KB-PREPAREDNESS-M-01",
+      "KB-PREPAREDNESS-M-02",
+      "KB-PREPAREDNESS-M-03"
+    ],
+    "reference": "https://www.ready.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-PREPAREDNESS-G-01",
+    "title": "Терміни: EDC і автономність",
+    "kind": "GLOSSARY",
+    "topic": "EDC і автономність",
+    "language": "uk",
+    "path": "GLOSSARY/preparedness/KB-PREPAREDNESS-G-01.md",
+    "related": [
+      "KB-PREPAREDNESS-M-01",
+      "KB-PREPAREDNESS-M-02",
+      "KB-PREPAREDNESS-M-03"
+    ],
+    "reference": "https://www.ready.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-PREPAREDNESS-F-04",
+    "title": "Що таке точка зустрічі?",
+    "kind": "FAQ",
+    "topic": "EDC і автономність",
+    "language": "uk",
+    "path": "FAQ/preparedness/KB-PREPAREDNESS-F-04.md",
+    "related": [
+      "KB-PREPAREDNESS-M-01",
+      "KB-PREPAREDNESS-M-02",
+      "KB-PREPAREDNESS-M-03"
+    ],
+    "reference": "https://www.ready.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Що таке місце зустрічі при втраті зв’язку?"
+    ]
+  },
+  {
+    "id": "KB-PREPAREDNESS-F-05",
+    "title": "Як перевіряти павербанк?",
+    "kind": "FAQ",
+    "topic": "EDC і автономність",
+    "language": "uk",
+    "path": "FAQ/preparedness/KB-PREPAREDNESS-F-05.md",
+    "related": [
+      "KB-PREPAREDNESS-M-01",
+      "KB-PREPAREDNESS-M-02",
+      "KB-PREPAREDNESS-M-03"
+    ],
+    "reference": "https://www.ready.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Як перевірити заряд павербанка?"
+    ]
+  },
+  {
+    "id": "KB-PREPAREDNESS-R-01",
+    "title": "Швидкий довідник: EDC і автономність",
+    "kind": "REFERENCE",
+    "topic": "EDC і автономність",
+    "language": "uk",
+    "path": "REFERENCE/preparedness/KB-PREPAREDNESS-R-01.md",
+    "related": [
+      "KB-PREPAREDNESS-M-01",
+      "KB-PREPAREDNESS-M-02",
+      "KB-PREPAREDNESS-M-03"
+    ],
+    "reference": "https://www.ready.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-ACCOUNTING-M-01",
+    "title": "Основи подвійного запису",
+    "kind": "MANUALS",
+    "topic": "Бухгалтерія",
+    "language": "uk",
+    "path": "MANUALS/accounting/KB-ACCOUNTING-M-01.md",
+    "related": [
+      "KB-ACCOUNTING-M-02",
+      "KB-ACCOUNTING-M-03",
+      "KB-ACCOUNTING-W-01"
+    ],
+    "reference": "https://mof.gov.ua/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-ACCOUNTING-M-02",
+    "title": "Первинні документи та облік",
+    "kind": "MANUALS",
+    "topic": "Бухгалтерія",
+    "language": "uk",
+    "path": "MANUALS/accounting/KB-ACCOUNTING-M-02.md",
+    "related": [
+      "KB-ACCOUNTING-M-01",
+      "KB-ACCOUNTING-M-03",
+      "KB-ACCOUNTING-W-01"
+    ],
+    "reference": "https://mof.gov.ua/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-ACCOUNTING-M-03",
+    "title": "Звірка залишків",
+    "kind": "MANUALS",
+    "topic": "Бухгалтерія",
+    "language": "uk",
+    "path": "MANUALS/accounting/KB-ACCOUNTING-M-03.md",
+    "related": [
+      "KB-ACCOUNTING-M-01",
+      "KB-ACCOUNTING-M-02",
+      "KB-ACCOUNTING-W-01"
+    ],
+    "reference": "https://mof.gov.ua/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-ACCOUNTING-F-01",
+    "title": "Що таке дебет і кредит?",
+    "kind": "FAQ",
+    "topic": "Бухгалтерія",
+    "language": "uk",
+    "path": "FAQ/accounting/KB-ACCOUNTING-F-01.md",
+    "related": [
+      "KB-ACCOUNTING-M-01",
+      "KB-ACCOUNTING-M-02",
+      "KB-ACCOUNTING-M-03"
+    ],
+    "reference": "https://mof.gov.ua/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "What are debit and credit?",
+      "Что такое дебет и кредит?",
+      "Як працює дебет і кредит?"
+    ]
+  },
+  {
+    "id": "KB-ACCOUNTING-F-02",
+    "title": "Навіщо звіряти банківську виписку?",
+    "kind": "FAQ",
+    "topic": "Бухгалтерія",
+    "language": "uk",
+    "path": "FAQ/accounting/KB-ACCOUNTING-F-02.md",
+    "related": [
+      "KB-ACCOUNTING-M-01",
+      "KB-ACCOUNTING-M-02",
+      "KB-ACCOUNTING-M-03"
+    ],
+    "reference": "https://mof.gov.ua/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Why reconcile bank statements?",
+      "Зачем сверять банковскую выписку?",
+      "Для чого звірка банківських платежів?"
+    ]
+  },
+  {
+    "id": "KB-ACCOUNTING-F-03",
+    "title": "Чи можна виправити запис без документа?",
+    "kind": "FAQ",
+    "topic": "Бухгалтерія",
+    "language": "uk",
+    "path": "FAQ/accounting/KB-ACCOUNTING-F-03.md",
+    "related": [
+      "KB-ACCOUNTING-M-01",
+      "KB-ACCOUNTING-M-02",
+      "KB-ACCOUNTING-M-03"
+    ],
+    "reference": "https://mof.gov.ua/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Can an entry be corrected without documentation?",
+      "Можно ли исправить запись без документа?",
+      "Чи потрібен документ для коригування обліку?"
+    ]
+  },
+  {
+    "id": "KB-ACCOUNTING-W-01",
+    "title": "Баланс підприємства",
+    "kind": "WIKI",
+    "topic": "Бухгалтерія",
+    "language": "uk",
+    "path": "WIKI/accounting/KB-ACCOUNTING-W-01.md",
+    "related": [
+      "KB-ACCOUNTING-M-01",
+      "KB-ACCOUNTING-M-02",
+      "KB-ACCOUNTING-M-03"
+    ],
+    "reference": "https://mof.gov.ua/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-ACCOUNTING-W-02",
+    "title": "Нарахування доходів і витрат",
+    "kind": "WIKI",
+    "topic": "Бухгалтерія",
+    "language": "uk",
+    "path": "WIKI/accounting/KB-ACCOUNTING-W-02.md",
+    "related": [
+      "KB-ACCOUNTING-M-01",
+      "KB-ACCOUNTING-M-02",
+      "KB-ACCOUNTING-M-03"
+    ],
+    "reference": "https://mof.gov.ua/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-ACCOUNTING-P-01",
+    "title": "Звірка платежів за період",
+    "kind": "PROCEDURES",
+    "topic": "Бухгалтерія",
+    "language": "uk",
+    "path": "PROCEDURES/accounting/KB-ACCOUNTING-P-01.md",
+    "related": [
+      "KB-ACCOUNTING-M-01",
+      "KB-ACCOUNTING-M-02",
+      "KB-ACCOUNTING-M-03"
+    ],
+    "reference": "https://mof.gov.ua/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-ACCOUNTING-G-01",
+    "title": "Терміни: Бухгалтерія",
+    "kind": "GLOSSARY",
+    "topic": "Бухгалтерія",
+    "language": "uk",
+    "path": "GLOSSARY/accounting/KB-ACCOUNTING-G-01.md",
+    "related": [
+      "KB-ACCOUNTING-M-01",
+      "KB-ACCOUNTING-M-02",
+      "KB-ACCOUNTING-M-03"
+    ],
+    "reference": "https://mof.gov.ua/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-ACCOUNTING-F-04",
+    "title": "Що таке інвентаризація?",
+    "kind": "FAQ",
+    "topic": "Бухгалтерія",
+    "language": "uk",
+    "path": "FAQ/accounting/KB-ACCOUNTING-F-04.md",
+    "related": [
+      "KB-ACCOUNTING-M-01",
+      "KB-ACCOUNTING-M-02",
+      "KB-ACCOUNTING-M-03"
+    ],
+    "reference": "https://mof.gov.ua/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Як проводять інвентаризацію?"
+    ]
+  },
+  {
+    "id": "KB-ACCOUNTING-F-05",
+    "title": "Що таке первинний документ?",
+    "kind": "FAQ",
+    "topic": "Бухгалтерія",
+    "language": "uk",
+    "path": "FAQ/accounting/KB-ACCOUNTING-F-05.md",
+    "related": [
+      "KB-ACCOUNTING-M-01",
+      "KB-ACCOUNTING-M-02",
+      "KB-ACCOUNTING-M-03"
+    ],
+    "reference": "https://mof.gov.ua/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Що означає первинний документ?"
+    ]
+  },
+  {
+    "id": "KB-ACCOUNTING-R-01",
+    "title": "Швидкий довідник: Бухгалтерія",
+    "kind": "REFERENCE",
+    "topic": "Бухгалтерія",
+    "language": "uk",
+    "path": "REFERENCE/accounting/KB-ACCOUNTING-R-01.md",
+    "related": [
+      "KB-ACCOUNTING-M-01",
+      "KB-ACCOUNTING-M-02",
+      "KB-ACCOUNTING-M-03"
+    ],
+    "reference": "https://mof.gov.ua/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-PSYCHOLOGY-M-01",
+    "title": "Увага і навчання",
+    "kind": "MANUALS",
+    "topic": "Психологія",
+    "language": "uk",
+    "path": "MANUALS/psychology/KB-PSYCHOLOGY-M-01.md",
+    "related": [
+      "KB-PSYCHOLOGY-M-02",
+      "KB-PSYCHOLOGY-M-03",
+      "KB-PSYCHOLOGY-W-01"
+    ],
+    "reference": "https://www.who.int/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-PSYCHOLOGY-M-02",
+    "title": "Зрозуміла комунікація",
+    "kind": "MANUALS",
+    "topic": "Психологія",
+    "language": "uk",
+    "path": "MANUALS/psychology/KB-PSYCHOLOGY-M-02.md",
+    "related": [
+      "KB-PSYCHOLOGY-M-01",
+      "KB-PSYCHOLOGY-M-03",
+      "KB-PSYCHOLOGY-W-01"
+    ],
+    "reference": "https://www.who.int/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-PSYCHOLOGY-M-03",
+    "title": "Повсякденний стрес і відновлення",
+    "kind": "MANUALS",
+    "topic": "Психологія",
+    "language": "uk",
+    "path": "MANUALS/psychology/KB-PSYCHOLOGY-M-03.md",
+    "related": [
+      "KB-PSYCHOLOGY-M-01",
+      "KB-PSYCHOLOGY-M-02",
+      "KB-PSYCHOLOGY-W-01"
+    ],
+    "reference": "https://www.who.int/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-PSYCHOLOGY-F-01",
+    "title": "Як краще запам’ятовувати матеріал?",
+    "kind": "FAQ",
+    "topic": "Психологія",
+    "language": "uk",
+    "path": "FAQ/psychology/KB-PSYCHOLOGY-F-01.md",
+    "related": [
+      "KB-PSYCHOLOGY-M-01",
+      "KB-PSYCHOLOGY-M-02",
+      "KB-PSYCHOLOGY-M-03"
+    ],
+    "reference": "https://www.who.int/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "How to remember material better?",
+      "Как лучше запоминать материал?",
+      "Як ефективніше вчитися і запам’ятовувати?"
+    ]
+  },
+  {
+    "id": "KB-PSYCHOLOGY-F-02",
+    "title": "Що таке активне слухання?",
+    "kind": "FAQ",
+    "topic": "Психологія",
+    "language": "uk",
+    "path": "FAQ/psychology/KB-PSYCHOLOGY-F-02.md",
+    "related": [
+      "KB-PSYCHOLOGY-M-01",
+      "KB-PSYCHOLOGY-M-02",
+      "KB-PSYCHOLOGY-M-03"
+    ],
+    "reference": "https://www.who.int/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "What is active listening?",
+      "Что такое активное слушание?",
+      "Як слухати співрозмовника активно?"
+    ]
+  },
+  {
+    "id": "KB-PSYCHOLOGY-F-03",
+    "title": "Чи можна навчатися під час багатозадачності?",
+    "kind": "FAQ",
+    "topic": "Психологія",
+    "language": "uk",
+    "path": "FAQ/psychology/KB-PSYCHOLOGY-F-03.md",
+    "related": [
+      "KB-PSYCHOLOGY-M-01",
+      "KB-PSYCHOLOGY-M-02",
+      "KB-PSYCHOLOGY-M-03"
+    ],
+    "reference": "https://www.who.int/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Can you learn while multitasking?",
+      "Можно ли учиться при многозадачности?",
+      "Чи заважає багатозадачність навчанню?"
+    ]
+  },
+  {
+    "id": "KB-PSYCHOLOGY-W-01",
+    "title": "Робоча пам’ять",
+    "kind": "WIKI",
+    "topic": "Психологія",
+    "language": "uk",
+    "path": "WIKI/psychology/KB-PSYCHOLOGY-W-01.md",
+    "related": [
+      "KB-PSYCHOLOGY-M-01",
+      "KB-PSYCHOLOGY-M-02",
+      "KB-PSYCHOLOGY-M-03"
+    ],
+    "reference": "https://www.who.int/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-PSYCHOLOGY-W-02",
+    "title": "Когнітивні упередження",
+    "kind": "WIKI",
+    "topic": "Психологія",
+    "language": "uk",
+    "path": "WIKI/psychology/KB-PSYCHOLOGY-W-02.md",
+    "related": [
+      "KB-PSYCHOLOGY-M-01",
+      "KB-PSYCHOLOGY-M-02",
+      "KB-PSYCHOLOGY-M-03"
+    ],
+    "reference": "https://www.who.int/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-PSYCHOLOGY-P-01",
+    "title": "Підготовка до складної розмови",
+    "kind": "PROCEDURES",
+    "topic": "Психологія",
+    "language": "uk",
+    "path": "PROCEDURES/psychology/KB-PSYCHOLOGY-P-01.md",
+    "related": [
+      "KB-PSYCHOLOGY-M-01",
+      "KB-PSYCHOLOGY-M-02",
+      "KB-PSYCHOLOGY-M-03"
+    ],
+    "reference": "https://www.who.int/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-PSYCHOLOGY-G-01",
+    "title": "Терміни: Психологія",
+    "kind": "GLOSSARY",
+    "topic": "Психологія",
+    "language": "uk",
+    "path": "GLOSSARY/psychology/KB-PSYCHOLOGY-G-01.md",
+    "related": [
+      "KB-PSYCHOLOGY-M-01",
+      "KB-PSYCHOLOGY-M-02",
+      "KB-PSYCHOLOGY-M-03"
+    ],
+    "reference": "https://www.who.int/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-PSYCHOLOGY-F-04",
+    "title": "Що таке мотивація?",
+    "kind": "FAQ",
+    "topic": "Психологія",
+    "language": "uk",
+    "path": "FAQ/psychology/KB-PSYCHOLOGY-F-04.md",
+    "related": [
+      "KB-PSYCHOLOGY-M-01",
+      "KB-PSYCHOLOGY-M-02",
+      "KB-PSYCHOLOGY-M-03"
+    ],
+    "reference": "https://www.who.int/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Що підтримує мотивацію?"
+    ]
+  },
+  {
+    "id": "KB-PSYCHOLOGY-F-05",
+    "title": "Чи є стрес завжди хворобою?",
+    "kind": "FAQ",
+    "topic": "Психологія",
+    "language": "uk",
+    "path": "FAQ/psychology/KB-PSYCHOLOGY-F-05.md",
+    "related": [
+      "KB-PSYCHOLOGY-M-01",
+      "KB-PSYCHOLOGY-M-02",
+      "KB-PSYCHOLOGY-M-03"
+    ],
+    "reference": "https://www.who.int/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Чи кожен стрес є хворобою?"
+    ]
+  },
+  {
+    "id": "KB-PSYCHOLOGY-R-01",
+    "title": "Швидкий довідник: Психологія",
+    "kind": "REFERENCE",
+    "topic": "Психологія",
+    "language": "uk",
+    "path": "REFERENCE/psychology/KB-PSYCHOLOGY-R-01.md",
+    "related": [
+      "KB-PSYCHOLOGY-M-01",
+      "KB-PSYCHOLOGY-M-02",
+      "KB-PSYCHOLOGY-M-03"
+    ],
+    "reference": "https://www.who.int/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-MULTIMEDIA-M-01",
+    "title": "Основи цифрового аудіо",
+    "kind": "MANUALS",
+    "topic": "Мультимедіа",
+    "language": "uk",
+    "path": "MANUALS/multimedia/KB-MULTIMEDIA-M-01.md",
+    "related": [
+      "KB-MULTIMEDIA-M-02",
+      "KB-MULTIMEDIA-M-03",
+      "KB-MULTIMEDIA-W-01"
+    ],
+    "reference": "https://ffmpeg.org/documentation.html",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-MULTIMEDIA-M-02",
+    "title": "Відеокодеки та контейнери",
+    "kind": "MANUALS",
+    "topic": "Мультимедіа",
+    "language": "uk",
+    "path": "MANUALS/multimedia/KB-MULTIMEDIA-M-02.md",
+    "related": [
+      "KB-MULTIMEDIA-M-01",
+      "KB-MULTIMEDIA-M-03",
+      "KB-MULTIMEDIA-W-01"
+    ],
+    "reference": "https://ffmpeg.org/documentation.html",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-MULTIMEDIA-M-03",
+    "title": "Запис екрана в OBS",
+    "kind": "MANUALS",
+    "topic": "Мультимедіа",
+    "language": "uk",
+    "path": "MANUALS/multimedia/KB-MULTIMEDIA-M-03.md",
+    "related": [
+      "KB-MULTIMEDIA-M-01",
+      "KB-MULTIMEDIA-M-02",
+      "KB-MULTIMEDIA-W-01"
+    ],
+    "reference": "https://ffmpeg.org/documentation.html",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-MULTIMEDIA-F-01",
+    "title": "Чим кодек відрізняється від контейнера?",
+    "kind": "FAQ",
+    "topic": "Мультимедіа",
+    "language": "uk",
+    "path": "FAQ/multimedia/KB-MULTIMEDIA-F-01.md",
+    "related": [
+      "KB-MULTIMEDIA-M-01",
+      "KB-MULTIMEDIA-M-02",
+      "KB-MULTIMEDIA-M-03"
+    ],
+    "reference": "https://ffmpeg.org/documentation.html",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Codec versus container?",
+      "Чем кодек отличается от контейнера?",
+      "Яка різниця між кодеком і контейнером?"
+    ]
+  },
+  {
+    "id": "KB-MULTIMEDIA-F-02",
+    "title": "Чому звук тріщить при записі?",
+    "kind": "FAQ",
+    "topic": "Мультимедіа",
+    "language": "uk",
+    "path": "FAQ/multimedia/KB-MULTIMEDIA-F-02.md",
+    "related": [
+      "KB-MULTIMEDIA-M-01",
+      "KB-MULTIMEDIA-M-02",
+      "KB-MULTIMEDIA-M-03"
+    ],
+    "reference": "https://ffmpeg.org/documentation.html",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Why does recorded audio crackle?",
+      "Почему звук трещит при записи?",
+      "Чому тріщить записаний звук?"
+    ]
+  },
+  {
+    "id": "KB-MULTIMEDIA-F-03",
+    "title": "Навіщо зберігати оригінал відео?",
+    "kind": "FAQ",
+    "topic": "Мультимедіа",
+    "language": "uk",
+    "path": "FAQ/multimedia/KB-MULTIMEDIA-F-03.md",
+    "related": [
+      "KB-MULTIMEDIA-M-01",
+      "KB-MULTIMEDIA-M-02",
+      "KB-MULTIMEDIA-M-03"
+    ],
+    "reference": "https://ffmpeg.org/documentation.html",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Why keep the original video?",
+      "Зачем хранить оригинал видео?",
+      "Навіщо зберігати вихідне відео?"
+    ]
+  },
+  {
+    "id": "KB-MULTIMEDIA-W-01",
+    "title": "Бітрейт",
+    "kind": "WIKI",
+    "topic": "Мультимедіа",
+    "language": "uk",
+    "path": "WIKI/multimedia/KB-MULTIMEDIA-W-01.md",
+    "related": [
+      "KB-MULTIMEDIA-M-01",
+      "KB-MULTIMEDIA-M-02",
+      "KB-MULTIMEDIA-M-03"
+    ],
+    "reference": "https://ffmpeg.org/documentation.html",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-MULTIMEDIA-W-02",
+    "title": "Потоки FFmpeg",
+    "kind": "WIKI",
+    "topic": "Мультимедіа",
+    "language": "uk",
+    "path": "WIKI/multimedia/KB-MULTIMEDIA-W-02.md",
+    "related": [
+      "KB-MULTIMEDIA-M-01",
+      "KB-MULTIMEDIA-M-02",
+      "KB-MULTIMEDIA-M-03"
+    ],
+    "reference": "https://ffmpeg.org/documentation.html",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-MULTIMEDIA-P-01",
+    "title": "Перевірка медіафайлу після конвертації",
+    "kind": "PROCEDURES",
+    "topic": "Мультимедіа",
+    "language": "uk",
+    "path": "PROCEDURES/multimedia/KB-MULTIMEDIA-P-01.md",
+    "related": [
+      "KB-MULTIMEDIA-M-01",
+      "KB-MULTIMEDIA-M-02",
+      "KB-MULTIMEDIA-M-03"
+    ],
+    "reference": "https://ffmpeg.org/documentation.html",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-MULTIMEDIA-G-01",
+    "title": "Терміни: Мультимедіа",
+    "kind": "GLOSSARY",
+    "topic": "Мультимедіа",
+    "language": "uk",
+    "path": "GLOSSARY/multimedia/KB-MULTIMEDIA-G-01.md",
+    "related": [
+      "KB-MULTIMEDIA-M-01",
+      "KB-MULTIMEDIA-M-02",
+      "KB-MULTIMEDIA-M-03"
+    ],
+    "reference": "https://ffmpeg.org/documentation.html",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-MULTIMEDIA-F-04",
+    "title": "Що таке частота дискретизації?",
+    "kind": "FAQ",
+    "topic": "Мультимедіа",
+    "language": "uk",
+    "path": "FAQ/multimedia/KB-MULTIMEDIA-F-04.md",
+    "related": [
+      "KB-MULTIMEDIA-M-01",
+      "KB-MULTIMEDIA-M-02",
+      "KB-MULTIMEDIA-M-03"
+    ],
+    "reference": "https://ffmpeg.org/documentation.html",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Що означає частота дискретизації аудіо?"
+    ]
+  },
+  {
+    "id": "KB-MULTIMEDIA-F-05",
+    "title": "Що таке remux?",
+    "kind": "FAQ",
+    "topic": "Мультимедіа",
+    "language": "uk",
+    "path": "FAQ/multimedia/KB-MULTIMEDIA-F-05.md",
+    "related": [
+      "KB-MULTIMEDIA-M-01",
+      "KB-MULTIMEDIA-M-02",
+      "KB-MULTIMEDIA-M-03"
+    ],
+    "reference": "https://ffmpeg.org/documentation.html",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Як працює remux відео?"
+    ]
+  },
+  {
+    "id": "KB-MULTIMEDIA-R-01",
+    "title": "Швидкий довідник: Мультимедіа",
+    "kind": "REFERENCE",
+    "topic": "Мультимедіа",
+    "language": "uk",
+    "path": "REFERENCE/multimedia/KB-MULTIMEDIA-R-01.md",
+    "related": [
+      "KB-MULTIMEDIA-M-01",
+      "KB-MULTIMEDIA-M-02",
+      "KB-MULTIMEDIA-M-03"
+    ],
+    "reference": "https://ffmpeg.org/documentation.html",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-LITERATURE-M-01",
+    "title": "Побудова оповіді",
+    "kind": "MANUALS",
+    "topic": "Манга, аніме та література",
+    "language": "uk",
+    "path": "MANUALS/literature/KB-LITERATURE-M-01.md",
+    "related": [
+      "KB-LITERATURE-M-02",
+      "KB-LITERATURE-M-03",
+      "KB-LITERATURE-W-01"
+    ],
+    "reference": "https://www.loc.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-LITERATURE-M-02",
+    "title": "Персонаж і діалог",
+    "kind": "MANUALS",
+    "topic": "Манга, аніме та література",
+    "language": "uk",
+    "path": "MANUALS/literature/KB-LITERATURE-M-02.md",
+    "related": [
+      "KB-LITERATURE-M-01",
+      "KB-LITERATURE-M-03",
+      "KB-LITERATURE-W-01"
+    ],
+    "reference": "https://www.loc.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-LITERATURE-M-03",
+    "title": "Візуальна оповідь у коміксі",
+    "kind": "MANUALS",
+    "topic": "Манга, аніме та література",
+    "language": "uk",
+    "path": "MANUALS/literature/KB-LITERATURE-M-03.md",
+    "related": [
+      "KB-LITERATURE-M-01",
+      "KB-LITERATURE-M-02",
+      "KB-LITERATURE-W-01"
+    ],
+    "reference": "https://www.loc.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-LITERATURE-F-01",
+    "title": "Що таке сюжетний конфлікт?",
+    "kind": "FAQ",
+    "topic": "Манга, аніме та література",
+    "language": "uk",
+    "path": "FAQ/literature/KB-LITERATURE-F-01.md",
+    "related": [
+      "KB-LITERATURE-M-01",
+      "KB-LITERATURE-M-02",
+      "KB-LITERATURE-M-03"
+    ],
+    "reference": "https://www.loc.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "What is plot conflict?",
+      "Что такое сюжетный конфликт?",
+      "Що означає конфлікт у сюжеті?"
+    ]
+  },
+  {
+    "id": "KB-LITERATURE-F-02",
+    "title": "Що означає розкадрування?",
+    "kind": "FAQ",
+    "topic": "Манга, аніме та література",
+    "language": "uk",
+    "path": "FAQ/literature/KB-LITERATURE-F-02.md",
+    "related": [
+      "KB-LITERATURE-M-01",
+      "KB-LITERATURE-M-02",
+      "KB-LITERATURE-M-03"
+    ],
+    "reference": "https://www.loc.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "What is a storyboard?",
+      "Что такое раскадровка?",
+      "Для чого потрібне розкадрування?"
+    ]
+  },
+  {
+    "id": "KB-LITERATURE-F-03",
+    "title": "Чим манга відрізняється від аніме?",
+    "kind": "FAQ",
+    "topic": "Манга, аніме та література",
+    "language": "uk",
+    "path": "FAQ/literature/KB-LITERATURE-F-03.md",
+    "related": [
+      "KB-LITERATURE-M-01",
+      "KB-LITERATURE-M-02",
+      "KB-LITERATURE-M-03"
+    ],
+    "reference": "https://www.loc.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Manga versus anime?",
+      "Чем манга отличается от аниме?",
+      "Чим аніме відрізняється від манги?"
+    ]
+  },
+  {
+    "id": "KB-LITERATURE-W-01",
+    "title": "Оповідач і точка зору",
+    "kind": "WIKI",
+    "topic": "Манга, аніме та література",
+    "language": "uk",
+    "path": "WIKI/literature/KB-LITERATURE-W-01.md",
+    "related": [
+      "KB-LITERATURE-M-01",
+      "KB-LITERATURE-M-02",
+      "KB-LITERATURE-M-03"
+    ],
+    "reference": "https://www.loc.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-LITERATURE-W-02",
+    "title": "Жанр і тема",
+    "kind": "WIKI",
+    "topic": "Манга, аніме та література",
+    "language": "uk",
+    "path": "WIKI/literature/KB-LITERATURE-W-02.md",
+    "related": [
+      "KB-LITERATURE-M-01",
+      "KB-LITERATURE-M-02",
+      "KB-LITERATURE-M-03"
+    ],
+    "reference": "https://www.loc.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-LITERATURE-P-01",
+    "title": "Редагування короткого оповідання",
+    "kind": "PROCEDURES",
+    "topic": "Манга, аніме та література",
+    "language": "uk",
+    "path": "PROCEDURES/literature/KB-LITERATURE-P-01.md",
+    "related": [
+      "KB-LITERATURE-M-01",
+      "KB-LITERATURE-M-02",
+      "KB-LITERATURE-M-03"
+    ],
+    "reference": "https://www.loc.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-LITERATURE-G-01",
+    "title": "Терміни: Манга, аніме та література",
+    "kind": "GLOSSARY",
+    "topic": "Манга, аніме та література",
+    "language": "uk",
+    "path": "GLOSSARY/literature/KB-LITERATURE-G-01.md",
+    "related": [
+      "KB-LITERATURE-M-01",
+      "KB-LITERATURE-M-02",
+      "KB-LITERATURE-M-03"
+    ],
+    "reference": "https://www.loc.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-LITERATURE-F-04",
+    "title": "Що таке метафора?",
+    "kind": "FAQ",
+    "topic": "Манга, аніме та література",
+    "language": "uk",
+    "path": "FAQ/literature/KB-LITERATURE-F-04.md",
+    "related": [
+      "KB-LITERATURE-M-01",
+      "KB-LITERATURE-M-02",
+      "KB-LITERATURE-M-03"
+    ],
+    "reference": "https://www.loc.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Як працює метафора?"
+    ]
+  },
+  {
+    "id": "KB-LITERATURE-F-05",
+    "title": "Що таке ненадійний оповідач?",
+    "kind": "FAQ",
+    "topic": "Манга, аніме та література",
+    "language": "uk",
+    "path": "FAQ/literature/KB-LITERATURE-F-05.md",
+    "related": [
+      "KB-LITERATURE-M-01",
+      "KB-LITERATURE-M-02",
+      "KB-LITERATURE-M-03"
+    ],
+    "reference": "https://www.loc.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Що означає ненадійний оповідач у творі?"
+    ]
+  },
+  {
+    "id": "KB-LITERATURE-R-01",
+    "title": "Швидкий довідник: Манга, аніме та література",
+    "kind": "REFERENCE",
+    "topic": "Манга, аніме та література",
+    "language": "uk",
+    "path": "REFERENCE/literature/KB-LITERATURE-R-01.md",
+    "related": [
+      "KB-LITERATURE-M-01",
+      "KB-LITERATURE-M-02",
+      "KB-LITERATURE-M-03"
+    ],
+    "reference": "https://www.loc.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-HISTORY-M-01",
+    "title": "Робота з історичними джерелами",
+    "kind": "MANUALS",
+    "topic": "Історія",
+    "language": "uk",
+    "path": "MANUALS/history/KB-HISTORY-M-01.md",
+    "related": [
+      "KB-HISTORY-M-02",
+      "KB-HISTORY-M-03",
+      "KB-HISTORY-W-01"
+    ],
+    "reference": "https://www.loc.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-HISTORY-M-02",
+    "title": "Основні віхи історії України",
+    "kind": "MANUALS",
+    "topic": "Історія",
+    "language": "uk",
+    "path": "MANUALS/history/KB-HISTORY-M-02.md",
+    "related": [
+      "KB-HISTORY-M-01",
+      "KB-HISTORY-M-03",
+      "KB-HISTORY-W-01"
+    ],
+    "reference": "https://www.loc.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-HISTORY-M-03",
+    "title": "Хронологія і технологічні зміни",
+    "kind": "MANUALS",
+    "topic": "Історія",
+    "language": "uk",
+    "path": "MANUALS/history/KB-HISTORY-M-03.md",
+    "related": [
+      "KB-HISTORY-M-01",
+      "KB-HISTORY-M-02",
+      "KB-HISTORY-W-01"
+    ],
+    "reference": "https://www.loc.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-HISTORY-F-01",
+    "title": "Коли Україна проголосила незалежність?",
+    "kind": "FAQ",
+    "topic": "Історія",
+    "language": "uk",
+    "path": "FAQ/history/KB-HISTORY-F-01.md",
+    "related": [
+      "KB-HISTORY-M-01",
+      "KB-HISTORY-M-02",
+      "KB-HISTORY-M-03"
+    ],
+    "reference": "https://www.loc.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "When did Ukraine declare independence?",
+      "Когда Украина провозгласила независимость?",
+      "Якого року Україна стала незалежною?"
+    ]
+  },
+  {
+    "id": "KB-HISTORY-F-02",
+    "title": "Що таке первинне історичне джерело?",
+    "kind": "FAQ",
+    "topic": "Історія",
+    "language": "uk",
+    "path": "FAQ/history/KB-HISTORY-F-02.md",
+    "related": [
+      "KB-HISTORY-M-01",
+      "KB-HISTORY-M-02",
+      "KB-HISTORY-M-03"
+    ],
+    "reference": "https://www.loc.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "What is a primary historical source?",
+      "Что такое первичный исторический источник?",
+      "Що вважають первинним історичним джерелом?"
+    ]
+  },
+  {
+    "id": "KB-HISTORY-F-03",
+    "title": "Чому історики по-різному датують періоди?",
+    "kind": "FAQ",
+    "topic": "Історія",
+    "language": "uk",
+    "path": "FAQ/history/KB-HISTORY-F-03.md",
+    "related": [
+      "KB-HISTORY-M-01",
+      "KB-HISTORY-M-02",
+      "KB-HISTORY-M-03"
+    ],
+    "reference": "https://www.loc.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Why do historical periods differ?",
+      "Почему исторические периоды различаются?",
+      "Чому історичні періоди мають різні межі?"
+    ]
+  },
+  {
+    "id": "KB-HISTORY-W-01",
+    "title": "Київська Русь",
+    "kind": "WIKI",
+    "topic": "Історія",
+    "language": "uk",
+    "path": "WIKI/history/KB-HISTORY-W-01.md",
+    "related": [
+      "KB-HISTORY-M-01",
+      "KB-HISTORY-M-02",
+      "KB-HISTORY-M-03"
+    ],
+    "reference": "https://www.loc.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-HISTORY-W-02",
+    "title": "Промислова революція",
+    "kind": "WIKI",
+    "topic": "Історія",
+    "language": "uk",
+    "path": "WIKI/history/KB-HISTORY-W-02.md",
+    "related": [
+      "KB-HISTORY-M-01",
+      "KB-HISTORY-M-02",
+      "KB-HISTORY-M-03"
+    ],
+    "reference": "https://www.loc.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-HISTORY-P-01",
+    "title": "Перевірка історичного твердження",
+    "kind": "PROCEDURES",
+    "topic": "Історія",
+    "language": "uk",
+    "path": "PROCEDURES/history/KB-HISTORY-P-01.md",
+    "related": [
+      "KB-HISTORY-M-01",
+      "KB-HISTORY-M-02",
+      "KB-HISTORY-M-03"
+    ],
+    "reference": "https://www.loc.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-HISTORY-G-01",
+    "title": "Терміни: Історія",
+    "kind": "GLOSSARY",
+    "topic": "Історія",
+    "language": "uk",
+    "path": "GLOSSARY/history/KB-HISTORY-G-01.md",
+    "related": [
+      "KB-HISTORY-M-01",
+      "KB-HISTORY-M-02",
+      "KB-HISTORY-M-03"
+    ],
+    "reference": "https://www.loc.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  },
+  {
+    "id": "KB-HISTORY-F-04",
+    "title": "Що таке вторинне історичне джерело?",
+    "kind": "FAQ",
+    "topic": "Історія",
+    "language": "uk",
+    "path": "FAQ/history/KB-HISTORY-F-04.md",
+    "related": [
+      "KB-HISTORY-M-01",
+      "KB-HISTORY-M-02",
+      "KB-HISTORY-M-03"
+    ],
+    "reference": "https://www.loc.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Що таке вторинне джерело історії?"
+    ]
+  },
+  {
+    "id": "KB-HISTORY-F-05",
+    "title": "Що означає століття?",
+    "kind": "FAQ",
+    "topic": "Історія",
+    "language": "uk",
+    "path": "FAQ/history/KB-HISTORY-F-05.md",
+    "related": [
+      "KB-HISTORY-M-01",
+      "KB-HISTORY-M-02",
+      "KB-HISTORY-M-03"
+    ],
+    "reference": "https://www.loc.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": [
+      "Як визначити межі століття?"
+    ]
+  },
+  {
+    "id": "KB-HISTORY-R-01",
+    "title": "Швидкий довідник: Історія",
+    "kind": "REFERENCE",
+    "topic": "Історія",
+    "language": "uk",
+    "path": "REFERENCE/history/KB-HISTORY-R-01.md",
+    "related": [
+      "KB-HISTORY-M-01",
+      "KB-HISTORY-M-02",
+      "KB-HISTORY-M-03"
+    ],
+    "reference": "https://www.loc.gov/",
+    "version": 1,
+    "edited": "2026-12-25",
+    "aliases": []
+  }
+]

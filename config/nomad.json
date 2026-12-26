@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "general": {
+    "instanceName": "NOMAD",
+    "uiLanguage": "uk",
+    "responseLanguage": "auto"
+  },
+  "api": {
+    "host": "127.0.0.1",
+    "port": 8420,
+    "allowLan": false,
+    "authToken": ""
+  },
+  "resources": {
+    "profile": "AUTO",
+    "cpuLimitPercent": 100,
+    "ramReservePercent": 0,
+    "diskReserveGb": 0
+  },
+  "ai": {
+    "defaultMode": "AUTO",
+    "modelsDirectories": [
+      "models"
+    ],
+    "runtimePath": "",
+    "contextSize": 4096
+  },
+  "storage": {
+    "dataDir": "data",
+    "backupBeforeMigration": true
+  },
+  "security": {
+    "allowedRoots": [
+      "data"
+    ]
+  },
+  "logging": {
+    "level": "info",
+    "retentionDays": 30,
+    "maxFileSizeMb": 5,
+    "dedupeSeconds": 30
+  },
+  "chat": {
+    "maxHistoryTokens": 2048,
+    "maxDocumentBytes": 1048576,
+    "maxUploadBytes": 26214400,
+    "maxExtractedChars": 2000000,
+    "maxMessageChars": 8000
+  },
+  "embedding": {
+    "enabled": true,
+    "mode": "AUTO",
+    "modelPath": "",
+    "modelsDirectories": [
+      "models"
+    ],
+    "runtimePath": "",
+    "contextSize": 2048,
+    "batchSize": 8,
+    "chunkChars": 1200,
+    "chunkOverlap": 150,
+    "maxChunksPerSource": 1000,
+    "maxQueueSize": 2000,
+    "autoIndex": true,
+    "rrfK": 60,
+    "ftsWeight": 1.0,
+    "semanticWeight": 1.0,
+    "minSemanticSimilarity": 0.55
+  },
+  "memorySuggestions": {
+    "enabled": true,
+    "useLocalLlm": false,
+    "useEmbeddings": false,
+    "requireUserApproval": true,
+    "detectDuplicates": true,
+    "detectConflicts": true,
+    "respectMemoryRefusals": true
+  },
+  "translation": {
+    "enabled": true,
+    "defaultSourceLanguage": "auto",
+    "defaultTargetLanguage": "uk",
+    "defaultEngine": "auto",
+    "useLocalLlm": true,
+    "allowCloud": false,
+    "preserveCode": true,
+    "preserveFormatting": true,
+    "maxInputCharacters": 16000,
+    "maxConcurrentRequests": 1,
+    "timeoutSeconds": 30,
+    "chunkCharacters": 3000,
+    "maxDocumentCharacters": 200000,
+    "glossaryPath": "config/translation-glossary.json"
+  },
+  "toolBroker": {
+    "enabled": true,
+    "defaultTimeoutMs": 10000,
+    "maxConcurrentExecutions": 2,
+    "maxTextFileSizeBytes": 1048576,
+    "maxResultItems": 200,
+    "requireApprovalForWrites": true,
+    "allowShell": false,
+    "allowExternalExecutables": false,
+    "allowNetwork": false,
+    "allowPerception": false,
+    "approvalTimeoutSeconds": 120,
+    "workspaceDir": "workspace/tools",
+    "maxResultChars": 20000,
+    "trashDir": "workspace/trash",
+    "additionalAllowedRoots": [],
+    "archiveMaxEntries": 10000,
+    "archiveMaxTotalBytes": 268435456,
+    "archiveMaxEntryBytes": 134217728,
+    "archiveMaxCompressionRatio": 100,
+    "archiveMaxDepth": 16
+  },
+  "web": {
+    "enabled": true,
+    "provider": "mock",
+    "maxResults": 5,
+    "maxQueryChars": 400,
+    "timeoutSeconds": 15,
+    "maxResponseBytes": 2097152,
+    "maxRedirects": 5,
+    "maxTextChars": 20000,
+    "userAgent": "NOMAD-BI/2.1 (web-foundation; local)"
+  },
+  "gpuEngine": {
+    "enabled": false,
+    "mode": "CPU",
+    "preferredBackend": "AUTO",
+    "preferredDevice": "AUTO",
+    "cpuFallback": true,
+    "benchmarkEnabled": true,
+    "benchmarkOnStartup": false,
+    "allowExperimental": false,
+    "gpuLayers": "AUTO",
+    "maxConcurrentOperations": 1,
+    "detectTimeoutMs": 5000,
+    "initTimeoutMs": 30000,
+    "benchmarkTimeoutMs": 300000,
+    "operationTimeoutMs": 300000,
+    "processStopTimeoutMs": 5000
+  }
+}

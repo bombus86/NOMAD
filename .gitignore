@@ -1,0 +1,29 @@
+# Build output
+bin/
+obj/
+app/
+dist/
+*.user
+.vs/
+.idea/
+
+# Local machine configuration and secrets
+config/nomad.local.json
+config/*.local.json
+*.secret
+.env
+.env.*
+
+# Runtime data (database, logs, backups)
+data/
+
+# OS noise
+Thumbs.db
+.DS_Store
+
+# Temporary experiments and portable build artifacts
+.tmp-*/
+*.zip
+*.gguf
+*.bin
+

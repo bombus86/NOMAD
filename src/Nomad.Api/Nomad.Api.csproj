@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Library</OutputType>
+    <RootNamespace>Nomad.Api</RootNamespace>
+    <AssemblyName>Nomad.Api</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Nomad.Core\Nomad.Core.csproj" />
+    <ProjectReference Include="..\Nomad.Chat\Nomad.Chat.csproj" />
+    <ProjectReference Include="..\Nomad.Ai\Nomad.Ai.csproj" />
+  </ItemGroup>
+
+</Project>

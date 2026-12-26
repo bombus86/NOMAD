@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Nomad.Chat</RootNamespace>
+    <AssemblyName>Nomad.Chat</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="PdfPig" Version="0.1.16" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Nomad.Core\Nomad.Core.csproj" />
+    <ProjectReference Include="..\Nomad.Ai\Nomad.Ai.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Nomad.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="../../knowledge/catalog.json" LogicalName="Nomad.Knowledge.Catalog.json" />
+    <EmbeddedResource Include="../../knowledge/FAQ/**/*.md;../../knowledge/WIKI/**/*.md;../../knowledge/MANUALS/**/*.md;../../knowledge/PROCEDURES/**/*.md;../../knowledge/GLOSSARY/**/*.md;../../knowledge/REFERENCE/**/*.md"
+                      Exclude="../../knowledge/**/INFO.md" LogicalName="Nomad.Knowledge.Content.%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>

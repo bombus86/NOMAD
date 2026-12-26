@@ -1,0 +1,12 @@
+{
+  "_comment": "Локальний термінологічний словник NOMAD TRANSLATION ENGINE (ADVANCED-01D). Редагується користувачем без перекомпіляції. Терміни з source захищаються під час перекладу та замінюються на translation для цільової мови.",
+  "version": 1,
+  "entries": [
+    { "source": "Memory", "translations": { "uk": "Пам'ять", "ru": "Память" } },
+    { "source": "File system", "translations": { "uk": "Файлова система", "ru": "Файлова система" } },
+    { "source": "Network", "translations": { "uk": "Мережа", "ru": "Сеть" } },
+    { "source": "Database", "translations": { "uk": "База даних", "ru": "База данных" } },
+    { "source": "Operating system", "translations": { "uk": "Операційна система", "ru": "Операционная система" } },
+    { "source": "System administrator", "translations": { "uk": "Системний адміністратор", "ru": "Системный администратор" } }
+  ]
+}
