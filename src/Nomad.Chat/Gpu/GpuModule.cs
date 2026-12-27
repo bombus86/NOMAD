@@ -18,7 +18,8 @@ namespace Nomad.Chat.Gpu;
 /// пам'яті, fallback на CPU); GPU-05 — Hardware Benchmark (вимірювання CPU/CPU-GPU, звіт, профіль обладнання,
 /// рекомендація режиму; запуск лише вручну); GPU-06 — Adaptive GPU Scheduler (автоматичний вибір режиму AUTO
 /// за профілем benchmark конкретної моделі, порогом вигоди та доступністю GPU-шляху; GPU-шари й пам'ять
-/// перевіряє планувальник GPU-04). Модуль не встановлює драйверів/компонентів і не завантажує файлів
+/// перевіряє планувальник GPU-04); GPU-07 — Legacy GPU Support (каталог цільових поколінь і оцінка виявлених
+/// пристроїв: вердикт, шлях LLM, задокументована причина; лише читання даних ОС/API). Модуль не встановлює драйверів/компонентів і не завантажує файлів
 /// з мережі. Виявлення й перевірка backend кешуються; кожен крок журналюється в кореневий журнал (джерело "gpu")
 /// і в system_events (kind="gpu"); помилка не блокує NOMAD — робота продовжується в CPU-only.
 /// </summary>
@@ -346,6 +347,61 @@ public sealed class GpuModule : ILlmGpuOffloadPlanner
         if (last is not null) return "Планувальник (GPU-06): " + last.Summary;
         var configured = GpuExecutionPlanner.NormalizeMode(_config.GpuEngine.Mode) ?? GpuModes.Cpu;
         return $"Планувальник (GPU-06): рішень ще не було (режим {configured}; /gpu scheduler).";
+    }
+
+    // ==================== GPU-07: Legacy GPU Support ====================
+
+    /// <summary>
+    /// GPU-07: оцінка legacy-підтримки виявлених пристроїв і довідник цільових поколінь (команда /gpu legacy).
+    /// Спирається на факти виявлення та перевірки backend (лише читання даних ОС/API) і наявність сумісного
+    /// GPU-runtime llama.cpp; обчислень не виконує, конфігурацію не змінює, процесів не запускає.
+    /// </summary>
+    public GpuLegacyReport GetLegacyReport()
+    {
+        var hardware = GetReport();
+        var backends = GetBackends();
+        var runtimes = RuntimeMatches(backends, null).Keys.ToList();
+        var report = GpuLegacyAssessor.Assess(hardware, backends, runtimes, _clock);
+        var summary = GpuTexts.LegacySummary(report);
+        _log.Info(LogSource, $"GPU-07: оцінка legacy-підтримки: {summary}.");
+        try
+        {
+            var meta = new Dictionary<string, string>
+            {
+                ["backendsChecked"] = report.BackendsChecked ? "true" : "false",
+                ["runtimes"] = string.Join(",", report.RuntimeBackends),
+                ["devices"] = report.Devices.Count.ToString(CultureInfo.InvariantCulture)
+            };
+            for (var i = 0; i < report.Devices.Count && i < 8; i++)
+            {
+                var d = report.Devices[i];
+                meta["device" + (i + 1)] = $"{d.Name} | {d.Verdict} | {d.ReasonCode} | {d.LlmPath}";
+            }
+            _db?.RecordSystemEvent(EventKind, "legacy", "GPU-07: " + summary, meta);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { /* журнал не має ламати оцінку */ }
+        return report;
+    }
+
+    /// <summary>Зберігає JSON-звіт GPU-07 у &lt;корінь&gt;/GPU/Reports/legacy-&lt;UTC&gt;.json; повертає відносний шлях або null.</summary>
+    public string? SaveLegacyReport()
+    {
+        if (_root is null) return null;
+        var report = GetLegacyReport();
+        var dir = Path.Combine(_root, "GPU", "Reports");
+        Directory.CreateDirectory(dir);
+        var stamp = _clock().ToUniversalTime().ToString("yyyyMMdd-HHmmss-fff", CultureInfo.InvariantCulture);
+        var path = Path.Combine(dir, "legacy-" + stamp + ".json");
+        File.WriteAllText(path, JsonSerializer.Serialize(report, ReportJsonOptions) + Environment.NewLine, new UTF8Encoding(false));
+        var relative = Path.GetRelativePath(_root, path).Replace('\\', '/');
+        _log.Info(LogSource, $"Звіт legacy-підтримки збережено: {relative}.");
+        try
+        {
+            _db?.RecordSystemEvent(EventKind, "legacy", $"Звіт legacy-підтримки збережено: {relative}",
+                new Dictionary<string, string> { ["file"] = relative });
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { /* журнал не має ламати команду */ }
+        return relative;
     }
 
     // ==================== GPU-04: LLM GPU Offloading ====================

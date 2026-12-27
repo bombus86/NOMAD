@@ -1414,13 +1414,13 @@ public sealed partial class ChatService
         }
     }
 
-    // ==================== NOMAD GPU ENGINE (GPU-01–06: обладнання, backend, режими, LLM offload, benchmark, планувальник AUTO) ====================
+    // ==================== NOMAD GPU ENGINE (GPU-01–07: обладнання, backend, режими, LLM offload, benchmark, планувальник AUTO, legacy-підтримка) ====================
 
     /// <summary>
     /// Команда /gpu: info (звіт про обладнання), status (стан модуля), detect (повторне виявлення),
     /// backends (backend Discovery), mode [cpu|cpu-gpu|gpu|auto] (режим, GPU-03), exec [операція] (діагностичне
     /// виконання через єдиний інтерфейс, GPU-03), benchmark [run] [модель] (benchmark, GPU-05),
-    /// scheduler [модель] (рішення адаптивного планувальника AUTO, GPU-06),
+    /// scheduler [модель] (рішення адаптивного планувальника AUTO, GPU-06), legacy [report] (legacy-підтримка, GPU-07),
     /// report (зберегти JSON-звіт у GPU/Reports/), help.
     /// Обчислень на GPU немає; /gpu mode явно змінює режим і зберігає його в config/nomad.local.json.
     /// </summary>
@@ -1505,6 +1505,20 @@ public sealed partial class ChatService
                     var unresolved = string.IsNullOrEmpty(report.ModelFile) && string.IsNullOrEmpty(report.ModelName) && rest.Length > 0;
                     return Out(Gpu.GpuTexts.Scheduler(report, replyLang), "gpu_scheduler", unresolved,
                         unresolved ? NomadErrorCodes.ValidationFailed : null);
+                }
+                case "legacy":
+                {
+                    // GPU-07: довідник legacy-підтримки та оцінка виявлених пристроїв; "report" — зберегти JSON-звіт.
+                    if (rest.Length == 0)
+                        return Out(Gpu.GpuTexts.Legacy(module.GetLegacyReport(), replyLang), "gpu_legacy");
+                    if (string.Equals(rest, "report", StringComparison.OrdinalIgnoreCase))
+                    {
+                        var savedLegacy = module.SaveLegacyReport();
+                        if (savedLegacy is null)
+                            return Out(Gpu.GpuTexts.ReportSaved(null, replyLang), "gpu_legacy_report", true, NomadErrorCodes.ValidationFailed);
+                        return Out(Gpu.GpuTexts.LegacyReportSaved(savedLegacy, replyLang), "gpu_legacy_report");
+                    }
+                    return Out(Gpu.GpuTexts.LegacyUsage(rest, replyLang), "gpu_legacy_usage", true, NomadErrorCodes.ValidationFailed);
                 }
                 case "report":
                 {

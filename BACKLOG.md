@@ -1,6 +1,6 @@
 # NOMAD ВІ 2.1 — BACKLOG (залишкові некритичні питання)
 
-Оновлено: 2026-12-27 (GPU-06 IMPLEMENTED / READY FOR ACCEPTANCE; GPU-05 ACCEPTED; раніше — GPU-05, CHAT-DIAG-01, CLI-CHAT-01, GPU-04, GPU-03, GPU-02, GPU-01, усунення застарілих ресурсних обмежень, ADVANCED-01G.3, ADVANCED-01G.2, ADVANCED-01G.1, ADVANCED-01F, RESOURCE-01, PORTABILITY-01, STABILIZATION-01.1, ADVANCED-01E). Критичних проблем немає; усі пункти нижче — некритичні,
+Оновлено: 2026-12-27 (GPU-07 IMPLEMENTED / READY FOR ACCEPTANCE; GPU-06 ACCEPTED; раніше — GPU-06, GPU-05, CHAT-DIAG-01, CLI-CHAT-01, GPU-04, GPU-03, GPU-02, GPU-01, усунення застарілих ресурсних обмежень, ADVANCED-01G.3, ADVANCED-01G.2, ADVANCED-01G.1, ADVANCED-01F, RESOURCE-01, PORTABILITY-01, STABILIZATION-01.1, ADVANCED-01E). Критичних проблем немає; усі пункти нижче — некритичні,
 відкладені на наступні ревізії або свідомо винесені за межі виконаних етапів. Не блокують приймання STABILIZATION-01.
 ADVANCED-01C прийнято власником зі статусом **ACCEPTED WITH MINOR ISSUES** (залишки BL-25, BL-45, BL-54…BL-57 не є блокаторами й не входили в обсяг 01D).
 
@@ -10,6 +10,9 @@ GPU-01–GPU-04 прийнято власником (**ACCEPTED**). Реаліз
 
 | ID | Статус після 2026-12-27 | Що змінилося / доказ |
 |---|---|---|
+| GPU-07 | **IMPLEMENTED / READY FOR ACCEPTANCE** (2026-12-27; рішення за власником) | Каталог 11 legacy-поколінь + оцінка за фактичною перевіркою API (`/gpu legacy [report]`, `GpuLegacyTests` 42; 201/201 PASS). Реальний запуск: Intel HD 4600 → `UNSUPPORTED (NO_LLM_PATH)`; GT 710 — `CONFIRMED` за виміром GPU-06. BL-102 — новий некритичний пункт. Звіт `docs/GPU-07.md`. |
+| BL-102 | Відкрито (нове, некритично; GPU-07) | Вердикти `POSSIBLE` для Intel HD 510–630, UHD 710, GTX 650/750, GT 1030 — документальні (офіційні таблиці API + вимоги llama.cpp); реального тестування на цих поколіннях у NOMAD не було. `CONFIRMED` має лише GT 710 (GPU-06). Linux-шлях Haswell (Mesa ANV) не перевірявся. |
+| BL-78 | Відкрито (без змін; +1 тестовий корінь) | Додано `.tmp-gpu07` (ізольований корінь `real` з junction `engines/llama.cpp`, логи, `commands.txt`, pre/post хеші). Прибрати після приймання. |
 | GPU-06 | **ACCEPTED власником** (2026-12-27) | «Приймаю GPU-06. Критичних зауважень до представленого обсягу реалізації не бачу. BL-101 не блокує приймання, але повинен залишатися відкритим. GPU-07 поки не розпочинай.» BL-101 лишено відкритим; GPU-07 не розпочинати без окремого розпорядження. Звіт `docs/GPU-06.md`. |
 | GPU-05 | **ACCEPTED власником** (2026-12-27) | «Моє рішення ACCEPTED. GPU-06 можемо розпочинати.»; звіт `docs/GPU-05.md` (додано рядок приймання). |
 | BL-87 | Відкрито (наступні етапи; оновлено) | GPU-05 **ACCEPTED** (2026-12-27); розпочато GPU-06 (Adaptive GPU Scheduler); GPU-07…GPU-10 — не розпочинати без окремого розпорядження власника. |
