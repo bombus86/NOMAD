@@ -607,6 +607,23 @@ public static class GpuLlmOffloadPlanner
             ?? chosen.Devices.FirstOrDefault(d => string.Equals(d.DeviceType, "GPU", StringComparison.OrdinalIgnoreCase))
             ?? chosen.Devices.FirstOrDefault();
         var integrated = string.Equals(apiDevice?.DeviceType, GpuDeviceTypes.Integrated, StringComparison.OrdinalIgnoreCase);
+        var deviceMemoryBytes = apiDevice?.MemoryBytes;
+        if (deviceMemoryBytes is not > 0 && apiDevice is not null)
+        {
+            // Some APIs (notably Vulkan) do not report VRAM in the discovery probe. Reuse memory facts from
+            // another API only when the adapter name matches exactly and known vendors do not conflict.
+            var corroboratingMemory = backends.Backends
+                .Where(b => !string.Equals(b.Backend, chosen.Backend, StringComparison.OrdinalIgnoreCase))
+                .SelectMany(b => b.Devices)
+                .Where(d => d.MemoryBytes is > 0 && SamePhysicalAdapter(apiDevice, d))
+                .Select(d => d.MemoryBytes!.Value)
+                .ToArray();
+            if (corroboratingMemory.Length > 0)
+            {
+                deviceMemoryBytes = corroboratingMemory.Min();
+                diagnostics.Add($"Vulkan/API не повідомив пам'ять пристрою; для тієї самої відеокарти підтверджено {deviceMemoryBytes.Value} Б іншим API; використано найменше відоме значення.");
+            }
+        }
 
         // 7. Контроль пам'яті та розподіл шарів (AUTO або ручне gpuLayers).
         var memPlan = GpuLlmMemoryPlanner.Plan(new GpuLlmMemoryInput
@@ -615,7 +632,7 @@ public static class GpuLlmOffloadPlanner
             EmbeddingLength = request.EmbeddingLength,
             ModelSizeBytes = request.ModelSizeBytes,
             ContextSize = request.ContextSize,
-            DeviceMemoryBytes = apiDevice?.MemoryBytes,
+            DeviceMemoryBytes = deviceMemoryBytes,
             Integrated = integrated,
             AvailableRamBytes = request.AvailableRamBytes,
             GpuLayersSetting = layersSetting,
@@ -672,6 +689,18 @@ public static class GpuLlmOffloadPlanner
         value.Any(char.IsDigit) &&
         new[] { "VULKAN", "CUDA", "SYCL", "OPENCL", "GPU", "CPU" }.Any(p =>
             value.StartsWith(p, StringComparison.OrdinalIgnoreCase));
+
+    private static bool SamePhysicalAdapter(GpuApiDevice left, GpuApiDevice right)
+    {
+        if (string.IsNullOrWhiteSpace(left.Name) ||
+            string.Equals(left.Name, GpuDetectionStatuses.Unknown, StringComparison.OrdinalIgnoreCase) ||
+            !string.Equals(left.Name.Trim(), right.Name?.Trim(), StringComparison.OrdinalIgnoreCase)) return false;
+        var leftVendor = (left.Vendor ?? "").Trim();
+        var rightVendor = (right.Vendor ?? "").Trim();
+        var leftKnown = leftVendor.Length > 0 && !string.Equals(leftVendor, GpuDetectionStatuses.Unknown, StringComparison.OrdinalIgnoreCase);
+        var rightKnown = rightVendor.Length > 0 && !string.Equals(rightVendor, GpuDetectionStatuses.Unknown, StringComparison.OrdinalIgnoreCase);
+        return !leftKnown || !rightKnown || string.Equals(leftVendor, rightVendor, StringComparison.OrdinalIgnoreCase);
+    }
 
     private static string NormalizeBackend(string? backend) =>
         string.IsNullOrWhiteSpace(backend) ? GpuBackends.Auto : backend.Trim().ToUpperInvariant();

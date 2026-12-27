@@ -2,11 +2,11 @@
 
 ## GPU-06 — Adaptive GPU Scheduler (2026-12-27)
 
-- Release build `Nomad.slnx -c Release --no-restore`: **PASS**, 0 попереджень, 0 помилок (8.87 с).
-- Цільові xUnit після фінальних змін: `GpuSchedulerTests|GpuExecutionTests|GpuOffloadTests|GpuBenchmarkTests|GpuTests|ConfigTests` — **127/127 PASS** (27 с); тайм-аутів 0.
-- Новий `GpuSchedulerTests`: 4 випадки; `ConfigTests` отримав 5 перевірок меж порогу 0–100. Попередні прогони: 100/100, 79/79 і 115/115 PASS; фінальний прогін після додавання перевірки конфігурації: 127/127 PASS.
+- Release build `Nomad.slnx -c Release --no-restore`: **PASS**, 0 попереджень, 0 помилок (3.70 с, фінальний після memory-fix).
+- Цільові xUnit після фінальних змін: `FullyQualifiedName~Gpu|FullyQualifiedName~ConfigTests` — **159/159 PASS** (32 с); тайм-аутів 0.
+- Новий `GpuSchedulerTests`: 4 випадки; `ConfigTests` отримав 5 перевірок меж порогу 0–100; `GpuOffloadTests` отримав перевірку VRAM-кореляції між API для тієї самої карти. Попередні прогони: 100/100, 79/79, 115/115, 127/127; фінальний — 159/159 PASS.
 - Одне початкове тестове збирання зупинилося на невірній сигнатурі `Assert.Equal`; виправлено до успішних прогонів.
-- CLI smoke в ізольованому корені підтвердив `/gpu scheduler` для явного GPU (fallback `GPU_RUNTIME_NOT_COMPATIBLE`) і `AUTO` (профіль для моделі → `AUTO_PROFILE_CPU`, бо GPU-кандидат пропущено). Реальний GPU-runtime відсутній, отже виконання CPU-GPU лишається **UNVERIFIED** (BL-96/BL-101).
+- Реальна машина: Vulkan `llama-server --list-devices` → `Vulkan0: NVIDIA GeForce GT 710` (~2007 MiB total, ~1706 MiB free). Benchmark Qwen3.5-0.8B Q4_K_M: CPU 25.8 tok/s; Vulkan 5.8 tok/s, 24/24 шари, VRAM 599.8 MB, STABLE 2/2; рекомендація CPU. `/gpu scheduler` → `AUTO_PROFILE_CPU`. BL-96 закрито; OOM/аварійний fallback лишається UNVERIFIED (BL-101).
 
 ---
 

@@ -415,6 +415,27 @@ public sealed class GpuOffloadTests
     }
 
     [Fact]
+    public void Planner_VulkanUsesMemoryReportedByAnotherApiForExactSameAdapter()
+    {
+        var report = Report(
+            Backend(GpuBackends.Cpu, GpuSupportStatuses.Supported, GpuApiStatuses.NotApplicable),
+            Backend(GpuBackends.OpenCl, GpuSupportStatuses.Unsupported, GpuApiStatuses.Available,
+                devices: new[] { GpuDevice(memory: 2UL * 1024 * 1024 * 1024) }),
+            Backend(GpuBackends.Vulkan, GpuSupportStatuses.Unsupported, GpuApiStatuses.Available,
+                devices: new[] { GpuDevice(memory: null) }),
+            Backend(GpuBackends.Cuda, GpuSupportStatuses.NoDriver, GpuApiStatuses.NoDriver));
+
+        var plan = GpuLlmOffloadPlanner.Plan(Request(mode: GpuModes.CpuGpu), Policy(mode: GpuModes.CpuGpu), report,
+            Matches(RuntimeMatch(GpuBackends.Vulkan, @"C:\NOMAD")), Clock);
+
+        Assert.True(plan.Runnable);
+        Assert.Equal(GpuBackends.Vulkan, plan.Backend);
+        Assert.True(plan.GpuLayers > 0);
+        Assert.Contains(plan.Diagnostics, d => d.Contains("Vulkan/API не повідомив пам'ять пристрою"));
+        Assert.True(ulong.Parse(plan.LaunchParameters["gpuMemoryBudgetBytes"]) > 0);
+    }
+
+    [Fact]
     public void Planner_CpuGpuMode_PartiallyOffloads_WithManualKvCache()
     {
         var plan = GpuLlmOffloadPlanner.Plan(

@@ -14,12 +14,13 @@ Runtime-журнали застосунку: `data/logs/nomad-YYYYMMDD.log` (н�
 
 **Збірка та перевірки**
 - Release build: PASS, 0 попереджень, 0 помилок.
-- Цільові тести: спочатку 100/100, після fail-closed 79/79, потім 115/115, фінальний прогін з `ConfigTests` — 127/127 PASS (27 с), 0 TIMEOUT.
+- Цільові тести: спочатку 100/100, після fail-closed 79/79, потім 115/115 і 127/127; фінальний `Gpu*|ConfigTests` — 159/159 PASS (32 с), 0 TIMEOUT. Release build 0/0.
 - `app/` перепубліковано self-contained win-x64 Release.
 
 **Реальна перевірка**
-- Ізольований `.tmp-gpu05/real`: `/gpu scheduler` у режимі GPU показав явний запит і fallback через відсутній GPU-runtime; після режиму AUTO — `AUTO_PROFILE_CPU` за профілем Qwen3.5-0.8B (CPU 26.1 tok/s, CPU-GPU пропущений). Реальний GPU offload UNVERIFIED (BL-96/BL-101).
-- Не змінювалися робочі `data/`, локальні overlays, моделі чи рушії основного кореня. Статус — IMPLEMENTED / READY FOR ACCEPTANCE.
+- Ізольований `.tmp-gpu05/real`: `/gpu scheduler` у режимі GPU показав явний запит і fallback через відсутній GPU-runtime; після AUTO — `AUTO_PROFILE_CPU` за попереднім CPU-only профілем.
+- Після появи portable Vulkan runtime (`engines/llama.cpp/windows-vulkan`) у головному корені `llama-server --list-devices` виявив GT 710 (2007 MiB total/1706 MiB free). Реальний benchmark Qwen3.5-0.8B Q4_K_M, 24 шари, контекст 512, 4 потоки: CPU 25.8 tok/s, Vulkan 5.8 tok/s, 24/24 GPU-шарів, VRAM 599.8 MB, STABLE 2/2; PASS, рекомендовано CPU. `/gpu scheduler` підтвердив `AUTO_PROFILE_CPU` за новим профілем.
+- Виявлено, що Vulkan probe не повідомляє пам'ять, хоча CUDA/OpenCL probes повідомляють її для тієї самої GT 710. `GpuLlmOffloadPlanner` тепер використовує найменше позитивне значення іншого API лише при точній збіжності назви адаптера та відсутності конфлікту відомих виробників; додано regression test. Оновлено app publish. `gpuEngine.enabled=true`, `mode=AUTO` збережено лише в `config/nomad.local.json`; базовий config не змінено. Статус — IMPLEMENTED / READY FOR ACCEPTANCE.
 
 ---
 

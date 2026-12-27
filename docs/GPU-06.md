@@ -16,15 +16,18 @@
 ## Перевірки
 
 - Release build: PASS, 0 попереджень, 0 помилок.
-- Цільові xUnit після останнього виправлення: 127/127 PASS (GpuSchedulerTests, GpuExecutionTests, GpuOffloadTests, GpuBenchmarkTests, GpuTests, ConfigTests; 27 с).
-- Додані 4 тести планувальника покривають вимкнений GPU ENGINE/відсутність профілю, застарілий профіль і невідповідність моделі/квантизації, виміряний приріст/поріг, явний режим. Додані 5 випадків `ConfigTests` перевіряють межі `autoMinGainPercent` (0–100).
-- Реальне GPU-виконання не підтверджене: доступна машина не має сумісного GPU-runtime llama.cpp; реальний GPU-тест лишається UNVERIFIED (BL-96). Перевірки GPU-плану виконані тестами й наявною реалізацією GPU-04.
-- Smoke CLI в ізольованому `.tmp-gpu05/real`: `/gpu scheduler` у режимі GPU показав `EXPLICIT` і fallback `GPU_RUNTIME_NOT_COMPATIBLE`; після `/gpu mode auto` показав профіль Qwen3.5-0.8B та `AUTO_PROFILE_CPU` (benchmark виміряв CPU 26.1 tok/s, CPU-GPU пропущений). Текст `/gpu mode auto` уточнений: загальні операції без GPU-обробника лишаються CPU, LLM окремо планується GPU-06.
+- Цільові xUnit після останнього виправлення: 159/159 PASS (`FullyQualifiedName~Gpu|FullyQualifiedName~ConfigTests`; 32 с).
+- Додані 4 тести планувальника покривають вимкнений GPU ENGINE/відсутність профілю, застарілий профіль і невідповідність моделі/квантизації, виміряний приріст/поріг, явний режим. Додані 5 випадків `ConfigTests` перевіряють межі `autoMinGainPercent` (0–100), а тест GPU-04 перевіряє перенесення VRAM-даних між API тільки для тієї самої карти.
+- Реальне GPU-виконання підтверджене на Windows 10 x64 з NVIDIA GeForce GT 710 через Vulkan (`Vulkan0`; `llama.cpp` build 13368). Після виявленої помилки GPU-04, коли Vulkan не повідомив VRAM, планувальник навчився брати підтверджений обсяг для тієї самої назви/виробника з іншого API й обирати найменше значення.
+- Реальний benchmark Qwen3.5-0.8B Q4_K_M, 24 шари, контекст 512, 4 потоки: CPU **25.8 tok/s**, STABLE 2/2; CPU-GPU Vulkan **5.8 tok/s**, STABLE 2/2, 24/24 шари, VRAM **599.8 MB**. Benchmark PASS, рекомендація CPU (GPU повільніший на 77.4%). `AUTO` preview для актуального профілю підтвердив `AUTO_PROFILE_CPU`; NOMAD лишився в CPU для генерації.
+- Час завантаження моделі у CPU-GPU benchmark — 10.2 с; GPU-профіль і звіт збережені в `GPU/Profiles/` і `GPU/Benchmarks/`. Текст `/gpu mode auto` також уточнений: загальні операції без GPU-обробника лишаються CPU, LLM окремо планується GPU-06.
+- `gpuEngine.enabled=true` і `mode=AUTO` збережено тільки в локальному overlay `config/nomad.local.json`; базовий `config/nomad.json` не змінювався.
 
 ## Міні-завдання та межі
 
 - **BL-100:** залишено відкритим згідно з рішенням власника; не блокує GPU-06.
-- Новий залишковий пункт **BL-101:** стабільність реального GPU-плану/fallback на сумісному GPU-runtime не підтверджена на обладнанні; перевірити при доступності відповідної збірки.
+- **BL-96 закрито:** сумісний GPU-runtime, фактичний Vulkan offload, VRAM і швидкість виміряно на GT 710.
+- **BL-101 лишається відкритим:** реальний OOM/аварійний fallback з GPU-процесу на цьому обладнанні окремо не провокувався.
 - GPU-07 і наступні етапи не розпочиналися.
 
 ## ENGINEERING EXECUTION, TESTING & ERROR HANDLING POLICY
