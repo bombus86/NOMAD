@@ -5,7 +5,9 @@
 **ТЗ:** `NOMAD AI GPU ENGINE — PROJECT SPECIFICATION.md` (GPU-04: LLM GPU Offloading — інтеграція LLM Engine з GPU ENGINE, сумісні GGUF/llama.cpp runtime, повний/частковий/CPU-only offload, контроль пам'яті, малі моделі ≤1B Q4, повернення на CPU; §7, §7.5, §11.2, §12, §17)
 **Стандарти:** `NOMAD AI — Adaptive Environment & Resource Policy`, NEQCS
 **Попередній етап:** GPU-03 CPU-GPU Execution Mode — **ACCEPTED** власником (2026-12-27, «GPU-03 приймаю. Продовжуй GPU-04»).
-**Статус:** **IMPLEMENTED / READY FOR ACCEPTANCE** (рішення про приймання — за власником; `ACCEPTED` не оголошувався)
+**Статус:** **ACCEPTED** власником (2026-12-27, «GPU-04: LLM GPU Offloading приймаю. Продовжувати завдання поки не потрібно.»).
+
+> **Приймання власником (2026-12-27):** «GPU-04: LLM GPU Offloading приймаю. Продовжувати завдання поки не потрібно.» GPU-05…GPU-10 не розпочинати до окремого розпорядження власника.
 
 ## 1. Міні-завдання
 

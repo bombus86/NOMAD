@@ -8,7 +8,7 @@ CPU-only залишається обов'язковим режимом: відс
 - **GPU-01 — Hardware Detection:** IMPLEMENTED, **ACCEPTED** власником (2026-12-26).
 - **GPU-02 — Backend Discovery:** IMPLEMENTED, **ACCEPTED** власником (2026-12-26).
 - **GPU-03 — CPU-GPU Execution Mode:** IMPLEMENTED, **ACCEPTED** власником (2026-12-27).
-- **GPU-04 — LLM GPU Offloading:** IMPLEMENTED / READY FOR ACCEPTANCE (очікує рішення власника; реальний GPU-offload на обладнанні — UNVERIFIED, див. `docs/GPU-04.md`).
+- **GPU-04 — LLM GPU Offloading:** IMPLEMENTED, **ACCEPTED** власником (2026-12-27); реальний GPU-offload на обладнанні — UNVERIFIED, див. `docs/GPU-04.md`.
 
 Реалізовано (GPU-01–GPU-04):
 

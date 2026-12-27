@@ -188,3 +188,6 @@ Release build `Nomad.slnx --no-restore`: PASS 0/0 (перша повна 61,94 �
 ## 2026-12-27T11:00:00+02:00 - GPU-04 end
 
 Завершено GPU-04 (IMPLEMENTED / READY FOR ACCEPTANCE; рішення за власником). Release build 0/0; GpuOffloadTests (19) + Gpu*/LocalAiTests 132/132 PASS; app/ перепубліковано (356 файлів, 123 905 684 Б); реальний CLI у .tmp-gpu04/real з --root: GPU виявлено, сумісний GPU-runtime llama.cpp відсутній → LLM GPU offload: не знайдено, фактичний CPU. Реальний GPU-offload — UNVERIFIED (BL-96). Інцидент запуску без --root у основному корені: config/nomad.local.json відновлено з PRE-копії (fbfeb2b7…), 6 службових system_events видалено (BL-95). Звіт docs/GPU-04.md.
+## 2026-12-27T11:30:00+02:00 - GPU-04: приймання власником
+
+Власник прийняв GPU-04 (2026-12-27: «GPU-04: LLM GPU Offloading приймаю. Продовжувати завдання поки не потрібно»). Приймання зафіксовано в docs/GPU-04.md, GPU/INFO.md, STATUS.md, BACKLOG.md, docs/TEST_RESULTS.md. GPU-05…GPU-10 не розпочинати до окремого розпорядження власника.

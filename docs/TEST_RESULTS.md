@@ -1,6 +1,6 @@
 # 2026-12-27 — NOMAD AI GPU ENGINE: GPU-04 LLM GPU Offloading — результати перевірок
 
-**Статус:** IMPLEMENTED / READY FOR ACCEPTANCE (рішення за власником); GPU-01…GPU-03 — ACCEPTED власником (GPU-03 — 2026-12-27). Повний звіт — [GPU-04.md](GPU-04.md).
+**Статус:** ACCEPTED власником (2026-12-27, «GPU-04: LLM GPU Offloading приймаю. Продовжувати завдання поки не потрібно.»); GPU-01…GPU-03 — ACCEPTED власником. Повний звіт — [GPU-04.md](GPU-04.md).
 
 - Release build `Nomad.slnx -c Release --no-restore`: перша спроба — помилка компіляції `GpuLlmOffload.cs` (неоднозначний `Math.Min`), виправлено; наступні збірки **PASS**, 0 попереджень, 0 помилок (проміжна помилка `GpuTexts.cs` через застосування фрагмента не до того методу — виправлено; фінальні збірки 7,9–14,9 с).
 - Цільові xUnit-прогони (тайм-аут 300 с, перевищень 0): run1 `GpuOffloadTests|GpuExecutionTests|GpuBackendTests|GpuTests|LocalAiTests` — падіння нових очікувань (регістр `VULKAN`, текст причини пам'яті, `Status` дублював префікс, `GpuModule` не бачив runtime для API-AVAILABLE backend) — виправлено; run2–run5 — ітерації очікувань нових тестів (усі падіння лише в нових тестах, продукт коригувався для `GpuModule`/`GpuTexts`); фінальний run — **132/132 PASS** (50,0 с; `GpuOffloadTests` 19 + `GpuExecutionTests` 37 + `GpuBackendTests` 31 + `GpuTests` 36 + `LocalAiTests` 9). Один проміжний прогін виконався на старому бінарнику після невдалої збірки — не зараховано.
