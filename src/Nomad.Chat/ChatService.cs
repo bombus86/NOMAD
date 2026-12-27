@@ -1535,6 +1535,21 @@ public sealed partial class ChatService
                     }
                     return Out(Gpu.GpuTexts.KnowledgeUsage(rest, replyLang), "gpu_knowledge_usage", true, NomadErrorCodes.ValidationFailed);
                 }
+                case "media":
+                {
+                    // GPU-09: Image & Audio Computing — оцінка готовності обробки зображень, OCR, аудіо, ASR і відео;
+                    // "report" — зберегти JSON-звіт.
+                    if (rest.Length == 0)
+                        return Out(Gpu.GpuTexts.Media(module.GetMediaReport(), replyLang), "gpu_media");
+                    if (string.Equals(rest, "report", StringComparison.OrdinalIgnoreCase))
+                    {
+                        var savedMedia = module.SaveMediaReport();
+                        if (savedMedia is null)
+                            return Out(Gpu.GpuTexts.ReportSaved(null, replyLang), "gpu_media_report", true, NomadErrorCodes.ValidationFailed);
+                        return Out(Gpu.GpuTexts.MediaReportSaved(savedMedia, replyLang), "gpu_media_report");
+                    }
+                    return Out(Gpu.GpuTexts.MediaUsage(rest, replyLang), "gpu_media_usage", true, NomadErrorCodes.ValidationFailed);
+                }
                 case "report":
                 {
                     var saved = module.SaveReport();

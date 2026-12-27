@@ -1,8 +1,37 @@
 # NOMAD ВІ 2.1 — BACKLOG (залишкові некритичні питання)
 
-Оновлено: 2026-12-27 (GPU-08 ACCEPTED власником; розпочато GPU-09; раніше — GPU-07 ACCEPTED власником, GPU-06, GPU-05, CHAT-DIAG-01, CLI-CHAT-01, GPU-04, GPU-03, GPU-02, GPU-01, усунення застарілих ресурсних обмежень, ADVANCED-01G.3, ADVANCED-01G.2, ADVANCED-01G.1, ADVANCED-01F, RESOURCE-01, PORTABILITY-01, STABILIZATION-01.1, ADVANCED-01E). Критичних проблем немає; усі пункти нижче — некритичні,
+Оновлено: 2026-12-27 (GPU-09 Image & Audio Computing — IMPLEMENTED / READY FOR ACCEPTANCE; раніше — GPU-08 ACCEPTED власником, GPU-07 ACCEPTED власником, GPU-06, GPU-05, CHAT-DIAG-01, CLI-CHAT-01, GPU-04, GPU-03, GPU-02, GPU-01, усунення застарілих ресурсних обмежень, ADVANCED-01G.3, ADVANCED-01G.2, ADVANCED-01G.1, ADVANCED-01F, RESOURCE-01, PORTABILITY-01, STABILIZATION-01.1, ADVANCED-01E). Критичних проблем немає; усі пункти нижче — некритичні,
 відкладені на наступні ревізії або свідомо винесені за межі виконаних етапів. Не блокують приймання STABILIZATION-01.
 ADVANCED-01C прийнято власником зі статусом **ACCEPTED WITH MINOR ISSUES** (залишки BL-25, BL-45, BL-54…BL-57 не є блокаторами й не входили в обсяг 01D).
+
+## 2026-12-27 — NOMAD AI GPU ENGINE: GPU-09 Image & Audio Computing
+
+GPU-01–GPU-08 прийнято власником (**ACCEPTED**); GPU-08 прийнято зі збереженням BL-103 у відкритому backlog («Приймаю GPU-08 (ACCEPTED), залишивши BL-103 відкритим до перевірки на придатному GPU. Можеш починати GPU-09»); GPU-09 розпочато на розпорядження власника. Реалізовано GPU-09 як **оцінку готовності Image & Audio Computing** (ТЗ §17, §8.3, §8.4, §8.5, §19): у NOMAD немає медіа-рушіїв (зображення/OCR/аудіо/ASR/відео), можливості ADVANCED-01E — `PLANNED`, `ToolProviderRegistry` — лише `nomad.builtin`; тому вердикт `NOT_IMPLEMENTED` для всіх операцій, без обчислень на GPU і без інтеграції сторонніх рушіїв. Додано операції матриці `OCR`, `ASR`, `VIDEO_PROCESSING` (9 × 5 = 45 осередків), `GpuSupportRules.CpuOperation` → `UNSUPPORTED` з чесною причиною; новий `GpuMedia.cs` (`GpuMediaCatalog` — 12 підоперацій, `GpuMediaAssessor` → `GpuMediaReport`, `GpuAccelerationAvailable=false`, `NO_MEDIA_MODULE`, кандидатні рушії лише документально); `GpuModule.GetMediaReport()/SaveMediaReport()` → `GPU/Reports/media-<UTC>.json`, `system_events kind=gpu source=media`, `MediaSummary` у `/gpu status`; команда `/gpu media [report]` (uk/ru/en); оновлені `/gpu help`, `/gpu status`, `/gpu backends`, `/gpu mode`, `/gpu info` (GPU-01–09), `/status`. Release build 0/0; `GpuMediaTests` (16) + `Gpu|ConfigTests` **243/243 PASS** (3 прогони: 239/243 → 14/16 → 243/243, 0 TIMEOUT); реальний запуск `.tmp-gpu09/real` (порт 8420, `enabled=true`, `mode=GPU`, Intel HD 4600): `/gpu media` → 12 операцій `NOT_IMPLEMENTED`, звіт `GPU/Reports/media-20261227-214522-746.json` (36 223 Б), `/gpu status` → рядок GPU-09, `/gpu backends` → 45 осередків, журнал + 3 `system_events` `source=media`, хеші основного кореня без змін, `app/` перепубліковано. Реальне GPU-прискорення медіа — **не реалізовано** (BL-104); косметичне дублювання «(не реалізовано)» в `/gpu media` — BL-105 (P3, до GPU-10). **Статус:** IMPLEMENTED / READY FOR ACCEPTANCE (рішення за власником). Звіт — `docs/GPU-09.md`.
+
+| ID | Статус після 2026-12-27 | Що змінилося / доказ |
+|---|---|---|
+| GPU-09 | **IMPLEMENTED / READY FOR ACCEPTANCE** (рішення за власником; `ACCEPTED` не оголошено) | Оцінка готовності Image & Audio Computing: операції `OCR`/`ASR`/`VIDEO_PROCESSING` у матриці (45 осередків), `GpuMediaCatalog` (12 підоперацій), `GpuMediaAssessor` → усі `NOT_IMPLEMENTED (NO_MEDIA_MODULE)`, `/gpu media [report]` → `GPU/Reports/media-<UTC>.json`; реальний запуск `.tmp-gpu09/real` — 12 операцій `NOT_IMPLEMENTED`; `GpuMediaTests` 16, разом **243/243 PASS**. Звіт `docs/GPU-09.md`. |
+| BL-104 | Відкрито (нове, некритично; GPU-09) | Медіа-модулі (обробка зображень, OCR, аудіо, ASR, відео) у NOMAD відсутні; GPU-09 — лише оцінка готовності. Реальне GPU-прискорення медіа-операцій не реалізовано (свідомо: немає інтегрованих рушіїв; ТЗ §8.5, §19; у цій сесії також немає придатного GPU-драйвера). Інтеграція зовнішніх рушіїв — окремий майбутній етап. |
+| BL-105 | Відкрито (нове, P3, косметичне; GPU-09; відкладено до GPU-10) | У тексті `/gpu media` рядок «Майбутній GPU-шлях: … — не реалізовано (не реалізовано)» дублює «(не реалізовано)» (бо `CandidateGpuPath` уже закінчується цим словом). Знайдено під час реального запуску; виправлення відкладено до GPU-10 (стабілізація), щоб не перевищувати ліміт цільових прогонів підетапу. |
+| BL-103 | Відкрито (без змін; рішення власника 2026-12-27 — залишити відкритим) | Реальний GPU offload embeddings (llama.cpp `--embedding` з `-ngl N` на придатному GPU) не перевірено на обладнанні: немає GPU з Vulkan-драйвером (`VULKAN=NO_DRIVER`), OpenCL 1.2 без `ggml-opencl` у llama.cpp. У GPU-09 не виправлялося. |
+| BL-102 | Відкрито (без змін; GPU-07) | Вердикти `POSSIBLE` для Intel HD 510–630, UHD 710, GTX 650/750, GT 1030 — документальні; реального тестування на цих поколіннях у NOMAD не було. |
+| BL-101 | Відкрито (без змін; GPU-06) | Реальний OOM/аварійний fallback GPU-процесу окремо не провокувався; у GPU-08 одноразовий CPU-fallback embedding-рушія перевірено модульними тестами з підмінами. |
+| BL-100 | Відкрито (без змін; рішення власника 2026-12-27) | Benchmark вимірює одну модель за запуск; рекомендація інформаційна; VRAM лише з буферів `--verbose`; для embeddings benchmark-профілю немає (`AUTO` → CPU). |
+| BL-78 | Відкрито (без змін; +1 тестовий корінь) | Додано `.tmp-gpu09` (ізольований корінь `real` з junction `engines/llama.cpp`, копією базового `config/nomad.json`, `commands.txt`, `pre-run-hashes.txt`/`post-run-hashes.txt`, `real-cli-out.log`, звіт `GPU/Reports/media-*.json`). Прибрати після приймання, не видаляючи junction рекурсивно. |
+| BL-87 | Відкрито (наступні етапи; оновлено) | GPU-09 **IMPLEMENTED / READY FOR ACCEPTANCE** (рішення за власником); GPU-10 (стабілізація) — не розпочинати без окремого розпорядження власника. |
+| BL-95 | Відкрито (процесне; без нових інцидентів) | GPU-09: усі реальні запуски — лише з явним `--root .tmp-gpu09/real`; `data/nomad.db`, `config/nomad.local.json`, `config/nomad.json` основного кореня без змін (SHA-256 до/після збігаються). |
+| BL-94 | Відкрито (процесне, некритичне; оновлено) | GPU-09: 3 цільові прогони xUnit у межах ліміту (239/243; 14/16 діагностика; 243/243 фінальний), 0 TIMEOUT; 2 виправлення тестових очікувань (жорстко закріплена кількість осередків матриці 30 → `5 * GpuOperations.All.Length`; очікування «GPU-01–09» у `/gpu backends`, де текст має «GPU-01–GPU-09»; відсутній тестовий GPU-runtime у фікстурі звіту — додано тимчасовий `test-vulkan`). |
+
+### Міні-завдання 2026-12-27 (GPU-09)
+
+| Кандидат | Рішення |
+|---|---|
+| BL-104 | Новий некритичний пункт: медіа-модулі відсутні; GPU-09 — лише оцінка готовності. |
+| BL-105 | Новий P3 косметичний пункт: дублювання «(не реалізовано)» в `/gpu media`; відкладено до GPU-10. |
+| BL-78 | Додано `.tmp-gpu09`; прибирання після приймання. |
+| BL-101/BL-103 | Потребують реального GPU (у цій сесії немає придатного драйвера); не виправлялися. |
+| BL-100/BL-102 | Задокументовані обмеження benchmark / документальні вердикти legacy — не стосуються модуля media. |
+| BL-94/BL-95 | Ураховано; 0 TIMEOUT, запуски лише з `--root`, хеші основного кореня збігаються. |
 
 ## 2026-12-27 — NOMAD AI GPU ENGINE: GPU-08 Knowledge & Vector Computing
 

@@ -46,7 +46,10 @@ public static class GpuSupportRules
         GpuOperations.LlmInference => (GpuSupportStatuses.Supported, "CPU backend NOMAD: локальний LLM-рушій llama.cpp (CPU-only)."),
         GpuOperations.Embeddings => (GpuSupportStatuses.Supported, "CPU backend NOMAD: локальний embedding-рушій."),
         GpuOperations.VectorSearch => (GpuSupportStatuses.Supported, "CPU backend NOMAD: семантичний/векторний пошук бази знань (cosine similarity, RRF)."),
-        _ => (GpuSupportStatuses.Unsupported, "операція не реалізована в NOMAD (належить етапам GPU-08/GPU-09 або поза обсягом поточного етапу).")
+        GpuOperations.ImageProcessing or GpuOperations.AudioProcessing or GpuOperations.Ocr or GpuOperations.Asr or GpuOperations.VideoProcessing =>
+            (GpuSupportStatuses.Unsupported,
+                "медіа-обчислення (зображення/OCR/аудіо/ASR/відео) у NOMAD не реалізовано: медіа-рушії не підключено (ADVANCED-01E — PLANNED), CPU-шлях відсутній; GPU-09 — лише оцінка готовності, NOMAD працює без цих операцій."),
+        _ => (GpuSupportStatuses.Unsupported, "операція не реалізована в NOMAD (поза обсягом виконаних етапів GPU-01–GPU-09).")
     };
 
     /// <summary>Статус операції на GPU backend: успадковує статус backend; для UNSUPPORTED пояснює операцію.</summary>

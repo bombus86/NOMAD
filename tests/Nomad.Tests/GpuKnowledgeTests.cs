@@ -480,7 +480,7 @@ public sealed class GpuKnowledgeTests
             Assert.Contains("VULKAN", status.KnowledgeSummary);
             Assert.Contains("GPU-обробник не зареєстровано", status.KnowledgeSummary);
             var text = GpuTexts.Status(status, ChatLanguages.Ukrainian);
-            Assert.Contains("GPU-01–08", text);
+            Assert.Contains("GPU-01–09", text);
             Assert.Contains("Knowledge & Vector Computing", text);
         }
         finally
@@ -664,7 +664,7 @@ public sealed class GpuKnowledgeTests
 
                 var help = GpuTexts.Help(lang);
                 Assert.Contains("/gpu knowledge", help);
-                Assert.Contains("GPU-01–08", help);
+                Assert.Contains("GPU-01–09", help);
 
                 Assert.Contains("knowledge", GpuTexts.KnowledgeUsage("bad", lang));
                 Assert.Contains("GPU/Reports/knowledge-x.json", GpuTexts.KnowledgeReportSaved("GPU/Reports/knowledge-x.json", lang));

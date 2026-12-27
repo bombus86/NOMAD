@@ -11,11 +11,17 @@ public static class GpuOperations
     public const string VectorSearch = "VECTOR_SEARCH";
     public const string ImageProcessing = "IMAGE_PROCESSING";
     public const string AudioProcessing = "AUDIO_PROCESSING";
+    /// <summary>GPU-09: оптичне розпізнавання тексту (ТЗ §8.3, §17 GPU-09).</summary>
+    public const string Ocr = "OCR";
+    /// <summary>GPU-09: розпізнавання мовлення / ASR (ТЗ §8.4, §17 GPU-09).</summary>
+    public const string Asr = "ASR";
+    /// <summary>GPU-09: інші сумісні мультимедійні операції (обробка відео; ТЗ §17 GPU-09).</summary>
+    public const string VideoProcessing = "VIDEO_PROCESSING";
     public const string Math = "MATH";
 
     public static readonly string[] All =
     {
-        LlmInference, Embeddings, VectorSearch, ImageProcessing, AudioProcessing, Math
+        LlmInference, Embeddings, VectorSearch, ImageProcessing, AudioProcessing, Ocr, Asr, VideoProcessing, Math
     };
 
     /// <summary>Розпізнає назву операції (без урахування регістру; '-'/'_' еквівалентні) або null.</summary>
@@ -30,6 +36,9 @@ public static class GpuOperations
             "VECTOR" or "VECTOR_SEARCH" => VectorSearch,
             "IMAGE" or "IMAGE_PROCESSING" => ImageProcessing,
             "AUDIO" or "AUDIO_PROCESSING" => AudioProcessing,
+            "OCR" => Ocr,
+            "ASR" or "SPEECH" => Asr,
+            "VIDEO" or "VIDEO_PROCESSING" => VideoProcessing,
             "MATH" => Math,
             _ => null
         };

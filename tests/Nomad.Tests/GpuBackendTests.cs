@@ -437,7 +437,7 @@ public sealed class GpuBackendTests
                 var rootEl = doc.RootElement;
                 Assert.Equal("CPU", rootEl.GetProperty("SelectedBackend").GetString());
                 Assert.Equal(5, rootEl.GetProperty("Backends").GetArrayLength());
-                Assert.Equal(30, rootEl.GetProperty("Matrix").GetProperty("Entries").GetArrayLength());
+                Assert.Equal(5 * GpuOperations.All.Length, rootEl.GetProperty("Matrix").GetProperty("Entries").GetArrayLength());
                 Assert.False(rootEl.GetProperty("AccelerationImplemented").GetBoolean());
                 Assert.Equal("NOT_IMPLEMENTED", rootEl.GetProperty("AccelerationStatus").GetString());
                 Assert.Equal("OPENCL", rootEl.GetProperty("Backends")[1].GetProperty("Backend").GetString());
@@ -566,7 +566,7 @@ public sealed class GpuBackendTests
         using (var doc = JsonDocument.Parse(File.ReadAllText(matrix)))
         {
             Assert.Equal("CPU", doc.RootElement.GetProperty("SelectedBackend").GetString());
-            Assert.Equal(30, doc.RootElement.GetProperty("Matrix").GetProperty("Entries").GetArrayLength());
+            Assert.Equal(5 * GpuOperations.All.Length, doc.RootElement.GetProperty("Matrix").GetProperty("Entries").GetArrayLength());
         }
 
         var status = app.ChatService.ExecuteCommand(null, "/gpu status");

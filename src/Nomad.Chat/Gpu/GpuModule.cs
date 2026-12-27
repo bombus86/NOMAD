@@ -21,7 +21,9 @@ namespace Nomad.Chat.Gpu;
 /// перевіряє планувальник GPU-04); GPU-07 — Legacy GPU Support (каталог цільових поколінь і оцінка виявлених
 /// пристроїв: вердикт, шлях LLM, задокументована причина; лише читання даних ОС/API); GPU-08 — Knowledge & Vector
 /// Computing (план GPU offload для embeddings та індексації бази знань через сумісний GPU-runtime llama.cpp;
-/// векторний пошук і порівняння векторів — CPU, GPU-обробник не зареєстровано; звіт /gpu knowledge). Модуль не встановлює драйверів/компонентів і не завантажує файлів
+/// векторний пошук і порівняння векторів — CPU, GPU-обробник не зареєстровано; звіт /gpu knowledge); GPU-09 — Image &amp;
+/// Audio Computing (оцінка готовності обробки зображень, OCR, аудіо, ASR і відео: медіа-рушіїв у NOMAD немає,
+/// GPU-обробники не зареєстровано, вердикт NOT_IMPLEMENTED; звіт /gpu media). Модуль не встановлює драйверів/компонентів і не завантажує файлів
 /// з мережі. Виявлення й перевірка backend кешуються; кожен крок журналюється в кореневий журнал (джерело "gpu")
 /// і в system_events (kind="gpu"); помилка не блокує NOMAD — робота продовжується в CPU-only.
 /// </summary>
@@ -184,6 +186,7 @@ public sealed class GpuModule : ILlmGpuOffloadPlanner, IEmbeddingGpuPlanner
             BenchmarkProfileStale = benchmark.HasProfile ? benchmark.Stale : null,
             SchedulerSummary = BuildSchedulerSummary(),
             KnowledgeSummary = BuildKnowledgeSummary(backends),
+            MediaSummary = BuildMediaSummary(backends),
             GpuHandlers = string.Join(", ", _execution.RegisteredBackends),
             Hardware = report
         };
@@ -701,6 +704,68 @@ public sealed class GpuModule : ILlmGpuOffloadPlanner, IEmbeddingGpuPlanner
         }
         catch (Exception ex) when (ex is not OutOfMemoryException) { /* журнал не має ламати команду */ }
         return relative;
+    }
+
+    // ==================== GPU-09: Image & Audio Computing ====================
+
+    /// <summary>
+    /// GPU-09: оцінка Image &amp; Audio Computing (команда /gpu media): обробка зображень, OCR, аудіо, ASR, відео.
+    /// Спирається на факти виявлення й перевірки backend (лише читання даних ОС/API) та на код NOMAD: медіа-рушії
+    /// не підключено, медіа-можливості ADVANCED-01E — PLANNED. Обчислень не виконує, процесів не запускає,
+    /// конфігурацію не змінює; вердикт — NOT_IMPLEMENTED (заплановане не вважається реалізованим).
+    /// </summary>
+    public GpuMediaReport GetMediaReport()
+    {
+        var hardware = GetReport();
+        var backends = GetBackends();
+        var runtimes = RuntimeMatches(backends, null).Keys.ToList();
+        var report = GpuMediaAssessor.Assess(hardware, backends, runtimes, _clock);
+        var summary = GpuTexts.MediaSummary(report);
+        _log.Info(LogSource, $"GPU-09: оцінка Image & Audio Computing: {summary}.");
+        try
+        {
+            var meta = new Dictionary<string, string>
+            {
+                ["backendsChecked"] = report.BackendsChecked ? "true" : "false",
+                ["runtimes"] = string.Join(",", report.RuntimeBackends),
+                ["operations"] = report.Operations.Count.ToString(CultureInfo.InvariantCulture),
+                ["implemented"] = report.Operations.Count(o => o.GpuAccelerationAvailable).ToString(CultureInfo.InvariantCulture),
+                ["verdicts"] = string.Join(",", report.Operations.Select(o => o.Verdict).Distinct(StringComparer.Ordinal))
+            };
+            _db?.RecordSystemEvent(EventKind, "media", "GPU-09: " + summary, meta);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { /* журнал не має ламати оцінку */ }
+        return report;
+    }
+
+    /// <summary>Зберігає JSON-звіт GPU-09 у &lt;корінь&gt;/GPU/Reports/media-&lt;UTC&gt;.json; повертає відносний шлях або null.</summary>
+    public string? SaveMediaReport()
+    {
+        if (_root is null) return null;
+        var report = GetMediaReport();
+        var dir = Path.Combine(_root, "GPU", "Reports");
+        Directory.CreateDirectory(dir);
+        var stamp = _clock().ToUniversalTime().ToString("yyyyMMdd-HHmmss-fff", CultureInfo.InvariantCulture);
+        var path = Path.Combine(dir, "media-" + stamp + ".json");
+        File.WriteAllText(path, JsonSerializer.Serialize(report, ReportJsonOptions) + Environment.NewLine, new UTF8Encoding(false));
+        var relative = Path.GetRelativePath(_root, path).Replace('\\', '/');
+        _log.Info(LogSource, $"Звіт Image & Audio Computing збережено: {relative}.");
+        try
+        {
+            _db?.RecordSystemEvent(EventKind, "media", $"Звіт Image & Audio Computing збережено: {relative}",
+                new Dictionary<string, string> { ["file"] = relative });
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { /* журнал не має ламати команду */ }
+        return relative;
+    }
+
+    private string BuildMediaSummary(GpuBackendDiscoveryReport? backends)
+    {
+        var body = "медіа-рушії не підключено, GPU-прискорення зображень/OCR/аудіо/ASR/відео не реалізовано " +
+                   $"({GpuMediaCatalog.All.Count.ToString(CultureInfo.InvariantCulture)} операцій NOT_IMPLEMENTED; GPU-обробники не зареєстровано)";
+        if (backends is null)
+            return $"Image & Audio Computing (GPU-09): {body}; перевірка backend ще не виконувалася (див. /gpu media).";
+        return $"Image & Audio Computing (GPU-09): {body}; CPU-only без медіа-операцій (/gpu media).";
     }
 
     // ==================== GPU-04: LLM GPU Offloading ====================

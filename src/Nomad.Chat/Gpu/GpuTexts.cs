@@ -116,11 +116,11 @@ public static class GpuTexts
         sb.Append(l switch { ChatLanguages.Russian => "Ускорение GPU", ChatLanguages.English => "GPU acceleration", _ => "Прискорення GPU" })
             .Append(": ").Append(accelerationStatus).Append(l switch
             {
-                ChatLanguages.Russian when accelerationImplemented => " — GPU-04: LLM GPU offload через совместимый GPU-runtime llama.cpp доступен (детали: /gpu status); GPU-05: benchmark (запуск вручную: /gpu benchmark run); GPU-06: адаптивный планировщик AUTO (/gpu scheduler); GPU-07: справочник legacy-поддержки (/gpu legacy); GPU-08: Knowledge & Vector Computing — embeddings/индексация через GPU-runtime llama.cpp, векторный поиск/сравнение на CPU (/gpu knowledge); остальные GPU-вычисления не реализованы (GPU-09).",
-                ChatLanguages.English when accelerationImplemented => " — GPU-04: LLM GPU offload via a compatible GPU runtime of llama.cpp is available (details: /gpu status); GPU-05: benchmark (manual run: /gpu benchmark run); GPU-06: adaptive AUTO scheduler (/gpu scheduler); GPU-07: legacy support reference (/gpu legacy); GPU-08: Knowledge & Vector Computing — embeddings/indexing via a GPU runtime of llama.cpp, vector search/comparison on CPU (/gpu knowledge); other GPU computation is not implemented (GPU-09).",
-                ChatLanguages.Russian => " — в GPU-01–GPU-08 реализованы обнаружение оборудования, проверка backend, режимы выполнения (план, выбор backend, fallback), LLM GPU offload через совместимый GPU-runtime llama.cpp (если он найден и включён gpuEngine.enabled=true), benchmark (только вручную: /gpu benchmark run), адаптивный планировщик AUTO (/gpu scheduler), справочник legacy-поддержки (/gpu legacy) и Knowledge & Vector Computing (embeddings/индексация через GPU-runtime llama.cpp, векторный поиск/сравнение на CPU; /gpu knowledge); вычисления на GPU недоступны — вычисления выполняются на CPU (CPU-only).",
-                ChatLanguages.English => " — GPU-01–GPU-08 implement hardware detection, backend discovery, execution modes (plan, backend selection, fallback), LLM GPU offload via a compatible GPU runtime of llama.cpp (when present and gpuEngine.enabled=true), benchmark (manual only: /gpu benchmark run), an adaptive AUTO scheduler (/gpu scheduler), a legacy support reference (/gpu legacy) and Knowledge & Vector Computing (embeddings/indexing via a GPU runtime of llama.cpp, vector search/comparison on CPU; /gpu knowledge); GPU computation unavailable — computation runs on CPU (CPU-only).",
-                _ => " — у GPU-01–GPU-08 реалізовано виявлення обладнання, перевірку backend і режими виконання (план, вибір backend, fallback), LLM GPU offload через сумісний GPU-runtime llama.cpp (якщо його знайдено й gpuEngine.enabled=true), benchmark (лише вручну: /gpu benchmark run), адаптивний планувальник AUTO (/gpu scheduler), довідник legacy-підтримки (/gpu legacy) і Knowledge & Vector Computing (embeddings/індексація через GPU-runtime llama.cpp, векторний пошук/порівняння на CPU; /gpu knowledge); обчислення на GPU недоступні — обчислення виконуються на CPU (CPU-only)."
+                ChatLanguages.Russian when accelerationImplemented => " — GPU-04: LLM GPU offload через совместимый GPU-runtime llama.cpp доступен (детали: /gpu status); GPU-05: benchmark (запуск вручную: /gpu benchmark run); GPU-06: адаптивный планировщик AUTO (/gpu scheduler); GPU-07: справочник legacy-поддержки (/gpu legacy); GPU-08: Knowledge & Vector Computing — embeddings/индексация через GPU-runtime llama.cpp, векторный поиск/сравнение на CPU (/gpu knowledge); GPU-09: Image & Audio Computing — оценка готовности (изображения/OCR/аудио/ASR/видео не реализованы; /gpu media); другие GPU-вычисления не реализованы.",
+                ChatLanguages.English when accelerationImplemented => " — GPU-04: LLM GPU offload via a compatible GPU runtime of llama.cpp is available (details: /gpu status); GPU-05: benchmark (manual run: /gpu benchmark run); GPU-06: adaptive AUTO scheduler (/gpu scheduler); GPU-07: legacy support reference (/gpu legacy); GPU-08: Knowledge & Vector Computing — embeddings/indexing via a GPU runtime of llama.cpp, vector search/comparison on CPU (/gpu knowledge); GPU-09: Image & Audio Computing — readiness assessment (images/OCR/audio/ASR/video are not implemented; /gpu media); other GPU computation is not implemented.",
+                ChatLanguages.Russian => " — в GPU-01–GPU-09 реализованы обнаружение оборудования, проверка backend, режимы выполнения (план, выбор backend, fallback), LLM GPU offload через совместимый GPU-runtime llama.cpp (если он найден и включён gpuEngine.enabled=true), benchmark (только вручную: /gpu benchmark run), адаптивный планировщик AUTO (/gpu scheduler), справочник legacy-поддержки (/gpu legacy), Knowledge & Vector Computing (embeddings/индексация через GPU-runtime llama.cpp, векторный поиск/сравнение на CPU; /gpu knowledge) и оценка Image & Audio Computing (медиа-операции не реализованы; /gpu media); вычисления на GPU недоступны — вычисления выполняются на CPU (CPU-only).",
+                ChatLanguages.English => " — GPU-01–GPU-09 implement hardware detection, backend discovery, execution modes (plan, backend selection, fallback), LLM GPU offload via a compatible GPU runtime of llama.cpp (when present and gpuEngine.enabled=true), benchmark (manual only: /gpu benchmark run), an adaptive AUTO scheduler (/gpu scheduler), a legacy support reference (/gpu legacy), Knowledge & Vector Computing (embeddings/indexing via a GPU runtime of llama.cpp, vector search/comparison on CPU; /gpu knowledge) and an Image & Audio Computing assessment (media operations are not implemented; /gpu media); GPU computation unavailable — computation runs on CPU (CPU-only).",
+                _ => " — у GPU-01–GPU-09 реалізовано виявлення обладнання, перевірку backend і режими виконання (план, вибір backend, fallback), LLM GPU offload через сумісний GPU-runtime llama.cpp (якщо його знайдено й gpuEngine.enabled=true), benchmark (лише вручну: /gpu benchmark run), адаптивний планувальник AUTO (/gpu scheduler), довідник legacy-підтримки (/gpu legacy), Knowledge & Vector Computing (embeddings/індексація через GPU-runtime llama.cpp, векторний пошук/порівняння на CPU; /gpu knowledge) і оцінку Image & Audio Computing (медіа-операції не реалізовано; /gpu media); обчислення на GPU недоступні — обчислення виконуються на CPU (CPU-only)."
             }).Append('\n');
         if (string.Equals(effectiveMode, GpuModes.Cpu, StringComparison.OrdinalIgnoreCase))
             sb.Append(l switch
@@ -172,7 +172,7 @@ public static class GpuTexts
         var l = L(lang);
         string T(string uk, string ru, string en) => l switch { ChatLanguages.Russian => ru, ChatLanguages.English => en, _ => uk };
         var sb = new System.Text.StringBuilder();
-        sb.Append(T("NOMAD GPU ENGINE — стан (GPU-01–08)", "NOMAD GPU ENGINE — состояние (GPU-01–08)", "NOMAD GPU ENGINE — status (GPU-01–08)")).Append('\n');
+        sb.Append(T("NOMAD GPU ENGINE — стан (GPU-01–09)", "NOMAD GPU ENGINE — состояние (GPU-01–09)", "NOMAD GPU ENGINE — status (GPU-01–09)")).Append('\n');
         sb.Append("  ").Append(T("Увімкнено", "Включено", "Enabled"))
             .Append(": ").Append(status.Enabled ? "true" : "false").Append('\n');
         sb.Append("  ").Append(T("Режим (конфігурація)", "Режим (конфигурация)", "Mode (configured)"))
@@ -185,9 +185,9 @@ public static class GpuTexts
         sb.Append("  ").Append(T("Прискорення GPU", "Ускорение GPU", "GPU acceleration"))
             .Append(": ").Append(status.AccelerationStatus).Append(l switch
             {
-                ChatLanguages.Russian when status.AccelerationImplemented => " — GPU-04: LLM GPU offload через совместимый GPU-runtime llama.cpp доступен; GPU-08: embeddings и индексация — через тот же runtime (детали ниже); остальные GPU-вычисления не реализованы (GPU-09).",
-                ChatLanguages.English when status.AccelerationImplemented => " — GPU-04: LLM GPU offload via a compatible GPU runtime of llama.cpp is available; GPU-08: embeddings and indexing use the same runtime (details below); other GPU computation is not implemented (GPU-09).",
-                _ when status.AccelerationImplemented => " — GPU-04: LLM GPU offload через сумісний GPU-runtime llama.cpp доступний; GPU-08: embeddings та індексація — через той самий runtime (деталі нижче); інші GPU-обчислення не реалізовано (GPU-09).",
+                ChatLanguages.Russian when status.AccelerationImplemented => " — GPU-04: LLM GPU offload через совместимый GPU-runtime llama.cpp доступен; GPU-08: embeddings и индексация — через тот же runtime (детали ниже); GPU-09: медиа-операции (изображения, OCR, аудио, ASR, видео) не реализованы (оценка: /gpu media); другие GPU-вычисления не реализованы.",
+                ChatLanguages.English when status.AccelerationImplemented => " — GPU-04: LLM GPU offload via a compatible GPU runtime of llama.cpp is available; GPU-08: embeddings and indexing use the same runtime (details below); GPU-09: media operations (images, OCR, audio, ASR, video) are not implemented (assessment: /gpu media); other GPU computation is not implemented.",
+                _ when status.AccelerationImplemented => " — GPU-04: LLM GPU offload через сумісний GPU-runtime llama.cpp доступний; GPU-08: embeddings та індексація — через той самий runtime (деталі нижче); GPU-09: медіа-операції (зображення, OCR, аудіо, ASR, відео) не реалізовано (оцінка: /gpu media); інші GPU-обчислення не реалізовано.",
                 _ => ""
             }).Append('\n');
         if (!string.IsNullOrEmpty(status.LlmOffloadSummary))
@@ -205,6 +205,8 @@ public static class GpuTexts
             sb.Append("  ").Append(status.SchedulerSummary).Append('\n');
         if (!string.IsNullOrEmpty(status.KnowledgeSummary))
             sb.Append("  ").Append(status.KnowledgeSummary).Append('\n');
+        if (!string.IsNullOrEmpty(status.MediaSummary))
+            sb.Append("  ").Append(status.MediaSummary).Append('\n');
         sb.Append("  ").Append(T("Обробники виконання", "Обработчики выполнения", "Execution handlers")).Append(": ")
             .Append(string.IsNullOrEmpty(status.GpuHandlers) ? T("не зареєстровано", "не зарегистрировано", "none registered") : status.GpuHandlers).Append('\n');
         sb.Append("  CPU fallback: ").Append(status.CpuFallback ? "true" : "false").Append('\n');
@@ -238,13 +240,14 @@ public static class GpuTexts
     public static string Help(string lang) => L(lang) switch
     {
         ChatLanguages.Russian => """
-            NOMAD GPU ENGINE (GPU-01–08 — обнаружение оборудования, проверка backend, режимы выполнения, LLM GPU offload через совместимый GPU-runtime llama.cpp, benchmark, адаптивный планировщик AUTO, справочник legacy-поддержки, Knowledge & Vector Computing: embeddings и индексация; векторный поиск/сравнение — на CPU; остальные вычисления на GPU не реализованы):
+            NOMAD GPU ENGINE (GPU-01–09 — обнаружение оборудования, проверка backend, режимы выполнения, LLM GPU offload через совместимый GPU-runtime llama.cpp, benchmark, адаптивный планировщик AUTO, справочник legacy-поддержки, Knowledge & Vector Computing: embeddings и индексация; векторный поиск/сравнение — на CPU; Image & Audio Computing: оценка готовности медиа-операций; вычисления на GPU для медиа не реализованы):
               /gpu info      отчёт об оборудовании (обнаруженные GPU, драйвер, память)
               /gpu status    состояние модуля: режим, конфигурация, backend, фактический режим, benchmark, планировщик
               /gpu detect    повторить обнаружение оборудования и проверку backend
               /gpu backends  доступные backend, проверка API, матрица совместимости
               /gpu legacy [report]  оценка legacy-поддержки (GPU-07): каталог целевых поколений и вердикт для обнаруженных GPU; report — сохранить JSON в GPU/Reports/
               /gpu knowledge [report]  Knowledge & Vector Computing (GPU-08): план GPU для embeddings/индексации и состояние векторного поиска; report — сохранить JSON в GPU/Reports/
+              /gpu media [report]  Image & Audio Computing (GPU-09): оценка готовности обработки изображений, OCR, аудио, ASR и видео (медиа-движки не подключены); report — сохранить JSON в GPU/Reports/
               /gpu mode [cpu|cpu-gpu|gpu|auto]  показать или изменить режим (сохраняется в config/nomad.local.json)
               /gpu exec [операция]  диагностическое выполнение через единый интерфейс (CPU-обработчик; LLM не запускается)
               /gpu benchmark [run] [модель]  последний benchmark или запуск сравнения CPU/CPU-GPU (вручную; отчёт GPU/Benchmarks/, профиль GPU/Profiles/)
@@ -256,15 +259,17 @@ public static class GpuTexts
             AUTO выбирает CPU-GPU только при актуальном профиле benchmark этой модели и выигрыше не ниже gpuEngine.autoMinGainPercent; иначе — CPU.
             Legacy-поддержка (GPU-07): вердикт CONFIRMED выставляется только по реальному измерению; иначе POSSIBLE / NEEDS_RUNTIME / UNSUPPORTED / UNVERIFIED.
             GPU-08: embeddings и индексация базы знаний используют GPU только в режиме CPU-GPU/GPU и при совместимом GPU-runtime llama.cpp; иначе — CPU. Векторный поиск и сравнение векторов — всегда на CPU.
+            GPU-09: медиа-операции (изображения, OCR, аудио, ASR, видео) в NOMAD не реализованы: медиа-движки не подключены (ADVANCED-01E — PLANNED), GPU-обработчики не зарегистрированы; вердикт NOT_IMPLEMENTED. Оценка не выполняет вычислений и не устанавливает движки; NOMAD работает в CPU-only без этих операций.
             """,
         ChatLanguages.English => """
-            NOMAD GPU ENGINE (GPU-01–08 — hardware detection, backend discovery, execution modes, LLM GPU offload via a compatible GPU runtime of llama.cpp, benchmark, adaptive AUTO scheduler, legacy support reference, Knowledge & Vector Computing: embeddings and indexing; vector search/comparison run on CPU; other GPU computation is not implemented):
+            NOMAD GPU ENGINE (GPU-01–09 — hardware detection, backend discovery, execution modes, LLM GPU offload via a compatible GPU runtime of llama.cpp, benchmark, adaptive AUTO scheduler, legacy support reference, Knowledge & Vector Computing: embeddings and indexing; vector search/comparison run on CPU; Image & Audio Computing: media operation readiness assessment; GPU media computation is not implemented):
               /gpu info      hardware report (detected GPUs, driver, memory)
               /gpu status    module status: mode, configuration, backend, effective mode, benchmark, scheduler
               /gpu detect    re-run hardware detection and backend check
               /gpu backends  available backends, API check, compatibility matrix
               /gpu legacy [report]  legacy support assessment (GPU-07): target generation catalog and verdict for detected GPUs; report — save JSON to GPU/Reports/
               /gpu knowledge [report]  Knowledge & Vector Computing (GPU-08): GPU plan for embeddings/indexing and vector search state; report — save JSON to GPU/Reports/
+              /gpu media [report]  Image & Audio Computing (GPU-09): readiness assessment for image processing, OCR, audio, ASR and video (no media engines are connected); report — save JSON to GPU/Reports/
               /gpu mode [cpu|cpu-gpu|gpu|auto]  show or change the mode (saved to config/nomad.local.json)
               /gpu exec [operation]  diagnostic execution through the unified interface (CPU handler; no LLM is started)
               /gpu benchmark [run] [model]  last benchmark or run CPU/CPU-GPU comparison (manual; report GPU/Benchmarks/, profile GPU/Profiles/)
@@ -276,15 +281,17 @@ public static class GpuTexts
             AUTO selects CPU-GPU only with an up-to-date benchmark profile of the same model and a gain of at least gpuEngine.autoMinGainPercent; otherwise CPU.
             Legacy support (GPU-07): CONFIRMED is given only from a real measurement; otherwise POSSIBLE / NEEDS_RUNTIME / UNSUPPORTED / UNVERIFIED.
             GPU-08: embeddings and knowledge base indexing use the GPU only in CPU-GPU/GPU mode with a compatible GPU runtime of llama.cpp; otherwise CPU. Vector search and vector comparison always run on CPU.
+            GPU-09: media operations (images, OCR, audio, ASR, video) are not implemented in NOMAD: no media engines are connected (ADVANCED-01E — PLANNED), no GPU handlers are registered; verdict NOT_IMPLEMENTED. The assessment performs no computation and installs nothing; NOMAD runs CPU-only without these operations.
             """,
         _ => """
-            NOMAD GPU ENGINE (GPU-01–08 — виявлення обладнання, перевірка backend, режими виконання, LLM GPU offload через сумісний GPU-runtime llama.cpp, benchmark, адаптивний планувальник AUTO, довідник legacy-підтримки, Knowledge & Vector Computing: embeddings та індексація; векторний пошук/порівняння — на CPU; інші обчислення на GPU не реалізовано):
+            NOMAD GPU ENGINE (GPU-01–09 — виявлення обладнання, перевірка backend, режими виконання, LLM GPU offload через сумісний GPU-runtime llama.cpp, benchmark, адаптивний планувальник AUTO, довідник legacy-підтримки, Knowledge & Vector Computing: embeddings та індексація; векторний пошук/порівняння — на CPU; Image & Audio Computing: оцінка готовності медіа-операцій; обчислення на GPU для медіа не реалізовано):
               /gpu info      звіт про обладнання (виявлені GPU, драйвер, пам'ять)
               /gpu status    стан модуля: режим, конфігурація, backend, фактичний режим, benchmark, планувальник
               /gpu detect    повторити виявлення обладнання та перевірку backend
               /gpu backends  доступні backend, перевірка API, матриця сумісності
               /gpu legacy [report]  оцінка legacy-підтримки (GPU-07): каталог цільових поколінь і вердикт для виявлених GPU; report — зберегти JSON у GPU/Reports/
               /gpu knowledge [report]  Knowledge & Vector Computing (GPU-08): план GPU для embeddings/індексації та стан векторного пошуку; report — зберегти JSON у GPU/Reports/
+              /gpu media [report]  Image & Audio Computing (GPU-09): оцінка готовності обробки зображень, OCR, аудіо, ASR і відео (медіа-рушії не підключено); report — зберегти JSON у GPU/Reports/
               /gpu mode [cpu|cpu-gpu|gpu|auto]  показати або змінити режим (зберігається в config/nomad.local.json)
               /gpu exec [операція]  діагностичне виконання через єдиний інтерфейс (CPU-обробник; LLM не запускається)
               /gpu benchmark [run] [модель]  останній benchmark або запуск порівняння CPU/CPU-GPU (вручну; звіт GPU/Benchmarks/, профіль GPU/Profiles/)
@@ -296,6 +303,7 @@ public static class GpuTexts
             AUTO обирає CPU-GPU лише за актуального профілю benchmark цієї моделі та виграшу не нижче gpuEngine.autoMinGainPercent; інакше — CPU.
             Legacy-підтримка (GPU-07): вердикт CONFIRMED виставляється лише за реальним виміром; інакше POSSIBLE / NEEDS_RUNTIME / UNSUPPORTED / UNVERIFIED.
             GPU-08: embeddings та індексація бази знань використовують GPU лише в режимі CPU-GPU/GPU і за наявності сумісного GPU-runtime llama.cpp; інакше — CPU. Векторний пошук і порівняння векторів — завжди на CPU.
+            GPU-09: медіа-операції (зображення, OCR, аудіо, ASR, відео) у NOMAD не реалізовано: медіа-рушії не підключено (ADVANCED-01E — PLANNED), GPU-обробники не зареєстровано; вердикт NOT_IMPLEMENTED. Оцінка не виконує обчислень і нічого не встановлює; NOMAD працює у CPU-only без цих операцій.
             """
     };
 
@@ -377,9 +385,9 @@ public static class GpuTexts
         sb.Append("Backend (").Append(T("вибрано", "выбран", "selected")).Append("): ").Append(report.SelectedBackend)
             .Append(" — ").Append(report.SelectionReason).Append('\n');
         sb.Append(T("Прискорення GPU", "Ускорение GPU", "GPU acceleration")).Append(": ").Append(report.AccelerationStatus).Append(T(
-            " — у GPU-01–GPU-08 реалізовано виявлення обладнання, перевірку backend, режими виконання (план, вибір backend, fallback), LLM GPU offload через сумісний GPU-runtime llama.cpp, benchmark, адаптивний планувальник AUTO, довідник legacy-підтримки і Knowledge & Vector Computing (embeddings/індексація через GPU-runtime llama.cpp, векторний пошук/порівняння на CPU; див. /gpu status, /gpu benchmark, /gpu scheduler, /gpu legacy, /gpu knowledge); інші обчислення на GPU не реалізовано (GPU-09).",
-            " — в GPU-01–GPU-08 реализованы обнаружение оборудования, проверка backend, режимы выполнения (план, выбор backend, fallback), LLM GPU offload через совместимый GPU-runtime llama.cpp, benchmark, адаптивный планировщик AUTO, справочник legacy-поддержки и Knowledge & Vector Computing (embeddings/индексация через GPU-runtime llama.cpp, векторный поиск/сравнение на CPU; см. /gpu status, /gpu benchmark, /gpu scheduler, /gpu legacy, /gpu knowledge); остальные вычисления на GPU не реализованы (GPU-09).",
-            " — GPU-01–GPU-08 implement hardware detection, backend discovery, execution modes (plan, backend selection, fallback), LLM GPU offload via a compatible GPU runtime of llama.cpp, benchmark, an adaptive AUTO scheduler, a legacy support reference and Knowledge & Vector Computing (embeddings/indexing via a GPU runtime of llama.cpp, vector search/comparison on CPU; see /gpu status, /gpu benchmark, /gpu scheduler, /gpu legacy, /gpu knowledge); other GPU computation is not implemented (GPU-09).")).Append('\n');
+            " — у GPU-01–GPU-09 реалізовано виявлення обладнання, перевірку backend, режими виконання (план, вибір backend, fallback), LLM GPU offload через сумісний GPU-runtime llama.cpp, benchmark, адаптивний планувальник AUTO, довідник legacy-підтримки, Knowledge & Vector Computing (embeddings/індексація через GPU-runtime llama.cpp, векторний пошук/порівняння на CPU; /gpu knowledge) і оцінку Image & Audio Computing (медіа-операції не реалізовано; /gpu media); інші обчислення на GPU не реалізовано (див. /gpu status, /gpu benchmark, /gpu scheduler, /gpu legacy, /gpu knowledge, /gpu media).",
+            " — в GPU-01–GPU-09 реализованы обнаружение оборудования, проверка backend, режимы выполнения (план, выбор backend, fallback), LLM GPU offload через совместимый GPU-runtime llama.cpp, benchmark, адаптивный планировщик AUTO, справочник legacy-поддержки, Knowledge & Vector Computing (embeddings/индексация через GPU-runtime llama.cpp, векторный поиск/сравнение на CPU; /gpu knowledge) и оценка Image & Audio Computing (медиа-операции не реализованы; /gpu media); остальные вычисления на GPU не реализованы (см. /gpu status, /gpu benchmark, /gpu scheduler, /gpu legacy, /gpu knowledge, /gpu media).",
+            " — GPU-01–GPU-09 implement hardware detection, backend discovery, execution modes (plan, backend selection, fallback), LLM GPU offload via a compatible GPU runtime of llama.cpp, benchmark, an adaptive AUTO scheduler, a legacy support reference, Knowledge & Vector Computing (embeddings/indexing via a GPU runtime of llama.cpp, vector search/comparison on CPU; /gpu knowledge) and an Image & Audio Computing assessment (media operations are not implemented; /gpu media); other GPU computation is not implemented (see /gpu status, /gpu benchmark, /gpu scheduler, /gpu legacy, /gpu knowledge, /gpu media).")).Append('\n');
         sb.Append(T("NOMAD працює у CPU-only режимі; GPU не використовується для обчислень.",
                     "NOMAD работает в режиме CPU-only; GPU не используется для вычислений.",
                     "NOMAD continues in CPU-only mode; the GPU is not used for computation."));
@@ -408,9 +416,9 @@ public static class GpuTexts
         sb.Append(T("Змінити: /gpu mode cpu | cpu-gpu | gpu | auto — зберігається в config/nomad.local.json (gpuEngine.mode).",
                     "Изменить: /gpu mode cpu | cpu-gpu | gpu | auto — сохраняется в config/nomad.local.json (gpuEngine.mode).",
                     "Change: /gpu mode cpu | cpu-gpu | gpu | auto — saved to config/nomad.local.json (gpuEngine.mode).")).Append('\n');
-        sb.Append(T("GPU-04: LLM GPU offload виконується через сумісний GPU-runtime llama.cpp (див. /gpu status); GPU-08: Knowledge & Vector Computing — embeddings/індексація через GPU-runtime llama.cpp, векторний пошук/порівняння на CPU (/gpu knowledge); інші GPU-операції не реалізовано (GPU-09). Режими CPU-GPU/GPU повертаються на CPU (fallback) або відхиляються, якщо cpuFallback=false.",
-                    "GPU-04: LLM GPU offload выполняется через совместимый GPU-runtime llama.cpp (см. /gpu status); GPU-08: Knowledge & Vector Computing — embeddings/индексация через GPU-runtime llama.cpp, векторный поиск/сравнение на CPU (/gpu knowledge); другие GPU-операции не реализованы (GPU-09). Режимы CPU-GPU/GPU возвращаются на CPU (fallback) или отклоняются, если cpuFallback=false.",
-                    "GPU-04: LLM GPU offload runs via a compatible GPU runtime of llama.cpp (see /gpu status); GPU-08: Knowledge & Vector Computing — embeddings/indexing via a GPU runtime of llama.cpp, vector search/comparison on CPU (/gpu knowledge); other GPU operations are not implemented (GPU-09). CPU-GPU/GPU fall back to CPU or are rejected when cpuFallback=false.")).Append('\n');
+        sb.Append(T("GPU-04: LLM GPU offload виконується через сумісний GPU-runtime llama.cpp (див. /gpu status); GPU-08: Knowledge & Vector Computing — embeddings/індексація через GPU-runtime llama.cpp, векторний пошук/порівняння на CPU (/gpu knowledge); GPU-09: Image & Audio Computing — медіа-операції (зображення/OCR/аудіо/ASR/відео) не реалізовано, лише оцінка готовності (/gpu media); інші GPU-операції не реалізовано. Режими CPU-GPU/GPU повертаються на CPU (fallback) або відхиляються, якщо cpuFallback=false.",
+                    "GPU-04: LLM GPU offload выполняется через совместимый GPU-runtime llama.cpp (см. /gpu status); GPU-08: Knowledge & Vector Computing — embeddings/индексация через GPU-runtime llama.cpp, векторный поиск/сравнение на CPU (/gpu knowledge); GPU-09: Image & Audio Computing — медиа-операции (изображения/OCR/аудио/ASR/видео) не реализованы, только оценка готовности (/gpu media); другие GPU-операции не реализованы. Режимы CPU-GPU/GPU возвращаются на CPU (fallback) или отклоняются, если cpuFallback=false.",
+                    "GPU-04: LLM GPU offload runs via a compatible GPU runtime of llama.cpp (see /gpu status); GPU-08: Knowledge & Vector Computing — embeddings/indexing via a GPU runtime of llama.cpp, vector search/comparison on CPU (/gpu knowledge); GPU-09: Image & Audio Computing — media operations (images/OCR/audio/ASR/video) are not implemented, readiness assessment only (/gpu media); other GPU operations are not implemented. CPU-GPU/GPU fall back to CPU or are rejected when cpuFallback=false.")).Append('\n');
         sb.Append(T("GPU-06: режим AUTO обирає режим автоматично за профілем benchmark конкретної моделі (рекомендація, виграш не нижче gpuEngine.autoMinGainPercent, актуальність) і доступністю GPU-шляху; перегляд рішення: /gpu scheduler [модель].",
                     "GPU-06: режим AUTO выбирает режим автоматически по профилю benchmark конкретной модели (рекомендация, выигрыш не ниже gpuEngine.autoMinGainPercent, актуальность) и доступности GPU-пути; просмотр решения: /gpu scheduler [модель].",
                     "GPU-06: AUTO selects the mode automatically from the benchmark profile of the specific model (recommendation, gain at least gpuEngine.autoMinGainPercent, freshness) and GPU path availability; inspect the decision: /gpu scheduler [model]."));
@@ -950,6 +958,93 @@ public static class GpuTexts
         ChatLanguages.Russian => $"Отчёт Knowledge & Vector Computing сохранён: {relativePath}",
         ChatLanguages.English => $"Knowledge & Vector Computing report saved: {relativePath}",
         _ => $"Звіт Knowledge & Vector Computing збережено: {relativePath}"
+    };
+
+    // ==================== GPU-09: Image & Audio Computing ====================
+
+    /// <summary>Стислий підсумок GPU-09 для журналу й system_events (українською).</summary>
+    public static string MediaSummary(GpuMediaReport report)
+    {
+        var total = report.Operations.Count;
+        var implemented = report.Operations.Count(o => o.GpuAccelerationAvailable);
+        var backends = report.BackendsChecked ? "перевірка backend виконано" : "перевірка backend не виконувалася";
+        var runtimes = report.RuntimeBackends.Count == 0 ? "немає" : string.Join("/", report.RuntimeBackends);
+        return $"медіа-рушії не підключено; медіа-операцій: {total.ToString(CultureInfo.InvariantCulture)}, " +
+               $"реалізовано на GPU: {implemented.ToString(CultureInfo.InvariantCulture)} (вердикт {GpuMediaVerdicts.NotImplemented}); " +
+               $"{backends}; GPU-runtime llama.cpp: {runtimes}";
+    }
+
+    /// <summary>Текст GPU-09: Image &amp; Audio Computing (/gpu media).</summary>
+    public static string Media(GpuMediaReport report, string lang)
+    {
+        var l = L(lang);
+        string T(string uk, string ru, string en) => l switch { ChatLanguages.Russian => ru, ChatLanguages.English => en, _ => uk };
+        var sb = new System.Text.StringBuilder();
+        sb.Append(T("NOMAD GPU ENGINE — Image & Audio Computing (GPU-09)",
+                    "NOMAD GPU ENGINE — Image & Audio Computing (GPU-09)",
+                    "NOMAD GPU ENGINE — Image & Audio Computing (GPU-09)")).Append('\n');
+        sb.Append(T("Платформа", "Платформа", "Platform")).Append(": ").Append(report.Platform).Append('\n');
+        sb.Append(T("Обладнання", "Оборудование", "Hardware")).Append(": ").Append(report.HardwareSummary).Append('\n');
+        sb.Append(T("Перевірка backend", "Проверка backend", "Backend check")).Append(": ")
+            .Append(report.BackendsChecked
+                ? T("виконано", "выполнена", "done")
+                : T("не виконувалася (див. /gpu backends)", "не выполнялась (см. /gpu backends)", "not performed (see /gpu backends)")).Append('\n');
+        if (!string.IsNullOrEmpty(report.BackendSummary))
+            sb.Append("Backend: ").Append(report.BackendSummary).Append('\n');
+        sb.Append(T("GPU-runtime llama.cpp", "GPU-runtime llama.cpp", "GPU runtime of llama.cpp")).Append(": ")
+            .Append(report.RuntimeBackends.Count == 0
+                ? T("сумісний runtime не знайдено", "совместимый runtime не найден", "no compatible runtime found")
+                : string.Join(", ", report.RuntimeBackends)).Append('\n');
+        sb.Append(T("Медіа-модулі NOMAD", "Медиа-модули NOMAD", "NOMAD media modules")).Append(": ").Append(report.MediaModulesSummary).Append('\n');
+        sb.Append(T("Можливості NOMAD (ADVANCED-01E)", "Возможности NOMAD (ADVANCED-01E)", "NOMAD capabilities (ADVANCED-01E)")).Append(": ")
+            .Append(report.CapabilitiesSummary).Append('\n');
+        sb.Append(T("GPU-прискорення медіа", "GPU-ускорение медиа", "GPU media acceleration")).Append(": ")
+            .Append(report.GpuAccelerationAvailable ? T("доступне", "доступно", "available") : T("не реалізовано", "не реализовано", "not implemented"))
+            .Append(" — ").Append(report.GpuAccelerationSummary).Append('\n');
+
+        sb.Append('\n').Append(T("Операції (ТЗ §8.3, §8.4, §17 GPU-09):", "Операции (ТЗ §8.3, §8.4, §17 GPU-09):", "Operations (spec §8.3, §8.4, §17 GPU-09):")).Append('\n');
+        foreach (var op in report.Operations)
+        {
+            sb.Append("  ").Append(op.SubOperation).Append(" — ").Append(op.Title)
+                .Append(" [").Append(op.SpecSection).Append("; ").Append(T("операція матриці", "операция матрицы", "matrix operation")).Append(": ").Append(op.Operation)
+                .Append("; ").Append(T("можливість", "возможность", "capability")).Append(": ").Append(op.NomadCapability)
+                .Append(" — ").Append(op.NomadCapabilityStatus).Append("]\n");
+            sb.Append("    CPU: ").Append(op.CpuPath).Append('\n');
+            sb.Append("    GPU: ").Append(op.GpuPath).Append('\n');
+            sb.Append("    ").Append(T("Матриця", "Матрица", "Matrix")).Append(": CPU=").Append(op.MatrixCpuStatus);
+            foreach (var b in op.BackendSupport)
+                sb.Append("; ").Append(b.Backend).Append('=').Append(b.MatrixStatus);
+            sb.Append('\n');
+            sb.Append("    ").Append(T("Вердикт", "Вердикт", "Verdict")).Append(": ").Append(op.Verdict)
+                .Append(" (").Append(op.VerdictCode).Append(") — ").Append(op.VerdictReason).Append('\n');
+            if (op.CandidateEngines.Count > 0)
+                sb.Append("    ").Append(T("Кандидатні рушії (документально, не інтегровано)", "Кандидатные движки (документально, не интегрировано)", "Candidate engines (documented, not integrated)"))
+                    .Append(": ").Append(string.Join("; ", op.CandidateEngines)).Append('\n');
+            if (!string.IsNullOrEmpty(op.CandidateGpuPath))
+                sb.Append("    ").Append(T("Майбутній GPU-шлях", "Будущий GPU-путь", "Future GPU path")).Append(": ")
+                    .Append(op.CandidateGpuPath).Append(T(" (не реалізовано)", " (не реализовано)", " (not implemented)")).Append('\n');
+        }
+
+        if (report.Notes.Count > 0)
+        {
+            sb.Append('\n').Append(T("Примітки", "Примечания", "Notes")).Append(":\n");
+            foreach (var n in report.Notes) sb.Append("  - ").Append(n).Append('\n');
+        }
+        return sb.ToString().TrimEnd('\n');
+    }
+
+    public static string MediaUsage(string? value, string lang) => L(lang) switch
+    {
+        ChatLanguages.Russian => $"Неизвестный аргумент media: '{value}'. Используйте: /gpu media | /gpu media report",
+        ChatLanguages.English => $"Unknown media argument: '{value}'. Use: /gpu media | /gpu media report",
+        _ => $"Невідомий аргумент media: '{value}'. Використовуйте: /gpu media | /gpu media report"
+    };
+
+    public static string MediaReportSaved(string relativePath, string lang) => L(lang) switch
+    {
+        ChatLanguages.Russian => $"Отчёт Image & Audio Computing сохранён: {relativePath}",
+        ChatLanguages.English => $"Image & Audio Computing report saved: {relativePath}",
+        _ => $"Звіт Image & Audio Computing збережено: {relativePath}"
     };
 
     public static string Error(string lang, string detail) => L(lang) switch
