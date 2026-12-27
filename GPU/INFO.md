@@ -9,7 +9,7 @@ CPU-only залишається обов'язковим режимом: відс
 - **GPU-02 — Backend Discovery:** IMPLEMENTED, **ACCEPTED** власником (2026-12-26).
 - **GPU-03 — CPU-GPU Execution Mode:** IMPLEMENTED, **ACCEPTED** власником (2026-12-27).
 - **GPU-04 — LLM GPU Offloading:** IMPLEMENTED, **ACCEPTED** власником (2026-12-27); реальний GPU-offload на обладнанні — UNVERIFIED, див. `docs/GPU-04.md`.
-- **GPU-05 — Hardware Benchmark:** IMPLEMENTED, **READY FOR ACCEPTANCE** (рішення за власником); реальний CPU-GPU-вимір на обладнанні — UNVERIFIED (немає GPU-збірки llama.cpp), див. `docs/GPU-05.md`.
+- **GPU-05 — Hardware Benchmark:** IMPLEMENTED, **ACCEPTED** власником (2026-12-27); реальний CPU-GPU-вимір на обладнанні — UNVERIFIED (немає GPU-збірки llama.cpp), див. `docs/GPU-05.md`.
 
 Реалізовано (GPU-01–GPU-05):
 

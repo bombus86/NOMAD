@@ -1,6 +1,6 @@
 # 2026-12-27 — NOMAD AI GPU ENGINE: GPU-05 Hardware Benchmark — результати перевірок
 
-**Статус:** IMPLEMENTED / READY FOR ACCEPTANCE (рішення за власником; `ACCEPTED` не оголошено). Повний звіт — [GPU-05.md](GPU-05.md).
+**Статус:** **ACCEPTED** власником (2026-12-27, «Моє рішення ACCEPTED. GPU-06 можемо розпочинати.»). Повний звіт — [GPU-05.md](GPU-05.md).
 
 - Release build `Nomad.slnx -c Release --no-restore` (SDK 10.0.405): **PASS**, 0 попереджень, 0 помилок.
 - Цільові xUnit-прогони (Release, тайм-аут 300 с):
