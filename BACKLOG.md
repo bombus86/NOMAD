@@ -6,11 +6,11 @@ ADVANCED-01C прийнято власником зі статусом **ACCEPTE
 
 ## 2026-12-27 — CLI-CHAT-01 Conversation Role & Prompt Formatting
 
-Точкове виправлення CLI: запрошення `Ви> `, префікс відповідей `NOMAD> ` через єдині константи `CliRenderer.UserPrompt`/`AssistantPrefix`; змінено лише `src/Nomad.Cli/Program.cs` і `src/Nomad.Cli/CliRenderer.cs`. Release build 0/0; `MinimalChatTests|HelpTextTests` 15/15 PASS; реальний запуск `app/nomad.exe --root .tmp-cli-chat-01/…` підтвердив сценарії 1–8 ТЗ (LLM, без LLM, база знань, багаторядкова відповідь, fallback після помилки LLM, команди, послідовність повідомлень, українська й англійська). ChatService, історія, LLM Runtime, API, WEB Chat і команди не змінювалися. **Статус:** IMPLEMENTED / READY FOR ACCEPTANCE (рішення за власником). Звіт — `docs/CLI-CHAT-01.md`.
+Точкове виправлення CLI: запрошення `Ви> `, префікс відповідей `NOMAD> ` через єдині константи `CliRenderer.UserPrompt`/`AssistantPrefix`; змінено лише `src/Nomad.Cli/Program.cs` і `src/Nomad.Cli/CliRenderer.cs`. Release build 0/0; `MinimalChatTests|HelpTextTests` 15/15 PASS; реальний запуск `app/nomad.exe --root .tmp-cli-chat-01/…` підтвердив сценарії 1–8 ТЗ (LLM, без LLM, база знань, багаторядкова відповідь, fallback після помилки LLM, команди, послідовність повідомлень, українська й англійська). ChatService, історія, LLM Runtime, API, WEB Chat і команди не змінювалися. **Статус:** ACCEPTED власником (2026-12-27, «Приймаю»). Звіт — `docs/CLI-CHAT-01.md`.
 
 | ID | Статус після 2026-12-27 | Що змінилося / доказ |
 |---|---|---|
-| CLI-CHAT-01 | **IMPLEMENTED / READY FOR ACCEPTANCE** | `docs/CLI-CHAT-01.md`; реальний запуск портативного CLI і цільові тести. |
+| CLI-CHAT-01 | **ACCEPTED власником** (2026-12-27) | «Приймаю»; звіт `docs/CLI-CHAT-01.md` (додано рядок приймання). |
 | BL-97 | Відкрито (UNVERIFIED, некритично) | CLI-CHAT-01: інтерактивний ручний ввід у Windows Terminal і стандартному CMD не перевірявся окремо; перевірено реальний `app/nomad.exe` з перенаправленим UTF-8 stdin/stdout і чинний UTF-8 вивід CLI. Механізм вводу/кодування не змінювався. |
 
 ## 2026-12-27 — NOMAD AI GPU ENGINE: GPU-04 LLM GPU Offloading

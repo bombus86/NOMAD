@@ -1,7 +1,9 @@
 # CLI-CHAT-01 — Conversation Role & Prompt Formatting
 
 **Дата:** 2026-12-27  
-**Статус:** IMPLEMENTED / READY FOR ACCEPTANCE (рішення за власником; `ACCEPTED` не оголошено)
+**Статус:** **ACCEPTED** власником (2026-12-27, «Приймаю»).
+
+> **Приймання власником (2026-12-27):** «Приймаю». Наступні виправлення чи підетапи не розпочинати без окремого розпорядження власника.
 
 ## 1. Мета й результат
 
@@ -66,4 +68,4 @@
 - **BLOCKERS:** немає.
 - **MINI-TASK:** `NO APPLICABLE DEFECTS`.
 - **RESOURCE STATUS:** збірка/тести/CLI використовували доступні CPU/RAM без штучних обмежень; модель запускалася CPU-only; фонові процеси `nomad`/`llama-server` після запусків не залишилися; робочі `config/` і `data/` не змінювалися.
-- **FINAL STATUS:** IMPLEMENTED / READY FOR ACCEPTANCE.
+- **FINAL STATUS:** IMPLEMENTED / READY FOR ACCEPTANCE → **ACCEPTED власником (2026-12-27, «Приймаю»)**.

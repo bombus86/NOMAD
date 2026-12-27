@@ -1,6 +1,6 @@
 # 2026-12-27 — CLI-CHAT-01 Conversation Role & Prompt Formatting — результати перевірок
 
-**Статус:** IMPLEMENTED / READY FOR ACCEPTANCE (рішення за власником). Повний звіт — [CLI-CHAT-01.md](CLI-CHAT-01.md).
+**Статус:** ACCEPTED власником (2026-12-27, «Приймаю»). Повний звіт — [CLI-CHAT-01.md](CLI-CHAT-01.md).
 
 - Release build `Nomad.slnx -c Release --no-restore`: **PASS** 0 попереджень, 0 помилок (9,2 с).
 - Цільовий xUnit `MinimalChatTests|HelpTextTests` (Release, `--no-build`, тайм-аут 300 с): **15/15 PASS** (53 с).
