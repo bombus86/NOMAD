@@ -196,6 +196,8 @@ public sealed record GpuEngineStatus
     public bool? BenchmarkProfileStale { get; init; }
     /// <summary>GPU-06: стислий підсумок адаптивного планувальника (останнє рішення AUTO або стан очікування).</summary>
     public string SchedulerSummary { get; init; } = "";
+    /// <summary>GPU-08: стислий стан Knowledge &amp; Vector Computing (embeddings/індексація, векторний пошук/порівняння).</summary>
+    public string KnowledgeSummary { get; init; } = "";
     public GpuHardwareReport Hardware { get; init; } = new();
 }
 

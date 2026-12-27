@@ -95,6 +95,8 @@ public sealed class EmbeddingProviderState
     public string? LastErrorCode { get; init; }
     public string? LastErrorMessage { get; init; }
     public string Notice { get; init; } = "";
+    /// <summary>GPU-08: фактичний режим запуску embedding-рушія (CPU-only або GPU offload через GPU ENGINE) і причина fallback.</summary>
+    public AiGpuLaunchInfo Gpu { get; init; } = new();
 }
 
 /// <summary>

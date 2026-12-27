@@ -242,7 +242,8 @@ public sealed class EmbeddingService : IKnowledgeSemanticSearch, IEmbeddingEvent
             Index = index,
             LastError = lastError,
             Resources = resources,
-            Notice = notice
+            Notice = notice,
+            Gpu = pst.Gpu
         };
     }
 

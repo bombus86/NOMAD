@@ -581,8 +581,8 @@ public static class GpuLlmOffloadPlanner
         var match = runtimeMatches[chosen.Backend];
         var chosenEntryStatus = EntryStatus(chosen.Backend);
         if (!StatusAllows(chosen.SupportStatus) || chosenEntryStatus is null || !StatusAllows(chosenEntryStatus))
-            diagnostics.Add($"GPU-02 статус {chosen.Backend}={chosen.SupportStatus} (API {chosen.ApiStatus}) не враховує GPU-04; " +
-                            "для LLM_INFERENCE backend придатний завдяки підтвердженому API і сумісному GPU-runtime llama.cpp.");
+            diagnostics.Add($"GPU-02 статус {chosen.Backend}={chosen.SupportStatus} (API {chosen.ApiStatus}) не враховує GPU-04/GPU-08; " +
+                            $"для {op} backend придатний завдяки підтвердженому API і сумісному GPU-runtime llama.cpp.");
         diagnostics.Add($"вибрано GPU backend {chosen.Backend} ({chosen.SupportStatus}); runtime {match.RuntimeExe} " +
                         $"({match.Library}); операція {op}.");
 

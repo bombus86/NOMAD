@@ -55,6 +55,14 @@ public sealed class LocalEmbeddingProvider : IEmbeddingProvider, IResourceReleas
     private string? _lastErrorCode;
     private string? _lastErrorMessage;
     private bool _disposed;
+    private readonly Dictionary<string, string> _gpuLaunchFailures = new(StringComparer.OrdinalIgnoreCase);
+    private AiGpuLaunchInfo? _launchInfo;
+
+    /// <summary>
+    /// GPU-08: планувальник GPU ENGINE (режим, backend, пристрій, gpuLayers, runtime, fallback) для embedding-рушія.
+    /// null — CPU-only (типово). Помилка планувальника не блокує запуск: використовується CPU.
+    /// </summary>
+    public IEmbeddingGpuPlanner? GpuPlanner { get; set; }
 
     public LocalEmbeddingProvider(NomadPaths paths, NomadConfig config, ResourcePolicy resources, INomadLog log)
     {
@@ -108,6 +116,7 @@ public sealed class LocalEmbeddingProvider : IEmbeddingProvider, IResourceReleas
         int? dim;
         bool userStopped;
         int active;
+        AiGpuLaunchInfo? launchInfo;
         lock (_sync)
         {
             proc = _process;
@@ -118,6 +127,7 @@ public sealed class LocalEmbeddingProvider : IEmbeddingProvider, IResourceReleas
             dim = _dimension;
             userStopped = _userStopped;
             active = _activeRequests;
+            launchInfo = _launchInfo;
         }
         if (proc is not null && proc.HasExited)
         {
@@ -128,11 +138,13 @@ public sealed class LocalEmbeddingProvider : IEmbeddingProvider, IResourceReleas
                 loaded = _loadedModel;
                 lastCode = _lastErrorCode;
                 lastMsg = _lastErrorMessage;
+                launchInfo = _launchInfo;
             }
         }
         var running = proc is not null && !proc.HasExited;
         if (!running) loaded = null;
-        var (status, detail, configured) = ComputeStatus(snapshot, running, proc, loaded, loadingName, userStopped, lastMsg, active);
+        var gpu = running && launchInfo is not null ? launchInfo : AiGpuLaunchInfo.Cpu();
+        var (status, detail, configured) = ComputeStatus(snapshot, running, proc, loaded, loadingName, userStopped, lastMsg, active, gpu);
         var model = running && loaded is not null ? WithDimension(loaded, dim) : Candidate(snapshot);
         if (model is not null && dim is int d && model.Dimension is null && running) model = WithDimension(model, d);
         return new EmbeddingProviderState
@@ -151,7 +163,8 @@ public sealed class LocalEmbeddingProvider : IEmbeddingProvider, IResourceReleas
             ModelDirectories = snapshot.Directories,
             LastErrorCode = lastCode,
             LastErrorMessage = lastMsg,
-            Notice = running ? "" : snapshot.Runtime.Found && snapshot.Entries.Count == 0 ? snapshot.ModelNotice : ""
+            Notice = running ? "" : snapshot.Runtime.Found && snapshot.Entries.Count == 0 ? snapshot.ModelNotice : "",
+            Gpu = gpu
         };
     }
 
@@ -173,6 +186,7 @@ public sealed class LocalEmbeddingProvider : IEmbeddingProvider, IResourceReleas
         string? loadingName, lastMsg;
         bool userStopped;
         int active;
+        AiGpuLaunchInfo? launchInfo;
         lock (_sync)
         {
             proc = _process;
@@ -181,29 +195,37 @@ public sealed class LocalEmbeddingProvider : IEmbeddingProvider, IResourceReleas
             lastMsg = _lastErrorMessage;
             userStopped = _userStopped;
             active = _activeRequests;
+            launchInfo = _launchInfo;
         }
         var running = proc is not null && !proc.HasExited;
         if (!running) loaded = null;
-        return ComputeStatus(snapshot, running, proc, loaded, loadingName, userStopped, lastMsg, active);
+        var gpu = running && launchInfo is not null ? launchInfo : AiGpuLaunchInfo.Cpu();
+        return ComputeStatus(snapshot, running, proc, loaded, loadingName, userStopped, lastMsg, active, gpu);
     }
+
+    /// <summary>Опис фактичного режиму запуску embedding-рушія для текстів стану (GPU-08).</summary>
+    private static string ModeLabel(AiGpuLaunchInfo? gpu) => gpu is { GpuLayers: > 0 }
+        ? $"GPU offload: backend {gpu.Backend}, пристрій {gpu.Device}, gpuLayers {gpu.GpuLayers}" +
+          (gpu.TotalLayers is int total ? $"/{total}" : "")
+        : "CPU-only";
 
     private (string Status, string Detail, bool Configured) ComputeStatus(CatalogSnapshot snapshot, bool running,
         EmbeddingServerProcess? proc, EmbeddingModelInfo? loaded, string? loadingName, bool userStopped,
-        string? lastMsg, int active)
+        string? lastMsg, int active, AiGpuLaunchInfo? gpu = null)
     {
         if (!Cfg.Enabled)
             return (EmbeddingStatuses.Disabled,
                 "Embedding Engine вимкнено в конфігурації (embedding.enabled=false). NOMAD CHAT працює з повнотекстовим пошуком FTS5.", false);
         if (loadingName is not null)
             return (EmbeddingStatuses.Loading,
-                $"Запуск embedding-моделі «{loadingName}» (llama.cpp --embedding, CPU-only, loopback 127.0.0.1). Зачекайте завершення.", true);
+                $"Запуск embedding-моделі «{loadingName}» (llama.cpp --embedding, {ModeLabel(gpu)}, loopback 127.0.0.1). Зачекайте завершення.", true);
         if (running && loaded is not null && proc is not null)
         {
             if (active > 0)
                 return (EmbeddingStatuses.Working,
-                    $"Embedding-модель «{loaded.Name}» створює вектори (активних запитів: {active}; llama.cpp {snapshot.Runtime.Version}, CPU-only, потоків {proc.Threads}).", true);
+                    $"Embedding-модель «{loaded.Name}» створює вектори (активних запитів: {active}; llama.cpp {snapshot.Runtime.Version}, {ModeLabel(gpu)}, потоків {proc.Threads}).", true);
             return (EmbeddingStatuses.Loaded,
-                $"Embedding-модель «{loaded.Name}» завантажена (llama.cpp {snapshot.Runtime.Version}, CPU-only, " +
+                $"Embedding-модель «{loaded.Name}» завантажена (llama.cpp {snapshot.Runtime.Version}, {ModeLabel(gpu)}, " +
                 $"розмірність {(_dimension is int d ? d.ToString() : "н/д")}, нормалізація L2, pooling mean, endpoint {proc.Endpoint} лише 127.0.0.1).", true);
         }
         if (!snapshot.Runtime.Found)
@@ -222,7 +244,8 @@ public sealed class LocalEmbeddingProvider : IEmbeddingProvider, IResourceReleas
         var m = snapshot.Entries[0].Info;
         return (EmbeddingStatuses.Ready,
             $"Runtime llama.cpp знайдено (версія {snapshot.Runtime.Version}); embedding-модель «{m.Name}» ({m.Architecture}, " +
-            $"{m.FileName}) буде запущено за потреби (CPU-only, loopback 127.0.0.1, --embedding --pooling mean --embd-normalize 2).", true);
+            $"{m.FileName}) буде запущено за потреби (CPU-only або GPU offload за рішенням GPU ENGINE у режимі CPU-GPU/GPU, " +
+            "loopback 127.0.0.1, --embedding --pooling mean --embd-normalize 2).", true);
     }
 
     private static EmbeddingModelInfo? Candidate(CatalogSnapshot snapshot)
@@ -464,13 +487,58 @@ public sealed class LocalEmbeddingProvider : IEmbeddingProvider, IResourceReleas
 
         var exeFull = _paths.Resolve(runtime.Path);
         var timeout = 30 + (int)Math.Min(120, entry.Info.SizeBytes / 1048576 / 8);
+        ulong? availRamBytes = resources.AvailableRamGb > 0
+            ? (ulong)Math.Min(ulong.MaxValue, resources.AvailableRamGb * 1073741824d)
+            : null;
+        string? gpuFailure = null;
+        lock (_sync) _gpuLaunchFailures.TryGetValue(entry.Info.Id, out gpuFailure);
+
+        // GPU-08: параметри запуску (backend, пристрій, gpuLayers, KV-cache, runtime) формує GPU ENGINE; без нього — CPU-only.
+        var gpuRequest = new EmbeddingGpuOffloadRequest
+        {
+            Operation = "EMBEDDINGS",
+            Purpose = "embeddings",
+            ModelId = entry.Info.Id,
+            ModelName = entry.Info.Name,
+            ModelPath = entry.FullPath,
+            ModelFormat = entry.Info.Format,
+            Quantization = entry.Info.Quantization,
+            Architecture = entry.Info.Architecture,
+            LayerCount = entry.Info.LayerCount,
+            EmbeddingLength = entry.Info.HiddenSize,
+            ContextSize = ctx,
+            ModelSizeBytes = entry.Info.SizeBytes,
+            AvailableRamBytes = availRamBytes,
+            RuntimePath = exeFull,
+            ForceCpu = gpuFailure is not null,
+            FailureReason = gpuFailure
+        };
+        var plan = PlanEmbeddingLaunchSafe(GpuPlanner, gpuRequest);
+        if (!plan.Runnable)
+        {
+            var blocked = new EmbeddingException(NomadErrorCodes.EmbeddingRuntimeStartFailed,
+                $"GPU-режим недоступний, а повернення на CPU заборонено (gpuEngine.cpuFallback=false): " +
+                $"{plan.FallbackReasonCode}: {plan.FallbackReason}", severity: ErrorSeverity.High);
+            RecordError(blocked.Code, blocked.Message);
+            _log.Error("embedding", $"Не вдалося запустити embedding-модель «{entry.Info.Name}» [{blocked.Code}]: {blocked.Message}");
+            throw blocked;
+        }
+
+        var launchDesc = plan.GpuLayers > 0
+            ? $"GPU offload: backend={plan.Backend}, device={plan.Device}, gpuLayers={plan.GpuLayers}" +
+              (plan.TotalLayers is int totalL ? $"/{totalL}" : "") + $", kvCache={plan.KvCacheType}"
+            : "CPU-only (без GPU offload)";
+        if (plan.FallbackUsed)
+            launchDesc += $"; fallback: {plan.FallbackReasonCode} — {plan.FallbackReason}";
         _log.Info("embedding", $"Запуск embedding-моделі «{entry.Info.Name}» ({entry.Info.FileName}, {entry.Info.SizeMb:0.0} МБ): " +
-                               $"runtime={runtime.Path}, ctx={ctx}, threads={threads}, CPU-only, --embedding --pooling mean --embd-normalize 2.");
+                               $"runtime={runtime.Path}, ctx={ctx}, threads={threads}; {launchDesc}, --embedding --pooling mean --embd-normalize 2.");
         lock (_sync) _loadingModelName = entry.Info.Name;
         EmbeddingServerProcess proc;
         try
         {
-            proc = await EmbeddingServerProcess.StartAsync(exeFull, entry.FullPath, ctx, threads, timeout, cancellationToken);
+            var started = await StartProcessWithFallbackAsync(gpuRequest, plan, entry, exeFull, ctx, threads, timeout, cancellationToken);
+            proc = started.Process;
+            plan = started.Plan;
         }
         catch (EmbeddingException ex)
         {
@@ -514,6 +582,7 @@ public sealed class LocalEmbeddingProvider : IEmbeddingProvider, IResourceReleas
         }
 
         EmbeddingModelInfo modelInfo;
+        var gpuInfo = ToLaunchInfo(plan);
         lock (_sync)
         {
             _process = proc;
@@ -523,11 +592,94 @@ public sealed class LocalEmbeddingProvider : IEmbeddingProvider, IResourceReleas
             _userStopped = false;
             _lastErrorCode = null;
             _lastErrorMessage = null;
+            _launchInfo = gpuInfo;
             _resources.SetModelFootprint("embedding", EstimateMb(modelInfo));
         }
         _log.Info("embedding", $"Embedding-модель «{modelInfo.Name}» завантажено: pid={proc.ProcessId}, endpoint={proc.Endpoint} (loopback), " +
-                               $"ctx={proc.ContextSize}, threads={proc.Threads}, розмірність={probedDim}, нормалізація L2, pooling mean.");
+                               $"ctx={proc.ContextSize}, threads={proc.Threads}, режим: {ModeLabel(gpuInfo)}, розмірність={probedDim}, нормалізація L2, pooling mean.");
         return modelInfo;
+    }
+
+    private sealed record StartedEmbedding(EmbeddingServerProcess Process, EmbeddingGpuLaunchPlan Plan);
+
+    private EmbeddingGpuLaunchPlan PlanEmbeddingLaunchSafe(IEmbeddingGpuPlanner? planner, EmbeddingGpuOffloadRequest request)
+    {
+        if (planner is null) return CpuEmbeddingPlan(request, false, EmbeddingGpuFallbackCodes.None, "");
+        try
+        {
+            return planner.PlanEmbeddingLaunch(request) ?? CpuEmbeddingPlan(request, true, EmbeddingGpuFallbackCodes.GpuExecutionFailed,
+                "планувальник GPU ENGINE не повернув план; обрано CPU.");
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            _log.Warn("embedding", $"Помилка планувальника GPU ENGINE: {ex.GetType().Name}: {ex.Message}; обрано CPU (fallback).");
+            return CpuEmbeddingPlan(request, true, EmbeddingGpuFallbackCodes.GpuExecutionFailed,
+                $"помилка планувальника GPU ENGINE: {ex.Message}; обрано CPU.");
+        }
+    }
+
+    private static EmbeddingGpuLaunchPlan CpuEmbeddingPlan(EmbeddingGpuOffloadRequest request, bool fallback, string code, string reason)
+    {
+        var detail = request.ForceCpu && !string.IsNullOrWhiteSpace(request.FailureReason) && string.IsNullOrEmpty(reason)
+            ? $"GPU-запуск не вдався: {request.FailureReason}; обрано CPU."
+            : reason;
+        return new EmbeddingGpuLaunchPlan
+        {
+            Runnable = true, Mode = "CPU", RequestedMode = "CPU", Backend = "CPU", Device = "CPU", DeviceArgument = "",
+            GpuLayers = 0, TotalLayers = request.LayerCount, GpuLayersSetting = "0", KvCacheType = "AUTO",
+            AccelerationStatus = "NOT_IMPLEMENTED", FallbackUsed = fallback, FallbackReasonCode = code,
+            FallbackReason = detail, CreatedAt = DateTimeOffset.Now.ToString("O"),
+            LaunchParameters = new Dictionary<string, string>
+            {
+                ["operation"] = string.IsNullOrWhiteSpace(request.Operation) ? "EMBEDDINGS" : request.Operation,
+                ["mode"] = "CPU", ["backend"] = "CPU", ["device"] = "CPU", ["gpuLayers"] = "0", ["kvCacheType"] = "AUTO"
+            },
+            Diagnostics = Array.Empty<string>()
+        };
+    }
+
+    private static AiGpuLaunchInfo ToLaunchInfo(EmbeddingGpuLaunchPlan plan) => new()
+    {
+        Mode = plan.Mode, RequestedMode = plan.RequestedMode, Backend = plan.Backend, Device = plan.Device,
+        GpuLayers = plan.GpuLayers, TotalLayers = plan.TotalLayers, GpuLayersSetting = plan.GpuLayersSetting,
+        KvCacheType = plan.KvCacheType, AccelerationStatus = plan.AccelerationStatus, FallbackUsed = plan.FallbackUsed,
+        FallbackReasonCode = plan.FallbackReasonCode, FallbackReason = plan.FallbackReason
+    };
+
+    private async Task<StartedEmbedding> StartProcessWithFallbackAsync(EmbeddingGpuOffloadRequest request, EmbeddingGpuLaunchPlan plan,
+        CatalogEntry entry, string exeFull, int ctx, int threads, int timeout, CancellationToken cancellationToken)
+    {
+        var runtimeExe = exeFull;
+        if (!string.IsNullOrWhiteSpace(plan.RuntimePath))
+        {
+            try { runtimeExe = _paths.Resolve(plan.RuntimePath!); }
+            catch { runtimeExe = plan.RuntimePath!; }
+        }
+        var options = new EmbeddingLaunchOptions
+        {
+            GpuLayers = Math.Max(0, plan.GpuLayers),
+            DeviceArgument = plan.DeviceArgument ?? "",
+            KvCacheType = string.IsNullOrWhiteSpace(plan.KvCacheType) ? "AUTO" : plan.KvCacheType
+        };
+        try
+        {
+            var proc = await EmbeddingServerProcess.StartAsync(runtimeExe, entry.FullPath, ctx, threads, timeout,
+                cancellationToken, options);
+            return new StartedEmbedding(proc, plan);
+        }
+        catch (EmbeddingException ex) when (plan.GpuLayers > 0)
+        {
+            _log.Warn("embedding", $"GPU-запуск embedding-моделі «{entry.Info.Name}» (backend={plan.Backend}, gpuLayers={plan.GpuLayers}) " +
+                                   $"не вдався [{ex.Code}]: {ex.Message}; повернення на CPU (fallback).");
+            lock (_sync) _gpuLaunchFailures[entry.Info.Id] = ex.Message;
+            var forced = request with { ForceCpu = true, FailureReason = ex.Message };
+            var cpuPlan = PlanEmbeddingLaunchSafe(GpuPlanner, forced);
+            if (!cpuPlan.Runnable || cpuPlan.GpuLayers > 0) throw;
+            _log.Warn("embedding", $"Fallback на CPU ({cpuPlan.FallbackReasonCode}): {cpuPlan.FallbackReason}");
+            var proc = await EmbeddingServerProcess.StartAsync(exeFull, entry.FullPath, ctx, threads, timeout,
+                cancellationToken, EmbeddingLaunchOptions.CpuOnly);
+            return new StartedEmbedding(proc, cpuPlan);
+        }
     }
 
     private static int ChooseThreads(ResourceSnapshot s)
@@ -928,7 +1080,7 @@ public static class EmbeddingRuntimeLocator
                     Directory = paths.Display(Path.GetDirectoryName(full) ?? paths.Root), Source = "configured",
                     Version = version,
                     Detail = $"Embedding-runtime llama.cpp знайдено: {paths.Display(full)} (версія {version}, джерело: embedding.runtimePath). " +
-                             "Запуск лише на CPU (-ngl 0), HTTP лише на 127.0.0.1."
+                             "Запуск: CPU-only (-ngl 0) або GPU offload через GPU ENGINE (режим CPU-GPU/GPU і сумісний GPU-runtime); HTTP лише на 127.0.0.1."
                 };
             }
             var configuredRoot = Path.GetPathRoot(resolved) ?? "";
@@ -983,14 +1135,15 @@ public static class EmbeddingRuntimeLocator
             Found = true, Status = "FOUND", Kind = "llama.cpp", Path = paths.Display(full),
             Directory = paths.Display(Path.GetDirectoryName(full) ?? paths.Root), Source = "portable", Version = version,
             Detail = $"Embedding-runtime llama.cpp знайдено: {paths.Display(full)} (версія {version}, джерело: portable у корені NOMAD). " +
-                     "Запуск лише на CPU (-ngl 0), HTTP лише на 127.0.0.1."
+                     "Запуск: CPU-only (-ngl 0) або GPU offload через GPU ENGINE (режим CPU-GPU/GPU і сумісний GPU-runtime); HTTP лише на 127.0.0.1."
         };
     }
 }
 
 /// <summary>
-/// Керований дочірній процес llama-server у режимі embeddings: CPU-only, loopback HTTP із випадковим API-ключем,
-/// очікування /health, запити /v1/embeddings. Один процес на провайдер; паралельні запити серіалізуються викликачем.
+/// Керований дочірній процес llama-server у режимі embeddings: loopback HTTP із випадковим API-ключем,
+/// очікування /health, запити /v1/embeddings. Типово CPU-only (-ngl 0); GPU-08: GPU offload (-ngl N, -dev, -ctk/-ctv)
+/// лише за планом GPU ENGINE. Один процес на провайдер; паралельні запити серіалізуються викликачем.
 /// </summary>
 public sealed class EmbeddingServerProcess : IDisposable
 {
@@ -1012,9 +1165,15 @@ public sealed class EmbeddingServerProcess : IDisposable
     public string ApiKey { get; }
     public int ContextSize { get; }
     public int Threads { get; }
+    /// <summary>GPU-08: фактично застосована кількість GPU-шарів (0 — CPU-only).</summary>
+    public int GpuLayers { get; }
+    /// <summary>GPU-08: значення -dev (порожнє — пристрій backend за замовчуванням).</summary>
+    public string DeviceArgument { get; }
+    /// <summary>GPU-08: тип KV-cache (AUTO — не передається).</summary>
+    public string KvCacheType { get; }
     public DateTimeOffset StartedAt { get; } = DateTimeOffset.Now;
 
-    private EmbeddingServerProcess(Process process, int port, string apiKey, int contextSize, int threads)
+    private EmbeddingServerProcess(Process process, int port, string apiKey, int contextSize, int threads, EmbeddingLaunchOptions options)
     {
         _process = process;
         Port = port;
@@ -1022,6 +1181,9 @@ public sealed class EmbeddingServerProcess : IDisposable
         ApiKey = apiKey;
         ContextSize = contextSize;
         Threads = threads;
+        GpuLayers = Math.Max(0, options.GpuLayers);
+        DeviceArgument = options.DeviceArgument ?? "";
+        KvCacheType = string.IsNullOrWhiteSpace(options.KvCacheType) ? "AUTO" : options.KvCacheType;
         Endpoint = $"http://127.0.0.1:{port}";
     }
 
@@ -1051,11 +1213,49 @@ public sealed class EmbeddingServerProcess : IDisposable
         }
     }
 
+    /// <summary>
+    /// Аргументи запуску embedding llama-server (GPU-08): типово CPU-only (-ngl 0); з планом GPU ENGINE —
+    /// -ngl N, необов'язково -dev та -ctk/-ctv. --embedding: режим векторних представлень;
+    /// --pooling mean і --embd-normalize 2 (L2) відповідають специфікації EmbeddingGemma 2.
+    /// -b/-ub = контекст, щоб фрагмент будь-якої допустимої довжини оброблявся одним батчем.
+    /// </summary>
+    public static IReadOnlyList<string> BuildArguments(string modelPath, int port, string apiKey, int contextSize, int threads,
+        EmbeddingLaunchOptions? options = null)
+    {
+        var o = options ?? EmbeddingLaunchOptions.CpuOnly;
+        var args = new List<string>
+        {
+            "-m", modelPath, "--host", "127.0.0.1", "--port", port.ToString(),
+            "-c", contextSize.ToString(), "-t", threads.ToString(), "-ngl", Math.Max(0, o.GpuLayers).ToString()
+        };
+        if (!string.IsNullOrWhiteSpace(o.DeviceArgument))
+        {
+            args.Add("-dev");
+            args.Add(o.DeviceArgument.Trim());
+        }
+        var kv = (o.KvCacheType ?? "AUTO").Trim();
+        if (kv.Length > 0 && !string.Equals(kv, "AUTO", StringComparison.OrdinalIgnoreCase))
+        {
+            args.Add("-ctk");
+            args.Add(kv);
+            args.Add("-ctv");
+            args.Add(kv);
+        }
+        args.AddRange(new[]
+        {
+            "-b", contextSize.ToString(), "-ub", contextSize.ToString(),
+            "-np", "1", "--no-webui", "--api-key", apiKey, "--alias", LocalEmbeddingProvider.Alias,
+            "--embedding", "--pooling", "mean", "--embd-normalize", "2"
+        });
+        return args;
+    }
+
     public static async Task<EmbeddingServerProcess> StartAsync(string exePath, string modelPath, int contextSize, int threads,
-        int timeoutSeconds, CancellationToken cancellationToken)
+        int timeoutSeconds, CancellationToken cancellationToken, EmbeddingLaunchOptions? options = null)
     {
         var port = FreeLoopbackPort();
         var apiKey = Convert.ToHexString(RandomNumberGenerator.GetBytes(24)).ToLowerInvariant();
+        var launch = options ?? EmbeddingLaunchOptions.CpuOnly;
         var psi = new ProcessStartInfo
         {
             FileName = exePath,
@@ -1065,17 +1265,7 @@ public sealed class EmbeddingServerProcess : IDisposable
             RedirectStandardOutput = true,
             RedirectStandardError = true
         };
-        // Лише CPU (-ngl 0), один слот, loopback, без веб-UI. --embedding: режим векторних представлень;
-        // --pooling mean і --embd-normalize 2 (L2) відповідають специфікації EmbeddingGemma 2.
-        // -b/-ub = контекст, щоб фрагмент будь-якої допустимої довжини оброблявся одним батчем.
-        foreach (var arg in new[]
-                 {
-                     "-m", modelPath, "--host", "127.0.0.1", "--port", port.ToString(),
-                     "-c", contextSize.ToString(), "-t", threads.ToString(), "-ngl", "0",
-                     "-b", contextSize.ToString(), "-ub", contextSize.ToString(),
-                     "-np", "1", "--no-webui", "--api-key", apiKey, "--alias", LocalEmbeddingProvider.Alias,
-                     "--embedding", "--pooling", "mean", "--embd-normalize", "2"
-                 })
+        foreach (var arg in BuildArguments(modelPath, port, apiKey, contextSize, threads, launch))
             psi.ArgumentList.Add(arg);
 
         Process? process;
@@ -1092,7 +1282,7 @@ public sealed class EmbeddingServerProcess : IDisposable
             throw new EmbeddingException(NomadErrorCodes.EmbeddingRuntimeStartFailed,
                 "Не вдалося запустити embedding-runtime llama.cpp: процес не створено.", severity: ErrorSeverity.High);
 
-        var server = new EmbeddingServerProcess(process, port, apiKey, contextSize, threads);
+        var server = new EmbeddingServerProcess(process, port, apiKey, contextSize, threads, launch);
         process.OutputDataReceived += (_, e) => server.AppendTail(e.Data);
         process.ErrorDataReceived += (_, e) => server.AppendTail(e.Data);
         try

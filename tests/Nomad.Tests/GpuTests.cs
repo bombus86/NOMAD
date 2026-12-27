@@ -489,11 +489,12 @@ public sealed class GpuTests
         Assert.Equal("NOMAD GPU ENGINE", gpu.Title);
         Assert.Equal("DISABLED", gpu.Status); // типово gpuEngine.enabled=false
         Assert.Contains("GPU-01", gpu.Detail);
-        Assert.Contains("GPU-01–07", gpu.Detail);
+        Assert.Contains("GPU-01–08", gpu.Detail);
         Assert.Contains("Планувальник (GPU-06):", gpu.Detail);
         Assert.Contains("Benchmark:", gpu.Detail);
         Assert.Contains("LLM GPU offload", gpu.Detail);
-        Assert.Contains("не реалізовано (GPU-08/09)", gpu.Detail);
+        Assert.Contains("не реалізовано (GPU-09)", gpu.Detail);
+        Assert.Contains("Knowledge & Vector Computing", gpu.Detail);
         Assert.Contains("фактично CPU", gpu.Detail);
         Assert.Equal("CPU", app.Gpu.GetStatus().EffectiveMode);
     }

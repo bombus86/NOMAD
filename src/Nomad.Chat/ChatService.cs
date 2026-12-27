@@ -1414,7 +1414,7 @@ public sealed partial class ChatService
         }
     }
 
-    // ==================== NOMAD GPU ENGINE (GPU-01–07: обладнання, backend, режими, LLM offload, benchmark, планувальник AUTO, legacy-підтримка) ====================
+    // ==================== NOMAD GPU ENGINE (GPU-01–08: обладнання, backend, режими, LLM offload, benchmark, планувальник AUTO, legacy-підтримка, Knowledge & Vector Computing) ====================
 
     /// <summary>
     /// Команда /gpu: info (звіт про обладнання), status (стан модуля), detect (повторне виявлення),
@@ -1519,6 +1519,21 @@ public sealed partial class ChatService
                         return Out(Gpu.GpuTexts.LegacyReportSaved(savedLegacy, replyLang), "gpu_legacy_report");
                     }
                     return Out(Gpu.GpuTexts.LegacyUsage(rest, replyLang), "gpu_legacy_usage", true, NomadErrorCodes.ValidationFailed);
+                }
+                case "knowledge":
+                {
+                    // GPU-08: Knowledge & Vector Computing — стан EMBEDDING ENGINE, план GPU для embeddings/індексації,
+                    // план і фактичний режим векторного пошуку/порівняння; "report" — зберегти JSON-звіт.
+                    if (rest.Length == 0)
+                        return Out(Gpu.GpuTexts.Knowledge(module.GetKnowledgeReport(), replyLang), "gpu_knowledge");
+                    if (string.Equals(rest, "report", StringComparison.OrdinalIgnoreCase))
+                    {
+                        var savedKnowledge = module.SaveKnowledgeReport();
+                        if (savedKnowledge is null)
+                            return Out(Gpu.GpuTexts.ReportSaved(null, replyLang), "gpu_knowledge_report", true, NomadErrorCodes.ValidationFailed);
+                        return Out(Gpu.GpuTexts.KnowledgeReportSaved(savedKnowledge, replyLang), "gpu_knowledge_report");
+                    }
+                    return Out(Gpu.GpuTexts.KnowledgeUsage(rest, replyLang), "gpu_knowledge_usage", true, NomadErrorCodes.ValidationFailed);
                 }
                 case "report":
                 {

@@ -161,6 +161,8 @@ public sealed class EmbeddingState
     public EmbeddingErrorInfo? LastError { get; init; }
     public EmbeddingResourceInfo Resources { get; init; } = new();
     public string Notice { get; init; } = "";
+    /// <summary>GPU-08: фактичний режим запуску embedding-рушія (CPU-only або GPU offload) і причина fallback.</summary>
+    public AiGpuLaunchInfo Gpu { get; init; } = new();
 }
 
 public sealed class EmbeddingResourceInfo

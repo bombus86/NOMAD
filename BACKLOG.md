@@ -1,8 +1,33 @@
 # NOMAD ВІ 2.1 — BACKLOG (залишкові некритичні питання)
 
-Оновлено: 2026-12-27 (GPU-07 ACCEPTED власником; розпочато GPU-08; раніше — GPU-07, GPU-06, GPU-05, CHAT-DIAG-01, CLI-CHAT-01, GPU-04, GPU-03, GPU-02, GPU-01, усунення застарілих ресурсних обмежень, ADVANCED-01G.3, ADVANCED-01G.2, ADVANCED-01G.1, ADVANCED-01F, RESOURCE-01, PORTABILITY-01, STABILIZATION-01.1, ADVANCED-01E). Критичних проблем немає; усі пункти нижче — некритичні,
+Оновлено: 2026-12-27 (GPU-08 IMPLEMENTED / READY FOR ACCEPTANCE; раніше — GPU-07 ACCEPTED власником, GPU-06, GPU-05, CHAT-DIAG-01, CLI-CHAT-01, GPU-04, GPU-03, GPU-02, GPU-01, усунення застарілих ресурсних обмежень, ADVANCED-01G.3, ADVANCED-01G.2, ADVANCED-01G.1, ADVANCED-01F, RESOURCE-01, PORTABILITY-01, STABILIZATION-01.1, ADVANCED-01E). Критичних проблем немає; усі пункти нижче — некритичні,
 відкладені на наступні ревізії або свідомо винесені за межі виконаних етапів. Не блокують приймання STABILIZATION-01.
 ADVANCED-01C прийнято власником зі статусом **ACCEPTED WITH MINOR ISSUES** (залишки BL-25, BL-45, BL-54…BL-57 не є блокаторами й не входили в обсяг 01D).
+
+## 2026-12-27 — NOMAD AI GPU ENGINE: GPU-08 Knowledge & Vector Computing
+
+GPU-01–GPU-07 прийнято власником (**ACCEPTED**); GPU-08 розпочато на розпорядження власника («Розпочинаємо GPU-08.»). Реалізовано GPU-08: контракт планування embeddings у `Nomad.Ai` (`EmbeddingGpuOffloadRequest` → `EmbeddingGpuLaunchPlan`, `IEmbeddingGpuPlanner`, `EmbeddingLaunchOptions`, `EmbeddingGpuFallbackCodes`); `GpuEmbeddingPlanner` (правила `GpuLlmOffloadPlanner`; `AUTO` для embeddings → CPU); EMBEDDING ENGINE — `GpuPlanner`, запуск `llama-server --embedding` з `-ngl N`/`-dev`/`-ctk/-ctv`, відхилення за `cpuFallback=false`, одноразовий повтор на CPU (`ForceCpu`, `-ngl 0`), `Gpu` у стані, `EmbeddingServerProcess.BuildArguments`; `GpuModule` — `PlanEmbeddingLaunch` (журнал `[gpu]`, `system_events kind=gpu source=knowledge`), `GetKnowledgeReport()`/`SaveKnowledgeReport()` → `GPU/Reports/knowledge-<UTC>.json` (операції `EMBEDDINGS`, `KB_INDEXING`, `VECTOR_SEARCH`, `VECTOR_COMPARE`), `KnowledgeSummary` у `/gpu status`; команда `/gpu knowledge [report]`; оновлені `/gpu help`, `/gpu status`, `/gpu backends`, `/gpu mode`, `/gpu info`, компонент `gpu` у `/status`. Векторний пошук/порівняння — CPU (GPU-обробник `VECTOR_SEARCH` не зареєстровано). Release build 0/0; `GpuKnowledgeTests` (28) + `Gpu|ConfigTests` **227/227 PASS**, після виправлення текстів `Gpu` **220/220 PASS**; реальний запуск `.tmp-gpu08/real` (порт 8420, `enabled=true`, `mode=GPU`, модель EmbeddingGemma 2): `/embedding status` → `READY`; `/gpu knowledge` → план `CPU` (запит `GPU`), fallback `GPU_RUNTIME_NOT_COMPATIBLE`, `VECTOR_SEARCH` → `CPU` (`NO_GPU_BACKEND`); звіт `GPU/Reports/knowledge-20261227-212338-837.json` (9 868 Б); хеші основного кореня без змін. Реальний GPU offload embeddings — **UNVERIFIED** (немає придатного GPU-драйвера; BL-103). **Статус:** IMPLEMENTED / READY FOR ACCEPTANCE (рішення за власником). Звіт — `docs/GPU-08.md`.
+
+| ID | Статус після 2026-12-27 | Що змінилося / доказ |
+|---|---|---|
+| GPU-08 | **IMPLEMENTED / READY FOR ACCEPTANCE** | Реалізовано Knowledge & Vector Computing (ТЗ §17, §8.1/§8.2, §11.3); звіт `docs/GPU-08.md`; `ACCEPTED` не оголошено — рішення за власником. |
+| BL-103 | Відкрито (нове, некритично; GPU-08) | Реальний GPU offload embeddings (llama.cpp `--embedding` з `-ngl N` на придатному GPU) не перевірено на обладнанні: у цій сесії немає GPU з Vulkan-драйвером (`VULKAN=NO_DRIVER`), OpenCL 1.2 без `ggml-opencl` у llama.cpp. Перевірено планування, аргументи запуску, CPU-fallback і одноразовий повтор на CPU (модульні тести з підмінами). |
+| BL-78 | Відкрито (без змін; +1 тестовий корінь) | Додано `.tmp-gpu08` (ізольований корінь `real` з junction `engines/llama.cpp`, `commands.txt`, `pre-run-hashes.txt`/`post-run-hashes.txt`, `real-cli-out.log`, звіт `GPU/Reports/knowledge-*.json`). Прибрати після приймання, не видаляючи junction рекурсивно. |
+| BL-87 | Відкрито (наступні етапи; оновлено) | GPU-08 — **IMPLEMENTED / READY FOR ACCEPTANCE** (2026-12-27); GPU-09…GPU-10 — не розпочинати без окремого розпорядження власника. |
+| BL-102 | Відкрито (без змін; GPU-07) | Вердикти `POSSIBLE` для Intel HD 510–630, UHD 710, GTX 650/750, GT 1030 — документальні; реального тестування на цих поколіннях у NOMAD не було. |
+| BL-101 | Відкрито (без змін; GPU-06) | Реальний OOM/аварійний fallback GPU-процесу окремо не провокувався; у GPU-08 — одноразовий CPU-fallback embedding-рушія перевірено модульними тестами з підмінами. |
+| BL-100 | Відкрито (без змін; рішення власника 2026-12-27) | Benchmark вимірює одну модель за запуск; рекомендація інформаційна; VRAM лише з буферів `--verbose`; для embeddings benchmark-профілю немає (`AUTO` → CPU). |
+| BL-95 | Відкрито (процесне; без нових інцидентів) | GPU-08: усі реальні запуски — лише з явним `--root .tmp-gpu08/real`; `data/nomad.db`, `config/nomad.local.json`, `config/nomad.json` основного кореня без змін (SHA-256 до/після збігаються). |
+| BL-94 | Відкрито (процесне, некритичне; оновлено) | GPU-08: 2 цільові прогони xUnit у межах ліміту (227/227; 220/220), 0 TIMEOUT; перша спроба реального CLI-запуску впала з `NOMAD_CONFIG_NOT_FOUND` через відсутній `config/nomad.json` у тестовій фікстурі (скопійовано базовий конфіг, повторний запуск успішний; на продукт не впливає). |
+
+### Міні-завдання 2026-12-27 (GPU-08)
+
+| Кандидат | Рішення |
+|---|---|
+| BL-103 | Новий некритичний пункт: реальний GPU offload embeddings UNVERIFIED (немає придатного GPU). |
+| BL-78 | Додано `.tmp-gpu08`; прибирання після приймання. |
+| BL-101/BL-100/BL-102 | Ураховано; не стосуються модуля knowledge або потребують рішення власника / реального GPU. |
+| BL-94/BL-95 | Ураховано; 0 TIMEOUT, запуски лише з `--root`, хеші основного кореня збігаються. |
 
 ## 2026-12-27 — NOMAD AI GPU ENGINE: GPU-05 Hardware Benchmark
 

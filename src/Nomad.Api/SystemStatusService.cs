@@ -132,9 +132,10 @@ public sealed class SystemStatusService
             ? $"WEB CHAT: {api.BaseUrl}/ — інтерфейс у web/index.html; захист HttpOnly-сесією, токен не публікується у статичних файлах."
             : "WEB CHAT: інтерфейс web/index.html відсутній.";
 
-        // GPU-01–07: NOMAD GPU ENGINE — виявлення обладнання, перевірка backend, режими виконання (план/fallback),
-        // LLM GPU offload через сумісний GPU-runtime llama.cpp, benchmark (вручну), адаптивний планувальник AUTO;
-        // інші GPU-обчислення не реалізовано (GPU-08/09).
+        // GPU-01–08: NOMAD GPU ENGINE — виявлення обладнання, перевірка backend, режими виконання (план/fallback),
+        // LLM GPU offload через сумісний GPU-runtime llama.cpp, benchmark (вручну), адаптивний планувальник AUTO,
+        // legacy-підтримка, Knowledge & Vector Computing (embeddings/індексація; векторний пошук — CPU).
+        // Інші GPU-обчислення не реалізовано (GPU-09).
         var gpuStatus = app.Gpu?.GetStatus();
         var gpuReport = gpuStatus?.Hardware;
         var gpuComponentStatus = gpuStatus is null ? "NOT CONFIGURED" : (!gpuStatus.Enabled ? "DISABLED" : "LIMITED");
@@ -149,7 +150,7 @@ public sealed class SystemStatusService
             : $"обробники виконання: {gpuStatus!.GpuHandlers}";
         var gpuDetail = gpuStatus is null || gpuReport is null
             ? "NOMAD GPU ENGINE не ініціалізовано."
-            : $"NOMAD GPU ENGINE (GPU-01–07): виявлення обладнання, перевірка backend, режими виконання (план, вибір backend, fallback), LLM GPU offload через сумісний GPU-runtime llama.cpp, benchmark (лише вручну: /gpu benchmark run), адаптивний планувальник AUTO (/gpu scheduler), довідник legacy-підтримки (/gpu legacy; див. /gpu status); інші GPU-обчислення не реалізовано (GPU-08/09) — типово обчислення на CPU (CPU-only). " +
+            : $"NOMAD GPU ENGINE (GPU-01–08): виявлення обладнання, перевірка backend, режими виконання (план, вибір backend, fallback), LLM GPU offload через сумісний GPU-runtime llama.cpp, benchmark (лише вручну: /gpu benchmark run), адаптивний планувальник AUTO (/gpu scheduler), довідник legacy-підтримки (/gpu legacy), Knowledge & Vector Computing — embeddings/індексація через GPU-runtime llama.cpp, векторний пошук/порівняння на CPU (/gpu knowledge; див. /gpu status); інші GPU-обчислення не реалізовано (GPU-09) — типово обчислення на CPU (CPU-only). " +
               $"Режим: налаштовано {gpuStatus.ConfiguredMode}, фактично {gpuStatus.EffectiveMode}{gpuModeReason}; " +
               $"{gpuHandlersNote}; " +
               $"виявлення: {GpuTexts.Summary(gpuReport)}; " +
@@ -157,7 +158,8 @@ public sealed class SystemStatusService
               gpuBackendNote +
               (string.IsNullOrEmpty(gpuStatus.LlmOffloadSummary) ? "" : $"; {gpuStatus.LlmOffloadSummary}") +
               (string.IsNullOrEmpty(gpuStatus.BenchmarkSummary) ? "" : $"; {gpuStatus.BenchmarkSummary}") +
-              (string.IsNullOrEmpty(gpuStatus.SchedulerSummary) ? "" : $"; {gpuStatus.SchedulerSummary}") + ".";
+              (string.IsNullOrEmpty(gpuStatus.SchedulerSummary) ? "" : $"; {gpuStatus.SchedulerSummary}") +
+              (string.IsNullOrEmpty(gpuStatus.KnowledgeSummary) ? "" : $"; {gpuStatus.KnowledgeSummary}") + ".";
 
         return new List<ComponentStatusDto>
         {

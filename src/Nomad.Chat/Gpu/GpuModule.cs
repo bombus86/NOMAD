@@ -19,11 +19,13 @@ namespace Nomad.Chat.Gpu;
 /// рекомендація режиму; запуск лише вручну); GPU-06 — Adaptive GPU Scheduler (автоматичний вибір режиму AUTO
 /// за профілем benchmark конкретної моделі, порогом вигоди та доступністю GPU-шляху; GPU-шари й пам'ять
 /// перевіряє планувальник GPU-04); GPU-07 — Legacy GPU Support (каталог цільових поколінь і оцінка виявлених
-/// пристроїв: вердикт, шлях LLM, задокументована причина; лише читання даних ОС/API). Модуль не встановлює драйверів/компонентів і не завантажує файлів
+/// пристроїв: вердикт, шлях LLM, задокументована причина; лише читання даних ОС/API); GPU-08 — Knowledge & Vector
+/// Computing (план GPU offload для embeddings та індексації бази знань через сумісний GPU-runtime llama.cpp;
+/// векторний пошук і порівняння векторів — CPU, GPU-обробник не зареєстровано; звіт /gpu knowledge). Модуль не встановлює драйверів/компонентів і не завантажує файлів
 /// з мережі. Виявлення й перевірка backend кешуються; кожен крок журналюється в кореневий журнал (джерело "gpu")
 /// і в system_events (kind="gpu"); помилка не блокує NOMAD — робота продовжується в CPU-only.
 /// </summary>
-public sealed class GpuModule : ILlmGpuOffloadPlanner
+public sealed class GpuModule : ILlmGpuOffloadPlanner, IEmbeddingGpuPlanner
 {
     public const string LogSource = "gpu";
     public const string EventKind = "gpu";
@@ -47,6 +49,13 @@ public sealed class GpuModule : ILlmGpuOffloadPlanner
     private GpuHardwareReport? _report;
     private GpuBackendDiscoveryReport? _backendsReport;
     private GpuSchedulerDecision? _lastSchedulerDecision;
+    private EmbeddingGpuLaunchPlan? _lastEmbeddingPlan;
+
+    /// <summary>
+    /// GPU-08: постачальник стану EMBEDDING ENGINE для звіту /gpu knowledge (встановлює композиційний корінь).
+    /// null або помилка не блокують звіт — стан показується як NOT_CONFIGURED / без деталей.
+    /// </summary>
+    public Func<EmbeddingState?>? EmbeddingStateProvider { get; set; }
 
     public GpuModule(NomadConfig config, INomadLog log, NomadDatabase? database = null, string? root = null,
         IGpuDetector? detector = null, Func<DateTimeOffset>? clock = null, GpuBackendManager? backends = null,
@@ -174,6 +183,7 @@ public sealed class GpuModule : ILlmGpuOffloadPlanner
             RecommendedMode = benchmark.Profile?.RecommendedMode ?? "",
             BenchmarkProfileStale = benchmark.HasProfile ? benchmark.Stale : null,
             SchedulerSummary = BuildSchedulerSummary(),
+            KnowledgeSummary = BuildKnowledgeSummary(backends),
             GpuHandlers = string.Join(", ", _execution.RegisteredBackends),
             Hardware = report
         };
@@ -398,6 +408,295 @@ public sealed class GpuModule : ILlmGpuOffloadPlanner
         try
         {
             _db?.RecordSystemEvent(EventKind, "legacy", $"Звіт legacy-підтримки збережено: {relative}",
+                new Dictionary<string, string> { ["file"] = relative });
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { /* журнал не має ламати команду */ }
+        return relative;
+    }
+
+    // ==================== GPU-08: Knowledge & Vector Computing ====================
+
+    /// <summary>
+    /// GPU-08: план запуску embedding-рушія llama.cpp для EMBEDDING ENGINE (ТЗ §11.3). Повертає backend, пристрій,
+    /// gpuLayers, KV-cache, runtime, фактичний режим і причину fallback. Не запускає процесів і не змінює конфігурацію;
+    /// за відсутності GPU-шляху повертає CPU-план (fallback, якщо cpuFallback=true). Кожен виклик журналюється.
+    /// </summary>
+    public EmbeddingGpuLaunchPlan PlanEmbeddingLaunch(EmbeddingGpuOffloadRequest request)
+    {
+        request ??= new EmbeddingGpuOffloadRequest();
+        var plan = PlanEmbeddingLaunchCore(request, out _);
+        lock (_lock) _lastEmbeddingPlan = plan;
+        var runtimeNote = string.IsNullOrWhiteSpace(plan.RuntimePath) ? "—" : Path.GetFileName(plan.RuntimePath);
+        var desc = $"embedding «{request.ModelName}» ({request.Purpose}): режим {plan.Mode} (запит {plan.RequestedMode}); backend {plan.Backend}; " +
+                   $"пристрій {plan.Device}; gpuLayers {plan.GpuLayers}" +
+                   (plan.TotalLayers is int t ? $"/{t}" : "") + $"; kvCache {plan.KvCacheType}; runtime {runtimeNote}" +
+                   (plan.FallbackUsed ? $"; fallback {plan.FallbackReasonCode}: {plan.FallbackReason}" : "");
+        _log.Info(LogSource, "GPU-08: " + desc + ".");
+        try
+        {
+            var meta = new Dictionary<string, string>
+            {
+                ["operation"] = string.IsNullOrWhiteSpace(request.Operation) ? GpuOperations.Embeddings : request.Operation,
+                ["purpose"] = request.Purpose ?? "",
+                ["modelId"] = request.ModelId ?? "",
+                ["requestedMode"] = plan.RequestedMode,
+                ["mode"] = plan.Mode,
+                ["backend"] = plan.Backend,
+                ["device"] = plan.Device,
+                ["gpuLayers"] = plan.GpuLayers.ToString(CultureInfo.InvariantCulture),
+                ["kvCacheType"] = plan.KvCacheType,
+                ["fallback"] = plan.FallbackUsed ? "true" : "false",
+                ["reasonCode"] = plan.FallbackReasonCode,
+                ["runnable"] = plan.Runnable ? "true" : "false"
+            };
+            _db?.RecordSystemEvent(EventKind, "knowledge", "GPU-08: " + desc, meta);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { /* журнал не має ламати планування */ }
+        return plan;
+    }
+
+    private EmbeddingGpuLaunchPlan PlanEmbeddingLaunchCore(EmbeddingGpuOffloadRequest request, out bool backendsChecked)
+    {
+        var requestedMode = GpuExecutionPlanner.NormalizeMode(request.RequestedMode)
+                            ?? GpuExecutionPlanner.NormalizeMode(_config.GpuEngine.Mode) ?? GpuModes.Cpu;
+        GpuBackendDiscoveryReport? backends = null;
+        backendsChecked = false;
+        if (requestedMode is GpuModes.CpuGpu or GpuModes.Gpu or GpuModes.Auto && _config.GpuEngine.Enabled)
+        {
+            backends = GetBackends();
+            backendsChecked = true;
+        }
+        var matches = RuntimeMatches(backends, ResolveRuntimeExe(request.RuntimePath));
+        return GpuEmbeddingPlanner.Plan(request, BuildPolicy(), backends, matches, _clock);
+    }
+
+    /// <summary>Відносний шлях runtime (як його показує EMBEDDING ENGINE) → абсолютний від кореня NOMAD.</summary>
+    private string? ResolveRuntimeExe(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path)) return null;
+        var trimmed = path.Trim();
+        try
+        {
+            if (Path.IsPathRooted(trimmed)) return Path.GetFullPath(trimmed);
+            if (_root is not null) return Path.GetFullPath(Path.Combine(_root, trimmed));
+            return Path.GetFullPath(trimmed);
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
+        {
+            return null;
+        }
+    }
+
+    private string BuildKnowledgeSummary(GpuBackendDiscoveryReport? backends)
+    {
+        const string vectorNote = "векторний пошук/порівняння — CPU (GPU-обробник не зареєстровано)";
+        if (backends is null)
+            return $"Knowledge & Vector Computing: перевірка backend ще не виконувалася (див. /gpu backends); embeddings/індексація — CPU-only, {vectorNote}.";
+        bool StatusOk(string s) => s is GpuSupportStatuses.Supported or GpuSupportStatuses.Partial ||
+            (s == GpuSupportStatuses.Experimental && _config.GpuEngine.AllowExperimental);
+        var gpuBackends = backends.Backends.Where(b =>
+            !string.Equals(b.Backend, GpuBackends.Cpu, StringComparison.OrdinalIgnoreCase)).ToList();
+        var matches = RuntimeMatches(new GpuBackendDiscoveryReport { Backends = gpuBackends }, null);
+        var usable = gpuBackends.Where(b =>
+            (StatusOk(b.SupportStatus) && StatusOk(backends.Matrix.Entries
+                .FirstOrDefault(e => e.Backend == b.Backend && e.Operation == GpuOperations.Embeddings)?.Status ?? "")) ||
+            (b.ApiStatus == GpuApiStatuses.Available &&
+             (b.SupportStatus != GpuSupportStatuses.Experimental || _config.GpuEngine.AllowExperimental))).ToList();
+        if (usable.Count == 0)
+            return $"Knowledge & Vector Computing: жоден GPU backend не придатний для EMBEDDINGS (див. /gpu backends); embeddings/індексація — CPU-only, {vectorNote}.";
+        var ready = usable.Where(b => matches.ContainsKey(b.Backend)).ToList();
+        if (ready.Count == 0)
+            return $"Knowledge & Vector Computing: GPU backend {string.Join("/", usable.Select(b => b.Backend))} доступний, але сумісний " +
+                   $"GPU-runtime llama.cpp не знайдено; embeddings/індексація — CPU-only, {vectorNote}.";
+        var lines = ready.Select(b => $"{b.Backend}: runtime {matches[b.Backend].RuntimeExe} ({matches[b.Backend].Library})");
+        return "Knowledge & Vector Computing: embeddings/індексація — GPU offload готовий (за умови gpuEngine.enabled=true і режиму CPU-GPU/GPU): " +
+               string.Join("; ", lines) + $"; {vectorNote}.";
+    }
+
+    private EmbeddingGpuOffloadRequest BuildEmbeddingPreviewRequest(EmbeddingState state)
+    {
+        var model = state.Model!;
+        var ctx = model.ContextLength is int trained && trained > 0 ? Math.Min(trained, 2048) : 512;
+        return new EmbeddingGpuOffloadRequest
+        {
+            Operation = GpuOperations.Embeddings,
+            Purpose = "preview",
+            ModelId = model.Id,
+            ModelName = model.Name,
+            ModelPath = model.Path,
+            ModelFormat = model.Format,
+            Quantization = model.Quantization,
+            Architecture = model.Architecture,
+            LayerCount = model.LayerCount,
+            EmbeddingLength = model.HiddenSize,
+            ContextSize = ctx,
+            ModelSizeBytes = model.SizeBytes,
+            AvailableRamBytes = state.Resources.AvailableRamGb > 0
+                ? (ulong)Math.Min(ulong.MaxValue, state.Resources.AvailableRamGb * 1073741824d)
+                : null,
+            RuntimePath = ResolveRuntimeExe(state.Runtime.Path)
+        };
+    }
+
+    /// <summary>
+    /// GPU-08: звіт про Knowledge &amp; Vector Computing (команда /gpu knowledge): стан EMBEDDING ENGINE, план GPU offload
+    /// для embeddings та індексації, план і фактичний режим векторного пошуку/порівняння векторів. Обчислень не виконує,
+    /// процесів не запускає, конфігурацію не змінює.
+    /// </summary>
+    public GpuKnowledgeReport GetKnowledgeReport()
+    {
+        var hardware = GetReport();
+        var backends = GetBackends();
+        var matches = RuntimeMatches(backends, null);
+        var runtimeBackends = matches.Keys.OrderBy(k => k, StringComparer.OrdinalIgnoreCase).ToList();
+
+        EmbeddingState? emb = null;
+        try { emb = EmbeddingStateProvider?.Invoke(); }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            _log.Warn(LogSource, $"GPU-08: не вдалося отримати стан EMBEDDING ENGINE: {ex.GetType().Name}.");
+        }
+
+        EmbeddingGpuLaunchPlan? embeddingPlan = emb?.Model is not null
+            ? PlanEmbeddingLaunchCore(BuildEmbeddingPreviewRequest(emb), out _)
+            : null;
+        var vectorPlan = _execution.Plan(new GpuExecutionRequest { Operation = GpuOperations.VectorSearch });
+        var gpu = emb?.Gpu ?? new AiGpuLaunchInfo();
+
+        var embGpuReady = embeddingPlan is { Runnable: true, GpuLayers: > 0, FallbackUsed: false };
+        var embStatusKind = embGpuReady
+            ? GpuKnowledgeStatuses.GpuReady
+            : embeddingPlan?.FallbackUsed == true
+                ? GpuKnowledgeStatuses.CpuFallback
+                : emb?.Model is null ? GpuKnowledgeStatuses.NotConfigured : GpuKnowledgeStatuses.Cpu;
+        var embFallbackCode = embeddingPlan?.FallbackReasonCode
+                              ?? (emb?.Model is null ? "NOT_CONFIGURED" : EmbeddingGpuFallbackCodes.None);
+        var embFallbackReason = embeddingPlan?.FallbackReason
+                                ?? (emb?.Model is null ? "embedding-модель не визначена (див. /embedding status)" : "");
+        const string embCpuPath = "CPU backend: llama.cpp --embedding (--pooling mean, --embd-normalize 2, -ngl 0); завжди доступний";
+        const string embGpuPath = "GPU backend: той самий llama.cpp з GPU-runtime (ggml-vulkan/ggml-cuda), -ngl N; план GPU-08";
+
+        GpuKnowledgeOperation EmbOp(string operation, string title, string gpuPath) => new()
+        {
+            Operation = operation,
+            Title = title,
+            CpuPath = embCpuPath,
+            GpuPath = gpuPath,
+            PlannedMode = embeddingPlan?.Mode ?? GpuModes.Cpu,
+            PlannedBackend = embeddingPlan?.Backend ?? GpuBackends.Cpu,
+            PlannedDevice = embeddingPlan?.Device ?? "CPU",
+            GpuLayers = embeddingPlan?.GpuLayers ?? 0,
+            FallbackReasonCode = embFallbackCode,
+            FallbackReason = embFallbackReason,
+            ActualMode = gpu.Mode,
+            ActualBackend = gpu.Backend,
+            GpuAccelerationAvailable = embGpuReady,
+            Status = embStatusKind
+        };
+
+        var operations = new List<GpuKnowledgeOperation>
+        {
+            EmbOp(GpuOperations.Embeddings, "Embeddings (векторизація тексту й документів)", embGpuPath),
+            EmbOp("KB_INDEXING", "Індексація бази знань і векторизація документів",
+                embGpuPath + "; індексація виконується тим самим embedding-рушієм через EmbedAsync (Document)"),
+            new GpuKnowledgeOperation
+            {
+                Operation = GpuOperations.VectorSearch,
+                Title = "Векторний пошук (cosine/dot-подібність, RRF)",
+                CpuPath = "CPU backend: керований код NOMAD (EmbeddingIndex.Dot, HybridRanker RRF); завжди доступний",
+                GpuPath = "GPU-обчислення векторного пошуку не реалізовано: GPU-обробник для VECTOR_SEARCH не зареєстровано",
+                PlannedMode = vectorPlan.Runnable ? vectorPlan.EffectiveMode : GpuModes.None,
+                PlannedBackend = vectorPlan.SelectedBackend,
+                PlannedDevice = vectorPlan.SelectedDevice,
+                GpuLayers = 0,
+                FallbackReasonCode = vectorPlan.FallbackReasonCode,
+                FallbackReason = vectorPlan.FallbackReason,
+                ActualMode = GpuModes.Cpu,
+                ActualBackend = GpuBackends.Cpu,
+                GpuAccelerationAvailable = false,
+                Status = GpuKnowledgeStatuses.Cpu
+            },
+            new GpuKnowledgeOperation
+            {
+                Operation = "VECTOR_COMPARE",
+                Title = "Порівняння векторів (скалярний добуток/косинус)",
+                CpuPath = "CPU backend: керований код NOMAD (EmbeddingIndex.Dot, L2-нормалізовані вектори); завжди доступний",
+                GpuPath = "GPU-обчислення порівняння векторів не реалізовано: GPU-обробник для VECTOR_SEARCH не зареєстровано",
+                PlannedMode = vectorPlan.Runnable ? vectorPlan.EffectiveMode : GpuModes.None,
+                PlannedBackend = vectorPlan.SelectedBackend,
+                PlannedDevice = vectorPlan.SelectedDevice,
+                GpuLayers = 0,
+                FallbackReasonCode = vectorPlan.FallbackReasonCode,
+                FallbackReason = vectorPlan.FallbackReason,
+                ActualMode = GpuModes.Cpu,
+                ActualBackend = GpuBackends.Cpu,
+                GpuAccelerationAvailable = false,
+                Status = GpuKnowledgeStatuses.Cpu
+            }
+        };
+
+        var report = new GpuKnowledgeReport
+        {
+            GeneratedAt = _clock().ToString("O", CultureInfo.InvariantCulture),
+            HardwareSummary = GpuTexts.Summary(hardware),
+            BackendsChecked = true,
+            BackendSummary = GpuTexts.BackendSummary(backends),
+            RuntimeBackends = runtimeBackends,
+            EmbeddingOffloadReady = embGpuReady,
+            EmbeddingStatus = emb is null ? GpuKnowledgeStatuses.NotConfigured : emb.Status,
+            EmbeddingModel = emb?.Model?.Name ?? "",
+            EmbeddingActualMode = gpu.Mode,
+            EmbeddingActualBackend = gpu.Backend,
+            EmbeddingGpu = gpu,
+            EmbeddingPlan = embeddingPlan,
+            VectorPlan = vectorPlan,
+            Operations = operations,
+            Notes = new[]
+            {
+                "GPU-08: embeddings, індексація бази знань і векторизація документів виконуються embedding-рушієм llama.cpp (--embedding); " +
+                "GPU offload (-ngl N) застосовується лише за рішенням GPU ENGINE у режимі CPU-GPU/GPU і за наявності сумісного GPU-runtime llama.cpp.",
+                "Векторний пошук і порівняння векторів виконуються на CPU (керований код NOMAD); GPU-обробник для цих операцій не реалізовано (ТЗ §8, §20).",
+                "AUTO обирає CPU для embeddings: benchmark-профіль існує лише для LLM (GPU-05/06).",
+                "Помилка GPU-запуску embedding-рушія не блокує NOMAD: одноразове повернення на CPU (-ngl 0), FTS5 працює завжди."
+            }
+        };
+        report = report with { Summary = GpuTexts.KnowledgeSummary(report) };
+        _log.Info(LogSource, $"GPU-08: оцінка Knowledge & Vector Computing: {report.Summary}.");
+        try
+        {
+            var meta = new Dictionary<string, string>
+            {
+                ["backendsChecked"] = "true",
+                ["runtimes"] = string.Join(",", runtimeBackends),
+                ["embeddingStatus"] = report.EmbeddingStatus,
+                ["embeddingMode"] = report.EmbeddingActualMode,
+                ["embeddingPlanMode"] = embeddingPlan?.Mode ?? "NONE",
+                ["embeddingPlanReason"] = embFallbackCode,
+                ["embeddingGpuLayers"] = (embeddingPlan?.GpuLayers ?? 0).ToString(CultureInfo.InvariantCulture),
+                ["vectorPlanMode"] = vectorPlan.EffectiveMode,
+                ["vectorPlanReason"] = vectorPlan.FallbackReasonCode
+            };
+            _db?.RecordSystemEvent(EventKind, "knowledge", "GPU-08: " + report.Summary, meta);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { /* журнал не має ламати звіт */ }
+        return report;
+    }
+
+    /// <summary>Зберігає JSON-звіт GPU-08 у &lt;корінь&gt;/GPU/Reports/knowledge-&lt;UTC&gt;.json; повертає відносний шлях або null.</summary>
+    public string? SaveKnowledgeReport()
+    {
+        if (_root is null) return null;
+        var report = GetKnowledgeReport();
+        var dir = Path.Combine(_root, "GPU", "Reports");
+        Directory.CreateDirectory(dir);
+        var stamp = _clock().ToUniversalTime().ToString("yyyyMMdd-HHmmss-fff", CultureInfo.InvariantCulture);
+        var path = Path.Combine(dir, "knowledge-" + stamp + ".json");
+        File.WriteAllText(path, JsonSerializer.Serialize(report, ReportJsonOptions) + Environment.NewLine, new UTF8Encoding(false));
+        var relative = Path.GetRelativePath(_root, path).Replace('\\', '/');
+        _log.Info(LogSource, $"Звіт Knowledge & Vector Computing збережено: {relative}.");
+        try
+        {
+            _db?.RecordSystemEvent(EventKind, "knowledge", $"Звіт Knowledge & Vector Computing збережено: {relative}",
                 new Dictionary<string, string> { ["file"] = relative });
         }
         catch (Exception ex) when (ex is not OutOfMemoryException) { /* журнал не має ламати команду */ }

@@ -419,7 +419,7 @@ public sealed class GpuLegacyTests
         {
             var help = GpuTexts.Help(lang);
             Assert.Contains("/gpu legacy", help);
-            Assert.Contains("GPU-01–07", help);
+            Assert.Contains("GPU-01–08", help);
         }
     }
 

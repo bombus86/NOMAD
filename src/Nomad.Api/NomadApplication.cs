@@ -42,7 +42,7 @@ public sealed class NomadApplication : IDisposable
     public MemorySuggestionService? MemorySuggestions { get; private set; }
     /// <summary>ADVANCED-01E: Tool Broker (реєстр інструментів, дозволи, підтвердження, журнал виконань).</summary>
     public ToolBrokerService? ToolBroker { get; private set; }
-    /// <summary>GPU-01: NOMAD GPU ENGINE — виявлення обладнання (прискорення GPU не реалізовано; обчислення на CPU).</summary>
+    /// <summary>GPU-01: NOMAD GPU ENGINE — виявлення обладнання, режими/план, LLM GPU offload, benchmark, Knowledge &amp; Vector (GPU-08).</summary>
     public GpuModule Gpu { get; private set; } = null!;
     public ChatService ChatService { get; private set; } = null!;
     public DateTimeOffset StartedAt { get; } = DateTimeOffset.Now;
@@ -70,6 +70,7 @@ public sealed class NomadApplication : IDisposable
         LocalAiService? localAi = null;
         EmbeddingService? embedding = null;
         IEmbeddingProvider? embeddingProvider = null;
+        LocalEmbeddingProvider? localEmbedding = null;
         try
         {
             var redactor = new SecretRedactor();
@@ -95,7 +96,8 @@ public sealed class NomadApplication : IDisposable
             memory.SeedIdentity();
 
             // NOMAD EMBEDDING ENGINE (EMBEDDING-01): окремий модуль; без моделі/рушія чат і FTS5 працюють.
-            embeddingProvider = new LocalEmbeddingProvider(paths, config, resources, logger);
+            localEmbedding = new LocalEmbeddingProvider(paths, config, resources, logger);
+            embeddingProvider = localEmbedding;
             embedding = new EmbeddingService(database, paths, config, logger, embeddingProvider, resources, chatStore, knowledge, memory);
 
             // RESOURCE-01: адаптивне керування ресурсами — рішення за фактичними ресурсами (PARALLEL / SEQUENTIAL / REFUSED),
@@ -111,6 +113,10 @@ public sealed class NomadApplication : IDisposable
             var gpu = new GpuModule(config, logger, database, paths.Root);
             // GPU-04: LLM Engine передає GPU ENGINE запит на план запуску моделі (backend, пристрій, gpuLayers, KV-cache).
             localAi.GpuPlanner = gpu;
+            // GPU-08: EMBEDDING ENGINE передає GPU ENGINE запит на план запуску embedding-рушія (embeddings/індексація);
+            // стан EMBEDDING ENGINE використовується звітом /gpu knowledge.
+            localEmbedding.GpuPlanner = gpu;
+            gpu.EmbeddingStateProvider = () => embedding.GetState();
 
             var app = new NomadApplication
             {
