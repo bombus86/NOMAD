@@ -37,7 +37,7 @@ public static class GpuFallbackCodes
     public const string PreferredCpu = "PREFERRED_CPU";
     /// <summary>Операція не підтримується на CPU backend NOMAD.</summary>
     public const string OperationNotOnCpu = "OPERATION_NOT_ON_CPU";
-    /// <summary>AUTO: GPU-виконання не реалізовано (GPU-04+) і даних benchmark немає (GPU-05); обрано CPU (ТЗ §4.4).</summary>
+    /// <summary>AUTO для загальної GPU-операції без зареєстрованого GPU-обробника; LLM планується GPU-06 окремо.</summary>
     public const string AutoCpu = "AUTO_CPU";
 }
 

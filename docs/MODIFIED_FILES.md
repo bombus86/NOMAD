@@ -1,3 +1,23 @@
+# 2026-12-27 — NOMAD AI GPU ENGINE: GPU-06 Adaptive GPU Scheduler
+
+Нові:
+- `src/Nomad.Chat/Gpu/GpuScheduler.cs` (decision/input/report/profile references and AUTO selection rules)
+- `tests/Nomad.Tests/GpuSchedulerTests.cs` (4 tests)
+- `docs/GPU-06.md`
+
+Змінені в ході GPU-06 (разом із незавершеними змінами, які надійшли від DeepSeek):
+- `src/Nomad.Chat/Gpu/GpuBenchmark.cs` (profile access, model planning request, freshness fail-closed)
+- `src/Nomad.Chat/Gpu/GpuContracts.cs`, `GpuLlmOffload.cs`, `GpuModule.cs`, `GpuTexts.cs`, `GpuExecution.cs`, `GpuExecutionContracts.cs`
+- `src/Nomad.Chat/ChatService.cs`, `src/Nomad.Api/SystemStatusService.cs`
+- `src/Nomad.Core/Configuration/NomadConfig.cs`, `config/nomad.json`
+- `tests/Nomad.Tests/GpuExecutionTests.cs`, `GpuTests.cs`, `ConfigTests.cs` (threshold boundary cases)
+- `app/` (self-contained win-x64 Release publish; ignored runtime output)
+- `STATUS.md`, `BACKLOG.md`, `EVENT_LOG.md`, `GPU/INFO.md`, `docs/TEST_RESULTS.md`, `docs/NOMAD_DEV_LOG.md`
+
+**Перевірки:** Release build PASS 0/0; цільові xUnit 127/127 PASS; CLI smoke AUTO PASS; реальний GPU-план UNVERIFIED (немає сумісного runtime).
+
+---
+
 # 2026-12-27 — NOMAD AI GPU ENGINE: GPU-05 Hardware Benchmark
 
 Нові:

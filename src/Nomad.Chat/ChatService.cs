@@ -1414,12 +1414,13 @@ public sealed partial class ChatService
         }
     }
 
-    // ==================== NOMAD GPU ENGINE (GPU-01–05: обладнання, backend, режими, LLM offload, benchmark) ====================
+    // ==================== NOMAD GPU ENGINE (GPU-01–06: обладнання, backend, режими, LLM offload, benchmark, планувальник AUTO) ====================
 
     /// <summary>
     /// Команда /gpu: info (звіт про обладнання), status (стан модуля), detect (повторне виявлення),
     /// backends (backend Discovery), mode [cpu|cpu-gpu|gpu|auto] (режим, GPU-03), exec [операція] (діагностичне
     /// виконання через єдиний інтерфейс, GPU-03), benchmark [run] [модель] (benchmark, GPU-05),
+    /// scheduler [модель] (рішення адаптивного планувальника AUTO, GPU-06),
     /// report (зберегти JSON-звіт у GPU/Reports/), help.
     /// Обчислень на GPU немає; /gpu mode явно змінює режим і зберігає його в config/nomad.local.json.
     /// </summary>
@@ -1496,6 +1497,14 @@ public sealed partial class ChatService
                             failed, failed ? NomadErrorCodes.InternalError : null);
                     }
                     return Out(Gpu.GpuTexts.BenchmarkUsage(rest, replyLang), "gpu_benchmark_usage", true, NomadErrorCodes.ValidationFailed);
+                }
+                case "scheduler":
+                {
+                    // GPU-06: попередній перегляд рішення адаптивного планувальника AUTO (без запуску процесів).
+                    var report = module.InspectScheduler(rest.Length == 0 ? null : rest);
+                    var unresolved = string.IsNullOrEmpty(report.ModelFile) && string.IsNullOrEmpty(report.ModelName) && rest.Length > 0;
+                    return Out(Gpu.GpuTexts.Scheduler(report, replyLang), "gpu_scheduler", unresolved,
+                        unresolved ? NomadErrorCodes.ValidationFailed : null);
                 }
                 case "report":
                 {

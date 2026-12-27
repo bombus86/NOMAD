@@ -223,3 +223,7 @@ Release build `Nomad.slnx --no-restore`: PASS 0/0 (перша повна 61,94 �
 ## 2026-12-27T15:12:00+02:00 - GPU-05: приймання власником; старт GPU-06
 
 Власник прийняв GPU-05 (2026-12-27: «Мій вердикт: реалізація відповідає заявленому обсягу GPU-05. Обмеження реального GPU-тестування чесно задокументовані. BL-100 варто залишити відкритим некритичним пунктом або усунути окремим точковим виправленням. Моє рішення ACCEPTED. GPU-06 можемо розпочинати.»). Приймання зафіксовано в `docs/GPU-05.md`, `GPU/INFO.md`, `STATUS.md`, `BACKLOG.md`, `docs/TEST_RESULTS.md`. BL-100 залишено відкритим некритичним пунктом. Розпочато GPU-06 (Adaptive GPU Scheduler).
+
+## 2026-12-27T16:00:00+02:00 - GPU-06: реалізація і перевірка
+
+Продовжено незавершену реалізацію GPU-06. Додано `GpuScheduler` (freshness/model/quantization/benchmark gain threshold), `autoMinGainPercent` (0–100, типовий 5), `/gpu scheduler [модель]`, журналювання та відображення останнього рішення в статусі. GPU-04 лишається фінальною перевіркою backend/runtime/пам'яті. Виправлено fail-open: помилка перевірки свіжості тепер вважає профіль застарілим, і AUTO обирає CPU. Нові `GpuSchedulerTests` — 4. Release build PASS 0/0; цільові `GpuSchedulerTests|GpuExecutionTests|GpuOffloadTests|GpuBenchmarkTests` — 79/79 PASS (13 с). Реальне GPU-виконання UNVERIFIED (немає сумісного GPU-runtime, BL-96); BL-100 лишено відкритим; додано BL-101. Статус IMPLEMENTED / READY FOR ACCEPTANCE; приймання за власником.

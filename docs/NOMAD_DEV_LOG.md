@@ -5,6 +5,24 @@ Runtime-журнали застосунку: `data/logs/nomad-YYYYMMDD.log` (н�
 
 ---
 
+## 2026-12-27 — NOMAD AI GPU ENGINE: GPU-06 Adaptive GPU Scheduler
+
+**Виконано**
+- Продовжено GPU-06 із робочих незавершених змін. Додано чистий `GpuScheduler`, профільне планування для тієї ж моделі/квантизації, поріг `gpuEngine.autoMinGainPercent`, перегляд `/gpu scheduler [модель]`, статус і журналювання рішення.
+- `AUTO` переходить на CPU-GPU лише за актуального профілю з позитивними вимірами й достатнім приростом; GPU-04 повторно перевіряє backend/runtime/пам'ять. Виправлено fail-open: помилка перевірки свіжості означає stale і CPU. CLI smoke знайшов застарілий текст загального GPU AUTO; уточнено, що загальні GPU-операції без handler лишаються на CPU, а LLM обслуговує GPU-06.
+- Додано `GpuSchedulerTests` (4) і 5 `ConfigTests` на межі порогу; оновлено GPU-тексти/статус і документацію.
+
+**Збірка та перевірки**
+- Release build: PASS, 0 попереджень, 0 помилок.
+- Цільові тести: спочатку 100/100, після fail-closed 79/79, потім 115/115, фінальний прогін з `ConfigTests` — 127/127 PASS (27 с), 0 TIMEOUT.
+- `app/` перепубліковано self-contained win-x64 Release.
+
+**Реальна перевірка**
+- Ізольований `.tmp-gpu05/real`: `/gpu scheduler` у режимі GPU показав явний запит і fallback через відсутній GPU-runtime; після режиму AUTO — `AUTO_PROFILE_CPU` за профілем Qwen3.5-0.8B (CPU 26.1 tok/s, CPU-GPU пропущений). Реальний GPU offload UNVERIFIED (BL-96/BL-101).
+- Не змінювалися робочі `data/`, локальні overlays, моделі чи рушії основного кореня. Статус — IMPLEMENTED / READY FOR ACCEPTANCE.
+
+---
+
 ## 2026-12-27 — NOMAD AI GPU ENGINE: GPU-05 Hardware Benchmark
 
 **Виконано**

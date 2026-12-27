@@ -116,11 +116,11 @@ public static class GpuTexts
         sb.Append(l switch { ChatLanguages.Russian => "Ускорение GPU", ChatLanguages.English => "GPU acceleration", _ => "Прискорення GPU" })
             .Append(": ").Append(accelerationStatus).Append(l switch
             {
-                ChatLanguages.Russian when accelerationImplemented => " — GPU-04: LLM GPU offload через совместимый GPU-runtime llama.cpp доступен (детали: /gpu status); GPU-05: benchmark (запуск вручную: /gpu benchmark run); остальные GPU-вычисления не реализованы (GPU-08/09).",
-                ChatLanguages.English when accelerationImplemented => " — GPU-04: LLM GPU offload via a compatible GPU runtime of llama.cpp is available (details: /gpu status); GPU-05: benchmark (manual run: /gpu benchmark run); other GPU computation is not implemented (GPU-08/09).",
-                ChatLanguages.Russian => " — в GPU-01–GPU-05 реализованы обнаружение оборудования, проверка backend, режимы выполнения (план, выбор backend, fallback), LLM GPU offload через совместимый GPU-runtime llama.cpp (если он найден и включён gpuEngine.enabled=true) и benchmark (только вручную: /gpu benchmark run); вычисления на GPU недоступны — вычисления выполняются на CPU (CPU-only).",
-                ChatLanguages.English => " — GPU-01–GPU-05 implement hardware detection, backend discovery, execution modes (plan, backend selection, fallback), LLM GPU offload via a compatible GPU runtime of llama.cpp (when present and gpuEngine.enabled=true) and benchmark (manual only: /gpu benchmark run); GPU computation unavailable — computation runs on CPU (CPU-only).",
-                _ => " — у GPU-01–GPU-05 реалізовано виявлення обладнання, перевірку backend і режими виконання (план, вибір backend, fallback), LLM GPU offload через сумісний GPU-runtime llama.cpp (якщо його знайдено й gpuEngine.enabled=true) і benchmark (лише вручну: /gpu benchmark run); обчислення на GPU недоступні — обчислення виконуються на CPU (CPU-only)."
+                ChatLanguages.Russian when accelerationImplemented => " — GPU-04: LLM GPU offload через совместимый GPU-runtime llama.cpp доступен (детали: /gpu status); GPU-05: benchmark (запуск вручную: /gpu benchmark run); GPU-06: адаптивный планировщик AUTO (/gpu scheduler); остальные GPU-вычисления не реализованы (GPU-08/09).",
+                ChatLanguages.English when accelerationImplemented => " — GPU-04: LLM GPU offload via a compatible GPU runtime of llama.cpp is available (details: /gpu status); GPU-05: benchmark (manual run: /gpu benchmark run); GPU-06: adaptive AUTO scheduler (/gpu scheduler); other GPU computation is not implemented (GPU-08/09).",
+                ChatLanguages.Russian => " — в GPU-01–GPU-06 реализованы обнаружение оборудования, проверка backend, режимы выполнения (план, выбор backend, fallback), LLM GPU offload через совместимый GPU-runtime llama.cpp (если он найден и включён gpuEngine.enabled=true), benchmark (только вручную: /gpu benchmark run) и адаптивный планировщик AUTO (/gpu scheduler); вычисления на GPU недоступны — вычисления выполняются на CPU (CPU-only).",
+                ChatLanguages.English => " — GPU-01–GPU-06 implement hardware detection, backend discovery, execution modes (plan, backend selection, fallback), LLM GPU offload via a compatible GPU runtime of llama.cpp (when present and gpuEngine.enabled=true), benchmark (manual only: /gpu benchmark run) and an adaptive AUTO scheduler (/gpu scheduler); GPU computation unavailable — computation runs on CPU (CPU-only).",
+                _ => " — у GPU-01–GPU-06 реалізовано виявлення обладнання, перевірку backend і режими виконання (план, вибір backend, fallback), LLM GPU offload через сумісний GPU-runtime llama.cpp (якщо його знайдено й gpuEngine.enabled=true), benchmark (лише вручну: /gpu benchmark run) і адаптивний планувальник AUTO (/gpu scheduler); обчислення на GPU недоступні — обчислення виконуються на CPU (CPU-only)."
             }).Append('\n');
         if (string.Equals(effectiveMode, GpuModes.Cpu, StringComparison.OrdinalIgnoreCase))
             sb.Append(l switch
@@ -172,7 +172,7 @@ public static class GpuTexts
         var l = L(lang);
         string T(string uk, string ru, string en) => l switch { ChatLanguages.Russian => ru, ChatLanguages.English => en, _ => uk };
         var sb = new System.Text.StringBuilder();
-        sb.Append(T("NOMAD GPU ENGINE — стан (GPU-01–05)", "NOMAD GPU ENGINE — состояние (GPU-01–05)", "NOMAD GPU ENGINE — status (GPU-01–05)")).Append('\n');
+        sb.Append(T("NOMAD GPU ENGINE — стан (GPU-01–06)", "NOMAD GPU ENGINE — состояние (GPU-01–06)", "NOMAD GPU ENGINE — status (GPU-01–06)")).Append('\n');
         sb.Append("  ").Append(T("Увімкнено", "Включено", "Enabled"))
             .Append(": ").Append(status.Enabled ? "true" : "false").Append('\n');
         sb.Append("  ").Append(T("Режим (конфігурація)", "Режим (конфигурация)", "Mode (configured)"))
@@ -201,6 +201,8 @@ public static class GpuTexts
         }
         if (!string.IsNullOrEmpty(status.BenchmarkSummary))
             sb.Append("  ").Append(status.BenchmarkSummary).Append('\n');
+        if (!string.IsNullOrEmpty(status.SchedulerSummary))
+            sb.Append("  ").Append(status.SchedulerSummary).Append('\n');
         sb.Append("  ").Append(T("Обробники виконання", "Обработчики выполнения", "Execution handlers")).Append(": ")
             .Append(string.IsNullOrEmpty(status.GpuHandlers) ? T("не зареєстровано", "не зарегистрировано", "none registered") : status.GpuHandlers).Append('\n');
         sb.Append("  CPU fallback: ").Append(status.CpuFallback ? "true" : "false").Append('\n');
@@ -234,46 +236,52 @@ public static class GpuTexts
     public static string Help(string lang) => L(lang) switch
     {
         ChatLanguages.Russian => """
-            NOMAD GPU ENGINE (GPU-01–05 — обнаружение оборудования, проверка backend, режимы выполнения, LLM GPU offload через совместимый GPU-runtime llama.cpp, benchmark; остальные вычисления на GPU не реализованы):
+            NOMAD GPU ENGINE (GPU-01–06 — обнаружение оборудования, проверка backend, режимы выполнения, LLM GPU offload через совместимый GPU-runtime llama.cpp, benchmark, адаптивный планировщик AUTO; остальные вычисления на GPU не реализованы):
               /gpu info      отчёт об оборудовании (обнаруженные GPU, драйвер, память)
-              /gpu status    состояние модуля: режим, конфигурация, backend, фактический режим, benchmark
+              /gpu status    состояние модуля: режим, конфигурация, backend, фактический режим, benchmark, планировщик
               /gpu detect    повторить обнаружение оборудования и проверку backend
               /gpu backends  доступные backend, проверка API, матрица совместимости
               /gpu mode [cpu|cpu-gpu|gpu|auto]  показать или изменить режим (сохраняется в config/nomad.local.json)
               /gpu exec [операция]  диагностическое выполнение через единый интерфейс (CPU-обработчик; LLM не запускается)
               /gpu benchmark [run] [модель]  последний benchmark или запуск сравнения CPU/CPU-GPU (вручную; отчёт GPU/Benchmarks/, профиль GPU/Profiles/)
+              /gpu scheduler [модель]  решение адаптивного планировщика AUTO для модели (режим, причина, профиль, план GPU-04) без запуска
               /gpu report    сохранить отчёт об оборудовании в GPU/Reports/
               /gpu help      эта справка
 
             По умолчанию режим CPU (CPU-only); GPU — опциональный ускоритель и не влияет на работу NOMAD. Benchmark не запускается автоматически при старте.
+            AUTO выбирает CPU-GPU только при актуальном профиле benchmark этой модели и выигрыше не ниже gpuEngine.autoMinGainPercent; иначе — CPU.
             """,
         ChatLanguages.English => """
-            NOMAD GPU ENGINE (GPU-01–05 — hardware detection, backend discovery, execution modes, LLM GPU offload via a compatible GPU runtime of llama.cpp, benchmark; other GPU computation is not implemented):
+            NOMAD GPU ENGINE (GPU-01–06 — hardware detection, backend discovery, execution modes, LLM GPU offload via a compatible GPU runtime of llama.cpp, benchmark, adaptive AUTO scheduler; other GPU computation is not implemented):
               /gpu info      hardware report (detected GPUs, driver, memory)
-              /gpu status    module status: mode, configuration, backend, effective mode, benchmark
+              /gpu status    module status: mode, configuration, backend, effective mode, benchmark, scheduler
               /gpu detect    re-run hardware detection and backend check
               /gpu backends  available backends, API check, compatibility matrix
               /gpu mode [cpu|cpu-gpu|gpu|auto]  show or change the mode (saved to config/nomad.local.json)
               /gpu exec [operation]  diagnostic execution through the unified interface (CPU handler; no LLM is started)
               /gpu benchmark [run] [model]  last benchmark or run CPU/CPU-GPU comparison (manual; report GPU/Benchmarks/, profile GPU/Profiles/)
+              /gpu scheduler [model]  adaptive AUTO scheduler decision for a model (mode, reason, profile, GPU-04 plan) without launching
               /gpu report    save the hardware report to GPU/Reports/
               /gpu help      this help
 
             Default mode is CPU (CPU-only); the GPU is an optional accelerator and does not affect NOMAD operation. Benchmark never runs automatically at startup.
+            AUTO selects CPU-GPU only with an up-to-date benchmark profile of the same model and a gain of at least gpuEngine.autoMinGainPercent; otherwise CPU.
             """,
         _ => """
-            NOMAD GPU ENGINE (GPU-01–05 — виявлення обладнання, перевірка backend, режими виконання, LLM GPU offload через сумісний GPU-runtime llama.cpp, benchmark; інші обчислення на GPU не реалізовано):
+            NOMAD GPU ENGINE (GPU-01–06 — виявлення обладнання, перевірка backend, режими виконання, LLM GPU offload через сумісний GPU-runtime llama.cpp, benchmark, адаптивний планувальник AUTO; інші обчислення на GPU не реалізовано):
               /gpu info      звіт про обладнання (виявлені GPU, драйвер, пам'ять)
-              /gpu status    стан модуля: режим, конфігурація, backend, фактичний режим, benchmark
+              /gpu status    стан модуля: режим, конфігурація, backend, фактичний режим, benchmark, планувальник
               /gpu detect    повторити виявлення обладнання та перевірку backend
               /gpu backends  доступні backend, перевірка API, матриця сумісності
               /gpu mode [cpu|cpu-gpu|gpu|auto]  показати або змінити режим (зберігається в config/nomad.local.json)
               /gpu exec [операція]  діагностичне виконання через єдиний інтерфейс (CPU-обробник; LLM не запускається)
               /gpu benchmark [run] [модель]  останній benchmark або запуск порівняння CPU/CPU-GPU (вручну; звіт GPU/Benchmarks/, профіль GPU/Profiles/)
+              /gpu scheduler [модель]  рішення адаптивного планувальника AUTO для моделі (режим, причина, профіль, план GPU-04) без запуску
               /gpu report    зберегти звіт про обладнання у GPU/Reports/
               /gpu help      ця довідка
 
             Типово режим CPU (CPU-only); GPU є опціональним прискорювачем і не впливає на роботу NOMAD. Benchmark ніколи не запускається автоматично при старті.
+            AUTO обирає CPU-GPU лише за актуального профілю benchmark цієї моделі та виграшу не нижче gpuEngine.autoMinGainPercent; інакше — CPU.
             """
     };
 
@@ -355,9 +363,9 @@ public static class GpuTexts
         sb.Append("Backend (").Append(T("вибрано", "выбран", "selected")).Append("): ").Append(report.SelectedBackend)
             .Append(" — ").Append(report.SelectionReason).Append('\n');
         sb.Append(T("Прискорення GPU", "Ускорение GPU", "GPU acceleration")).Append(": ").Append(report.AccelerationStatus).Append(T(
-            " — у GPU-01–GPU-05 реалізовано виявлення обладнання, перевірку backend, режими виконання (план, вибір backend, fallback), LLM GPU offload через сумісний GPU-runtime llama.cpp і benchmark (див. /gpu status, /gpu benchmark); інші обчислення на GPU не реалізовано (GPU-08/09).",
-            " — в GPU-01–GPU-05 реализованы обнаружение оборудования, проверка backend, режимы выполнения (план, выбор backend, fallback), LLM GPU offload через совместимый GPU-runtime llama.cpp и benchmark (см. /gpu status, /gpu benchmark); остальные вычисления на GPU не реализованы (GPU-08/09).",
-            " — GPU-01–GPU-05 implement hardware detection, backend discovery, execution modes (plan, backend selection, fallback), LLM GPU offload via a compatible GPU runtime of llama.cpp and benchmark (see /gpu status, /gpu benchmark); other GPU computation is not implemented (GPU-08/09).")).Append('\n');
+            " — у GPU-01–GPU-06 реалізовано виявлення обладнання, перевірку backend, режими виконання (план, вибір backend, fallback), LLM GPU offload через сумісний GPU-runtime llama.cpp, benchmark і адаптивний планувальник AUTO (див. /gpu status, /gpu benchmark, /gpu scheduler); інші обчислення на GPU не реалізовано (GPU-08/09).",
+            " — в GPU-01–GPU-06 реализованы обнаружение оборудования, проверка backend, режимы выполнения (план, выбор backend, fallback), LLM GPU offload через совместимый GPU-runtime llama.cpp, benchmark и адаптивный планировщик AUTO (см. /gpu status, /gpu benchmark, /gpu scheduler); остальные вычисления на GPU не реализованы (GPU-08/09).",
+            " — GPU-01–GPU-06 implement hardware detection, backend discovery, execution modes (plan, backend selection, fallback), LLM GPU offload via a compatible GPU runtime of llama.cpp, benchmark and an adaptive AUTO scheduler (see /gpu status, /gpu benchmark, /gpu scheduler); other GPU computation is not implemented (GPU-08/09).")).Append('\n');
         sb.Append(T("NOMAD працює у CPU-only режимі; GPU не використовується для обчислень.",
                     "NOMAD работает в режиме CPU-only; GPU не используется для вычислений.",
                     "NOMAD continues in CPU-only mode; the GPU is not used for computation."));
@@ -386,9 +394,12 @@ public static class GpuTexts
         sb.Append(T("Змінити: /gpu mode cpu | cpu-gpu | gpu | auto — зберігається в config/nomad.local.json (gpuEngine.mode).",
                     "Изменить: /gpu mode cpu | cpu-gpu | gpu | auto — сохраняется в config/nomad.local.json (gpuEngine.mode).",
                     "Change: /gpu mode cpu | cpu-gpu | gpu | auto — saved to config/nomad.local.json (gpuEngine.mode).")).Append('\n');
-        sb.Append(T("GPU-04: LLM GPU offload виконується через сумісний GPU-runtime llama.cpp (див. /gpu status); інші GPU-операції не реалізовано (GPU-08/09). Режими CPU-GPU/GPU/AUTO повертаються на CPU (fallback) або відхиляються, якщо cpuFallback=false.",
-                    "GPU-04: LLM GPU offload выполняется через совместимый GPU-runtime llama.cpp (см. /gpu status); другие GPU-операции не реализованы (GPU-08/09). Режимы CPU-GPU/GPU/AUTO возвращаются на CPU (fallback) или отклоняются, если cpuFallback=false.",
-                    "GPU-04: LLM GPU offload runs via a compatible GPU runtime of llama.cpp (see /gpu status); other GPU operations are not implemented (GPU-08/09). CPU-GPU/GPU/AUTO fall back to CPU or are rejected when cpuFallback=false."));
+        sb.Append(T("GPU-04: LLM GPU offload виконується через сумісний GPU-runtime llama.cpp (див. /gpu status); інші GPU-операції не реалізовано (GPU-08/09). Режими CPU-GPU/GPU повертаються на CPU (fallback) або відхиляються, якщо cpuFallback=false.",
+                    "GPU-04: LLM GPU offload выполняется через совместимый GPU-runtime llama.cpp (см. /gpu status); другие GPU-операции не реализованы (GPU-08/09). Режимы CPU-GPU/GPU возвращаются на CPU (fallback) или отклоняются, если cpuFallback=false.",
+                    "GPU-04: LLM GPU offload runs via a compatible GPU runtime of llama.cpp (see /gpu status); other GPU operations are not implemented (GPU-08/09). CPU-GPU/GPU fall back to CPU or are rejected when cpuFallback=false.")).Append('\n');
+        sb.Append(T("GPU-06: режим AUTO обирає режим автоматично за профілем benchmark конкретної моделі (рекомендація, виграш не нижче gpuEngine.autoMinGainPercent, актуальність) і доступністю GPU-шляху; перегляд рішення: /gpu scheduler [модель].",
+                    "GPU-06: режим AUTO выбирает режим автоматически по профилю benchmark конкретной модели (рекомендация, выигрыш не ниже gpuEngine.autoMinGainPercent, актуальность) и доступности GPU-пути; просмотр решения: /gpu scheduler [модель].",
+                    "GPU-06: AUTO selects the mode automatically from the benchmark profile of the specific model (recommendation, gain at least gpuEngine.autoMinGainPercent, freshness) and GPU path availability; inspect the decision: /gpu scheduler [model]."));
         return sb.ToString();
     }
 
@@ -630,6 +641,80 @@ public static class GpuTexts
         ChatLanguages.Russian => $"Неизвестная подкоманда benchmark: '{value}'. Используйте: /gpu benchmark | /gpu benchmark run [модель]",
         ChatLanguages.English => $"Unknown benchmark subcommand: '{value}'. Use: /gpu benchmark | /gpu benchmark run [model]",
         _ => $"Невідома підкоманда benchmark: '{value}'. Використовуйте: /gpu benchmark | /gpu benchmark run [модель]"
+    };
+
+    // ==================== GPU-06: Adaptive GPU Scheduler ====================
+
+    /// <summary>Текст GPU-06: рішення адаптивного планувальника для конкретної моделі (/gpu scheduler [модель]).</summary>
+    public static string Scheduler(GpuSchedulerReport report, string lang)
+    {
+        var l = L(lang);
+        string T(string uk, string ru, string en) => l switch { ChatLanguages.Russian => ru, ChatLanguages.English => en, _ => uk };
+        var d = report.Decision;
+        var p = report.Plan;
+        var sb = new System.Text.StringBuilder();
+        sb.Append(T("NOMAD GPU ENGINE — планувальник (GPU-06: Adaptive GPU Scheduler)",
+                    "NOMAD GPU ENGINE — планировщик (GPU-06: Adaptive GPU Scheduler)",
+                    "NOMAD GPU ENGINE — scheduler (GPU-06: Adaptive GPU Scheduler)")).Append('\n');
+        sb.Append("  ").Append(T("Режим (конфігурація)", "Режим (конфигурация)", "Mode (configured)")).Append(": ").Append(report.RequestedMode).Append('\n');
+        sb.Append("  GPU ENGINE: ").Append(report.Enabled ? T("увімкнено", "включён", "enabled") : T("вимкнено (gpuEngine.enabled=false)", "отключён (gpuEngine.enabled=false)", "disabled (gpuEngine.enabled=false)")).Append('\n');
+        sb.Append("  ").Append(T("Поріг вигоди (gpuEngine.autoMinGainPercent)", "Порог выигрыша (gpuEngine.autoMinGainPercent)", "Gain threshold (gpuEngine.autoMinGainPercent)"))
+            .Append(": ").Append(Num(report.MinGainPercent, "0.#")).Append("%\n");
+        if (string.IsNullOrEmpty(report.ModelName) && string.IsNullOrEmpty(report.ModelFile))
+            sb.Append("  ").Append(T("Модель", "Модель", "Model")).Append(": ").Append(T("не визначено (див. примітки)", "не определена (см. примечания)", "not determined (see notes)")).Append('\n');
+        else
+            sb.Append("  ").Append(T("Модель", "Модель", "Model")).Append(": ").Append(report.ModelName)
+                .Append(" (").Append(string.IsNullOrEmpty(report.ModelFile) ? "UNKNOWN" : report.ModelFile)
+                .Append("; ").Append(string.IsNullOrEmpty(report.Quantization) ? "UNKNOWN" : report.Quantization)
+                .Append("; ").Append(T("контекст", "контекст", "context")).Append(' ').Append(report.ContextSize.ToString(CultureInfo.InvariantCulture))
+                .Append("; ").Append(T("потоки", "потоки", "threads")).Append(' ').Append(report.Threads.ToString(CultureInfo.InvariantCulture)).Append(")\n");
+        sb.Append("  ").Append(T("Рішення", "Решение", "Decision")).Append(": ")
+            .Append(d.Adaptive
+                ? $"{d.RequestedMode} → {d.SelectedMode} ({d.ReasonCode})"
+                : $"{d.SelectedMode} ({d.ReasonCode})").Append('\n');
+        sb.Append("  ").Append(T("Причина", "Причина", "Reason")).Append(": ").Append(d.Reason).Append('\n');
+        if (!string.IsNullOrEmpty(d.ProfileKey))
+        {
+            var keyShort = d.ProfileKey.Length > 16 ? d.ProfileKey[..16] : d.ProfileKey;
+            sb.Append("  ").Append(T("Профіль", "Профиль", "Profile")).Append(": ").Append(keyShort)
+                .Append(" — ").Append(d.ProfileModel)
+                .Append(" (").Append(string.IsNullOrEmpty(d.ProfileQuantization) ? "UNKNOWN" : d.ProfileQuantization)
+                .Append(d.ProfileContextSize is int pc ? $", {T("контекст", "контекст", "context")} {pc}" : "")
+                .Append("); ").Append(T("рекомендація", "рекомендация", "recommendation")).Append(": ").Append(string.IsNullOrEmpty(d.RecommendedMode) ? "UNKNOWN" : d.RecommendedMode).Append('\n');
+            sb.Append("  ").Append(T("Виміряно", "Измерено", "Measured")).Append(": CPU ")
+                .Append(d.CpuTokensPerSecond is > 0 ? TokPerSecond(d.CpuTokensPerSecond.Value) : "н/д")
+                .Append("; CPU-GPU ").Append(d.CpuGpuTokensPerSecond is > 0 ? TokPerSecond(d.CpuGpuTokensPerSecond.Value) : "н/д")
+                .Append("; ").Append(T("виграш", "выигрыш", "gain")).Append(": ")
+                .Append(d.GainPercent is double g ? "+" + Num(g, "0.0") + "%" : "н/д").Append('\n');
+        }
+        sb.Append("  ").Append(T("План GPU-04", "План GPU-04", "GPU-04 plan")).Append(": ")
+            .Append(T("режим", "режим", "mode")).Append(' ').Append(p.Mode)
+            .Append(" (").Append(T("запит", "запрос", "requested")).Append(' ').Append(p.RequestedMode).Append("); backend ").Append(p.Backend)
+            .Append("; ").Append(T("пристрій", "устройство", "device")).Append(' ').Append(p.Device)
+            .Append("; gpuLayers ").Append(p.GpuLayers.ToString(CultureInfo.InvariantCulture))
+            .Append(p.TotalLayers is int tl ? "/" + tl.ToString(CultureInfo.InvariantCulture) : "")
+            .Append("; kvCache ").Append(p.KvCacheType)
+            .Append("; ").Append(T("запуск", "запуск", "runnable")).Append(": ").Append(p.Runnable ? "true" : "false")
+            .Append("; fallback: ").Append(p.FallbackUsed ? T("так", "да", "yes") : T("ні", "нет", "no"))
+            .Append(" (").Append(p.FallbackReasonCode).Append(")\n");
+        if (p.FallbackUsed && !string.IsNullOrEmpty(p.FallbackReason))
+            sb.Append("  ").Append(T("Причина fallback", "Причина fallback", "Fallback reason")).Append(": ").Append(p.FallbackReason).Append('\n');
+        if (report.Notes.Count > 0 || d.Notes.Count > 0)
+        {
+            sb.Append("  ").Append(T("Примітки", "Примечания", "Notes")).Append(":\n");
+            foreach (var n in report.Notes) sb.Append("    - ").Append(n).Append('\n');
+            foreach (var n in d.Notes) sb.Append("    - ").Append(n).Append('\n');
+        }
+        sb.Append("  ").Append(T("Запуск benchmark", "Запуск benchmark", "Run benchmark")).Append(": /gpu benchmark run [")
+            .Append(T("модель", "модель", "model")).Append("]\n");
+        return sb.ToString().TrimEnd('\n');
+    }
+
+    public static string SchedulerUsage(string? value, string lang) => L(lang) switch
+    {
+        ChatLanguages.Russian => $"Не удалось определить модель для планировщика: '{value}'. Используйте: /gpu scheduler [модель]",
+        ChatLanguages.English => $"Could not resolve the model for the scheduler: '{value}'. Use: /gpu scheduler [model]",
+        _ => $"Не вдалося визначити модель для планувальника: '{value}'. Використовуйте: /gpu scheduler [модель]"
     };
 
     public static string Error(string lang, string detail) => L(lang) switch

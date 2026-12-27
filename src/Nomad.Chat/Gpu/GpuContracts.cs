@@ -194,6 +194,8 @@ public sealed record GpuEngineStatus
     public string RecommendedMode { get; init; } = "";
     /// <summary>GPU-05: збережений профіль benchmark застарілий (конфігурація змінилася); null — профілю немає.</summary>
     public bool? BenchmarkProfileStale { get; init; }
+    /// <summary>GPU-06: стислий підсумок адаптивного планувальника (останнє рішення AUTO або стан очікування).</summary>
+    public string SchedulerSummary { get; init; } = "";
     public GpuHardwareReport Hardware { get; init; } = new();
 }
 

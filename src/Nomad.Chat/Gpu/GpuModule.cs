@@ -5,6 +5,7 @@ using System.Text.Json;
 using Nomad.Ai;
 using Nomad.Core.Configuration;
 using Nomad.Core.Logging;
+using Nomad.Core.Resources;
 using Nomad.Core.Storage;
 
 namespace Nomad.Chat.Gpu;
@@ -15,7 +16,9 @@ namespace Nomad.Chat.Gpu;
 /// виконання, Fallback Manager і явна зміна режиму з інтеграцією в конфігурацію; GPU-04 — LLM GPU Offloading
 /// (планування запуску сумісного GGUF-runtime llama.cpp: backend, пристрій, gpuLayers, KV-cache, контроль
 /// пам'яті, fallback на CPU); GPU-05 — Hardware Benchmark (вимірювання CPU/CPU-GPU, звіт, профіль обладнання,
-/// рекомендація режиму; запуск лише вручну). Модуль не встановлює драйверів/компонентів і не завантажує файлів
+/// рекомендація режиму; запуск лише вручну); GPU-06 — Adaptive GPU Scheduler (автоматичний вибір режиму AUTO
+/// за профілем benchmark конкретної моделі, порогом вигоди та доступністю GPU-шляху; GPU-шари й пам'ять
+/// перевіряє планувальник GPU-04). Модуль не встановлює драйверів/компонентів і не завантажує файлів
 /// з мережі. Виявлення й перевірка backend кешуються; кожен крок журналюється в кореневий журнал (джерело "gpu")
 /// і в system_events (kind="gpu"); помилка не блокує NOMAD — робота продовжується в CPU-only.
 /// </summary>
@@ -42,10 +45,11 @@ public sealed class GpuModule : ILlmGpuOffloadPlanner
     private readonly object _lock = new();
     private GpuHardwareReport? _report;
     private GpuBackendDiscoveryReport? _backendsReport;
+    private GpuSchedulerDecision? _lastSchedulerDecision;
 
     public GpuModule(NomadConfig config, INomadLog log, NomadDatabase? database = null, string? root = null,
         IGpuDetector? detector = null, Func<DateTimeOffset>? clock = null, GpuBackendManager? backends = null,
-        IGpuBenchmarkProbe? benchmarkProbe = null, Func<string>? cpuName = null)
+        IGpuBenchmarkProbe? benchmarkProbe = null, Func<string>? cpuName = null, Func<ResourceSnapshot?>? resourcesOverride = null)
     {
         _config = config ?? throw new ArgumentNullException(nameof(config));
         _log = log ?? throw new ArgumentNullException(nameof(log));
@@ -57,7 +61,7 @@ public sealed class GpuModule : ILlmGpuOffloadPlanner
         _execution = new GpuExecutionService(() => BuildPolicy(), () => GetBackends(),
             () => _config.GpuEngine.OperationTimeoutMs, _log, _db, _clock);
         _benchmark = new GpuBenchmarkService(_config, _log, _root, () => GetReport(), PlanBenchmarkCandidate,
-            benchmarkProbe ?? new LlamaGpuBenchmarkProbe(), _clock, cpuName);
+            benchmarkProbe ?? new LlamaGpuBenchmarkProbe(), _clock, cpuName, resourcesOverride);
     }
 
     public GpuEngineConfig Config => _config.GpuEngine;
@@ -168,6 +172,7 @@ public sealed class GpuModule : ILlmGpuOffloadPlanner
             BenchmarkSummary = benchmark.Summary,
             RecommendedMode = benchmark.Profile?.RecommendedMode ?? "",
             BenchmarkProfileStale = benchmark.HasProfile ? benchmark.Stale : null,
+            SchedulerSummary = BuildSchedulerSummary(),
             GpuHandlers = string.Join(", ", _execution.RegisteredBackends),
             Hardware = report
         };
@@ -253,31 +258,139 @@ public sealed class GpuModule : ILlmGpuOffloadPlanner
         return GpuLlmOffloadPlanner.Plan(request, policy, backends, matches, _clock);
     }
 
+    // ==================== GPU-06: Adaptive GPU Scheduler ====================
+
+    /// <summary>
+    /// GPU-06: попередній перегляд рішення планувальника для конкретної моделі (команда /gpu scheduler [модель]).
+    /// Не змінює конфігурацію, не запускає процесів і не оновлює останнє рішення реальних запусків.
+    /// </summary>
+    public GpuSchedulerReport InspectScheduler(string? modelQuery = null)
+    {
+        var info = _benchmark.BuildSchedulerRequest(modelQuery, out var notes);
+        var configured = _config.GpuEngine.Mode;
+        var request = info is not null
+            ? info.Request with { RequestedMode = configured }
+            : new LlmGpuOffloadRequest { RequestedMode = configured };
+        var plan = PlanLlmLaunchCore(request, out var decision);
+        _log.Info(LogSource, $"GPU-06: перегляд рішення планувальника: {decision.Summary}.");
+        return new GpuSchedulerReport
+        {
+            EvaluatedAt = _clock().ToString("O", CultureInfo.InvariantCulture),
+            RequestedMode = decision.RequestedMode,
+            Enabled = _config.GpuEngine.Enabled,
+            MinGainPercent = _config.GpuEngine.AutoMinGainPercent,
+            ModelName = info?.ModelName ?? "",
+            ModelFile = info?.ModelFile ?? "",
+            Quantization = info?.Quantization ?? "",
+            ContextSize = info?.ContextSize ?? 0,
+            Threads = info?.Threads ?? 0,
+            Decision = decision,
+            Plan = plan,
+            Notes = notes
+        };
+    }
+
+    /// <summary>Рішення GPU-06 для режиму AUTO: профілі benchmark конкретної моделі + актуальність + поріг вигоди.</summary>
+    private GpuSchedulerDecision DecideAutoMode(LlmGpuOffloadRequest request)
+    {
+        var profiles = new List<GpuSchedulerProfileInfo>();
+        try
+        {
+            foreach (var profile in _benchmark.GetProfiles())
+            {
+                var stale = _benchmark.EvaluateStaleness(profile);
+                profiles.Add(new GpuSchedulerProfileInfo { Profile = profile, Stale = stale.Stale, ChangedComponents = stale.ChangedComponents });
+            }
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            _log.Warn(LogSource, $"GPU-06: не вдалося завантажити профілі benchmark: {ex.GetType().Name}; AUTO → CPU.");
+        }
+        return GpuScheduler.Decide(new GpuSchedulerInput
+        {
+            RequestedMode = GpuModes.Auto,
+            Enabled = _config.GpuEngine.Enabled,
+            ModelKey = ModelKey(request),
+            Quantization = request.Quantization,
+            ContextSize = request.ContextSize,
+            MinGainPercent = _config.GpuEngine.AutoMinGainPercent,
+            Profiles = profiles
+        });
+    }
+
+    /// <summary>Ключ моделі для зіставлення з profile.ModelFile: відносний шлях від кореня NOMAD, інакше ModelId.</summary>
+    private string ModelKey(LlmGpuOffloadRequest request)
+    {
+        if (_root is not null && !string.IsNullOrWhiteSpace(request.ModelPath))
+        {
+            try
+            {
+                var full = Path.GetFullPath(request.ModelPath);
+                var rootFull = Path.GetFullPath(_root);
+                var relative = Path.GetRelativePath(rootFull, full);
+                if (!relative.StartsWith("..", StringComparison.Ordinal) && !Path.IsPathRooted(relative))
+                    return relative.Replace('\\', '/');
+            }
+            catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
+            {
+                // некоректний шлях — використовуємо ModelId
+            }
+        }
+        return (request.ModelId ?? "").Replace('\\', '/');
+    }
+
+    private string BuildSchedulerSummary()
+    {
+        GpuSchedulerDecision? last;
+        lock (_lock) last = _lastSchedulerDecision;
+        if (last is not null) return "Планувальник (GPU-06): " + last.Summary;
+        var configured = GpuExecutionPlanner.NormalizeMode(_config.GpuEngine.Mode) ?? GpuModes.Cpu;
+        return $"Планувальник (GPU-06): рішень ще не було (режим {configured}; /gpu scheduler).";
+    }
+
     // ==================== GPU-04: LLM GPU Offloading ====================
 
     /// <summary>
     /// GPU-04: план запуску LLM для LLM Engine (ТЗ §11.2). Повертає backend, пристрій, gpuLayers, KV-cache,
     /// runtime, фактичний режим, причину fallback і діагностику. Не запускає процесів і не змінює конфігурацію.
+    /// GPU-06: для режиму AUTO рішення ухвалює адаптивний планувальник (профіль benchmark + пам'ять конкретної моделі).
     /// </summary>
     public LlmGpuLaunchPlan PlanLlmLaunch(LlmGpuOffloadRequest request)
     {
         request ??= new LlmGpuOffloadRequest();
-        GpuBackendDiscoveryReport? backends = null;
-        var requestedMode = GpuExecutionPlanner.NormalizeMode(request.RequestedMode)
-                            ?? GpuExecutionPlanner.NormalizeMode(_config.GpuEngine.Mode) ?? GpuModes.Cpu;
-        // Перевірка backend потрібна лише для GPU-режимів (CPU та вимкнений GPU ENGINE не викликають перевірку).
-        if (requestedMode is GpuModes.CpuGpu or GpuModes.Gpu or GpuModes.Auto && _config.GpuEngine.Enabled)
-            backends = GetBackends();
-        var matches = RuntimeMatches(backends, request.RuntimePath);
-        var plan = GpuLlmOffloadPlanner.Plan(request, BuildPolicy(), backends, matches, _clock);
+        var plan = PlanLlmLaunchCore(request, out var decision);
         var desc = $"LLM «{request.ModelName}»: режим {plan.Mode} (запит {plan.RequestedMode}); backend {plan.Backend}; " +
                    $"пристрій {plan.Device}; gpuLayers {plan.GpuLayers}" +
                    (plan.TotalLayers is int t ? $"/{t}" : "") + $"; kvCache {plan.KvCacheType}" +
                    (plan.FallbackUsed ? $"; fallback {plan.FallbackReasonCode}: {plan.FallbackReason}" : "");
         _log.Info(LogSource, "GPU-04: " + desc + ".");
+        if (decision.Adaptive)
+        {
+            lock (_lock) _lastSchedulerDecision = decision;
+            _log.Info(LogSource, "GPU-06: " + decision.Summary + ".");
+            try
+            {
+                var meta = new Dictionary<string, string>
+                {
+                    ["requestedMode"] = decision.RequestedMode,
+                    ["selectedMode"] = decision.SelectedMode,
+                    ["reasonCode"] = decision.ReasonCode,
+                    ["profileKey"] = decision.ProfileKey.Length > 16 ? decision.ProfileKey[..16] : decision.ProfileKey,
+                    ["modelId"] = request.ModelId,
+                    ["planMode"] = plan.Mode,
+                    ["backend"] = plan.Backend,
+                    ["gpuLayers"] = plan.GpuLayers.ToString(CultureInfo.InvariantCulture),
+                    ["fallback"] = plan.FallbackUsed ? "true" : "false",
+                    ["fallbackCode"] = plan.FallbackReasonCode
+                };
+                if (decision.GainPercent is double gain) meta["gainPercent"] = gain.ToString("0.0", CultureInfo.InvariantCulture);
+                _db?.RecordSystemEvent(EventKind, "scheduler", "GPU-06: " + decision.Summary, meta);
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { /* журнал не має ламати планування */ }
+        }
         try
         {
-            if (requestedMode != GpuModes.Cpu)
+            if (plan.RequestedMode != GpuModes.Cpu)
             {
                 var meta = new Dictionary<string, string>
                 {
@@ -293,11 +406,39 @@ public sealed class GpuModule : ILlmGpuOffloadPlanner
                     ["reasonCode"] = plan.FallbackReasonCode,
                     ["runnable"] = plan.Runnable ? "true" : "false"
                 };
+                if (decision.Adaptive) meta["scheduler"] = decision.ReasonCode;
                 _db?.RecordSystemEvent(EventKind, "llm-offload", "GPU-04: " + desc, meta);
             }
         }
         catch (Exception ex) when (ex is not OutOfMemoryException) { /* журнал не має ламати планування */ }
         return plan;
+    }
+
+    private LlmGpuLaunchPlan PlanLlmLaunchCore(LlmGpuOffloadRequest request, out GpuSchedulerDecision decision)
+    {
+        var requestedMode = GpuExecutionPlanner.NormalizeMode(request.RequestedMode)
+                            ?? GpuExecutionPlanner.NormalizeMode(_config.GpuEngine.Mode) ?? GpuModes.Cpu;
+        // Перевірка backend потрібна лише для GPU-режимів (CPU та вимкнений GPU ENGINE не викликають перевірку).
+        GpuBackendDiscoveryReport? backends = null;
+        if (requestedMode is GpuModes.CpuGpu or GpuModes.Gpu or GpuModes.Auto && _config.GpuEngine.Enabled)
+            backends = GetBackends();
+        var matches = RuntimeMatches(backends, request.RuntimePath);
+        GpuSchedulerDecision? scheduler = null;
+        if (requestedMode == GpuModes.Auto)
+        {
+            scheduler = request.ForceCpu
+                ? new GpuSchedulerDecision
+                {
+                    RequestedMode = GpuModes.Auto, SelectedMode = GpuModes.Cpu,
+                    ReasonCode = LlmGpuFallbackCodes.GpuExecutionFailed,
+                    Reason = string.IsNullOrWhiteSpace(request.FailureReason)
+                        ? "GPU-запуск не вдався; обрано CPU."
+                        : $"GPU-запуск не вдався: {request.FailureReason}; обрано CPU."
+                }
+                : DecideAutoMode(request);
+        }
+        decision = scheduler ?? GpuScheduler.Explicit(requestedMode);
+        return GpuLlmOffloadPlanner.Plan(request, BuildPolicy(), backends, matches, _clock, scheduler);
     }
 
     private IReadOnlyDictionary<string, GpuLlmRuntimeMatch> RuntimeMatches(GpuBackendDiscoveryReport? backends,

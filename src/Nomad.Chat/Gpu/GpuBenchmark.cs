@@ -716,6 +716,122 @@ public sealed class GpuBenchmarkService
             profile.ModelFile, quantization, contextSize, threads);
     }
 
+    /// <summary>GPU-06: усі збережені профілі benchmark (найновіші першими); пошкоджені файли пропускаються.</summary>
+    public IReadOnlyList<GpuBenchmarkProfile> GetProfiles()
+    {
+        if (_root is null) return Array.Empty<GpuBenchmarkProfile>();
+        var dir = Path.Combine(_root, "GPU", "Profiles");
+        if (!Directory.Exists(dir)) return Array.Empty<GpuBenchmarkProfile>();
+        var result = new List<GpuBenchmarkProfile>();
+        lock (_fileLock)
+        {
+            FileInfo[] files;
+            try { files = new DirectoryInfo(dir).GetFiles("benchmark-*.json"); }
+            catch { return Array.Empty<GpuBenchmarkProfile>(); }
+            foreach (var file in files.OrderByDescending(f => f.LastWriteTimeUtc))
+            {
+                try
+                {
+                    var profile = JsonSerializer.Deserialize<GpuBenchmarkProfile>(File.ReadAllText(file.FullName), JsonOptions);
+                    if (profile is not null && !string.IsNullOrWhiteSpace(profile.Key) && !string.IsNullOrWhiteSpace(profile.RecommendedMode))
+                        result.Add(profile);
+                }
+                catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
+                {
+                    // пошкоджений файл профілю — пропускаємо
+                }
+            }
+        }
+        return result;
+    }
+
+    /// <summary>GPU-06: актуальність збереженого профілю за поточними компонентами (без запуску вимірювань).</summary>
+    public GpuBenchmarkStaleness EvaluateStaleness(GpuBenchmarkProfile profile)
+    {
+        try
+        {
+            return GpuBenchmarkPlanner.EvaluateStaleness(profile, CurrentComponents(profile));
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            _log.Warn(GpuModule.LogSource, $"GPU-05: не вдалося перевірити актуальність профілю benchmark: {ex.GetType().Name}.");
+            // Fail closed: AUTO must not trust a profile when freshness could not be verified.
+            return new GpuBenchmarkStaleness { Stale = true, ChangedComponents = new[] { "freshness-check-unavailable" } };
+        }
+    }
+
+    /// <summary>
+    /// GPU-06: формує запит планування для конкретної моделі (/gpu scheduler [модель]): метадані GGUF, контекст
+    /// запуску (ai.contextSize, обмежений context_length моделі — як у LocalAiService), потоки, вільна RAM, runtime.
+    /// Повертає null, якщо корінь/рушій/модель не знайдено; причини — у notes.
+    /// </summary>
+    public GpuSchedulerRequestInfo? BuildSchedulerRequest(string? modelQuery, out IReadOnlyList<string> notes)
+    {
+        var list = new List<string>();
+        notes = list;
+        if (_root is null)
+        {
+            list.Add("корінь NOMAD невідомий — модель і runtime не визначено.");
+            return null;
+        }
+        NomadPaths paths;
+        try { paths = NomadPaths.Discover(_root); }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            list.Add("не вдалося визначити шляхи NOMAD: " + ex.Message);
+            return null;
+        }
+        var runtime = LlamaRuntimeLocator.Locate(paths, _config.Ai, _versionCache);
+        if (!runtime.Found)
+        {
+            list.Add("runtime llama.cpp не знайдено: " + runtime.Detail);
+            return null;
+        }
+        var discovered = DiscoverModels(paths, list);
+        var model = ResolveModel(discovered, modelQuery);
+        if (model is null)
+        {
+            list.Add(modelQuery is null
+                ? "сумісних чат-моделей GGUF не знайдено в каталогах моделей (models/, ai.modelsDirectories)."
+                : $"модель '{modelQuery}' не знайдено серед сумісних GGUF: " +
+                  (discovered.Count == 0 ? "каталог порожній" : string.Join(", ", discovered.Select(m => m.Name))));
+            return null;
+        }
+        var snapshot = SafeSnapshot(paths);
+        var threads = ComputeThreads(snapshot);
+        ulong? availRamBytes = snapshot is { AvailableRamGb: > 0 }
+            ? (ulong)Math.Min(ulong.MaxValue, snapshot.AvailableRamGb * 1073741824d)
+            : null;
+        var configuredContext = Math.Clamp(_config.Ai.ContextSize, 512, 32768);
+        var contextSize = model.ContextLength is int trained && trained > 0 ? Math.Min(trained, configuredContext) : configuredContext;
+        contextSize = Math.Max(512, contextSize);
+        string runtimeExe;
+        try { runtimeExe = paths.Resolve(runtime.Path); }
+        catch { runtimeExe = runtime.Path; }
+
+        var request = new LlmGpuOffloadRequest
+        {
+            Operation = GpuOperations.LlmInference,
+            ModelId = model.Id,
+            ModelName = model.Name,
+            ModelPath = model.FullPath,
+            ModelFormat = "GGUF",
+            Quantization = model.Quantization,
+            Architecture = model.Architecture,
+            LayerCount = model.LayerCount,
+            EmbeddingLength = model.EmbeddingLength,
+            ContextSize = contextSize,
+            ModelSizeBytes = model.SizeBytes,
+            AvailableRamBytes = availRamBytes,
+            RuntimePath = runtimeExe
+        };
+        return new GpuSchedulerRequestInfo
+        {
+            Request = request, ModelName = model.Name, ModelFile = model.RelativePath, Quantization = model.Quantization,
+            ContextSize = contextSize, Threads = threads, RuntimeVersion = runtime.Version
+        };
+    }
+
     // ==================== probe ====================
 
     private async Task<GpuBenchmarkProbeResult> RunProbeAsync(RunContext ctx, string mode, LlmGpuLaunchPlan plan,

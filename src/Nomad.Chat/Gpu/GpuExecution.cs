@@ -144,7 +144,7 @@ public static class GpuExecutionPlanner
             return FallbackOrReject(GpuFallbackCodes.Disabled, reason);
         }
 
-        // 3. AUTO: оптимальний режим вимагає GPU-виконання (GPU-04+) і даних benchmark (GPU-05).
+        // 3. AUTO для загальних GPU-операцій: LLM має окремий адаптивний планувальник GPU-06.
         if (requested == GpuModes.Auto)
         {
             var (cpuStatus, cpuReason) = GpuSupportRules.CpuOperation(op);
@@ -153,7 +153,7 @@ public static class GpuExecutionPlanner
                 diagnostics.Add($"операція {op} не підтримується на CPU backend NOMAD: {cpuReason}");
                 return Reject(GpuFallbackCodes.OperationNotOnCpu, $"операція {op} не підтримується на CPU backend NOMAD: {cpuReason}");
             }
-            const string reason = "AUTO: GPU-виконання не реалізовано (GPU-04+) і даних benchmark немає (GPU-05); обрано CPU (ТЗ §4.4).";
+            const string reason = "AUTO: для цієї GPU-операції немає зареєстрованого обчислювального GPU-обробника; обрано CPU (ТЗ §4.4). Для LLM рішення приймає GPU-06 за benchmark-профілем.";
             diagnostics.Add(reason);
             return CpuPlan(false, GpuFallbackCodes.AutoCpu, reason);
         }

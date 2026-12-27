@@ -301,6 +301,8 @@ public sealed class GpuEngineConfig
     public int BenchmarkRuns { get; set; } = 2;
     /// <summary>GPU-05: максимум токенів генерації в одному прогоні benchmark (4–512).</summary>
     public int BenchmarkMaxTokens { get; set; } = 32;
+    /// <summary>GPU-06: мінімальна вигода CPU-GPU над CPU у відсотках для вибору CPU-GPU в режимі AUTO (0–100; типово 5).</summary>
+    public double AutoMinGainPercent { get; set; } = 5;
     /// <summary>Тайм-аут однієї GPU-операції, мс (ТЗ §15.2).</summary>
     public int OperationTimeoutMs { get; set; } = 300000;
     /// <summary>Тайм-аут коректного завершення GPU-процесу, мс (ТЗ §15.2).</summary>
@@ -852,6 +854,8 @@ public static class NomadConfigLoader
             errors.Add($"gpuEngine.benchmarkRuns: має бути в діапазоні 1–5 (отримано {g.BenchmarkRuns})");
         if (g.BenchmarkMaxTokens is < 4 or > 512)
             errors.Add($"gpuEngine.benchmarkMaxTokens: має бути в діапазоні 4–512 (отримано {g.BenchmarkMaxTokens})");
+        if (double.IsNaN(g.AutoMinGainPercent) || double.IsInfinity(g.AutoMinGainPercent) || g.AutoMinGainPercent is < 0 or > 100)
+            errors.Add($"gpuEngine.autoMinGainPercent: має бути в діапазоні 0–100 (отримано {g.AutoMinGainPercent.ToString(System.Globalization.CultureInfo.InvariantCulture)})");
         if (g.OperationTimeoutMs is < 1000 or > 600000)
             errors.Add($"gpuEngine.operationTimeoutMs: має бути в діапазоні 1000–600000 (отримано {g.OperationTimeoutMs})");
         if (g.ProcessStopTimeoutMs is < 500 or > 60000)

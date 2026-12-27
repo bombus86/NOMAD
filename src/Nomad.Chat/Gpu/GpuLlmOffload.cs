@@ -352,32 +352,52 @@ public static class GpuLlmMemoryPlanner
 /// <summary>
 /// GPU-04: чистий планувальник запуску LLM через сумісний GGUF-runtime (llama.cpp). Політика режимів
 /// узгоджена з GPU-03 (GpuExecutionPlanner): CPU — без GPU; CPU-GPU — частковий/повний offload;
-/// GPU — повний offload (за AUTO-шарів; ручне gpuLayers=0 → CPU); AUTO — без даних benchmark (GPU-05)
-/// обирає CPU; вимкнений GPU ENGINE → fallback/відхилення; fallback на CPU лише коли cpuFallback=true.
+/// GPU — повний offload (за AUTO-шарів; ручне gpuLayers=0 → CPU); AUTO — без рішення планувальника GPU-06
+/// обирає CPU (AUTO_CPU), з рішенням GPU-06 — вибраний ним CPU або CPU-GPU (шари й пам'ять перевіряються тут
+/// для конкретної моделі); вимкнений GPU ENGINE → fallback/відхилення; fallback на CPU лише коли cpuFallback=true.
 /// Планувальник не запускає процесів і не змінює конфігурацію.
 /// </summary>
 public static class GpuLlmOffloadPlanner
 {
     public static LlmGpuLaunchPlan Plan(LlmGpuOffloadRequest request, GpuExecutionPolicy policy,
         GpuBackendDiscoveryReport? backends, IReadOnlyDictionary<string, GpuLlmRuntimeMatch> runtimeMatches,
-        Func<DateTimeOffset> clock)
+        Func<DateTimeOffset> clock, GpuSchedulerDecision? schedulerDecision = null)
     {
         var now = clock().ToString("O");
         var op = string.IsNullOrWhiteSpace(request.Operation)
             ? GpuOperations.LlmInference : request.Operation.Trim().ToUpperInvariant();
         var configured = GpuExecutionPlanner.NormalizeMode(policy.ConfiguredMode) ?? GpuModes.Cpu;
-        var requested = GpuExecutionPlanner.NormalizeMode(request.RequestedMode) ?? configured;
+        var asked = GpuExecutionPlanner.NormalizeMode(request.RequestedMode) ?? configured;
+        var requested = asked;
+        var scheduler = schedulerDecision is { Adaptive: true } ? schedulerDecision : null;
         var layersSetting = GpuExecutionPlanner.NormalizeGpuLayers(request.GpuLayers ?? policy.GpuLayers);
         var kvRequested = request.KvCacheType ?? policy.KvCacheType ?? "AUTO";
         var diagnostics = new List<string>
         {
-            $"режим: запит {requested}; конфігурація {configured}; gpuEngine.enabled={Bool(policy.Enabled)}; " +
+            $"режим: запит {asked}; конфігурація {configured}; gpuEngine.enabled={Bool(policy.Enabled)}; " +
             $"cpuFallback={Bool(policy.CpuFallback)}; preferredBackend={NormalizeBackend(policy.PreferredBackend)}; " +
             $"gpuLayers={layersSetting}; kvCacheType={kvRequested}",
             $"модель: id={request.ModelId}; формат={request.ModelFormat}; квантизація={request.Quantization}; " +
             $"архітектура={request.Architecture}; шарів={(request.LayerCount is int lc ? lc.ToString(CultureInfo.InvariantCulture) : "UNKNOWN")}; " +
             $"contextSize={request.ContextSize}; розмір={request.ModelSizeBytes} Б"
         };
+
+        // GPU-06: параметри рішення планувальника додаються до LaunchParameters (лише для адаптивного AUTO).
+        LlmGpuLaunchPlan AttachScheduler(LlmGpuLaunchPlan plan)
+        {
+            if (scheduler is null) return plan;
+            var p = new Dictionary<string, string>(plan.LaunchParameters)
+            {
+                ["scheduler"] = "GPU-06",
+                ["schedulerRequested"] = scheduler.RequestedMode,
+                ["schedulerSelected"] = scheduler.SelectedMode,
+                ["schedulerReason"] = scheduler.ReasonCode
+            };
+            if (!string.IsNullOrEmpty(scheduler.ProfileKey))
+                p["schedulerProfile"] = scheduler.ProfileKey.Length > 16 ? scheduler.ProfileKey[..16] : scheduler.ProfileKey;
+            if (scheduler.GainPercent is double gain) p["schedulerGainPercent"] = gain.ToString("0.0", CultureInfo.InvariantCulture);
+            return plan with { LaunchParameters = p };
+        }
 
         IReadOnlyDictionary<string, string> Parameters(string mode, string backend, string device, string gpuLayers,
             string kvCache)
@@ -405,30 +425,30 @@ public static class GpuLlmOffloadPlanner
         {
             if (fallbackUsed && !string.IsNullOrWhiteSpace(request.FailureReason) && string.IsNullOrEmpty(reason))
                 reason = request.FailureReason!;
-            return new LlmGpuLaunchPlan
+            return AttachScheduler(new LlmGpuLaunchPlan
             {
-                Runnable = true, Mode = GpuModes.Cpu, RequestedMode = requested, Backend = GpuBackends.Cpu,
+                Runnable = true, Mode = GpuModes.Cpu, RequestedMode = asked, Backend = GpuBackends.Cpu,
                 Device = "CPU", DeviceArgument = "", GpuLayers = 0, GpuLayersSetting = "0",
                 TotalLayers = request.LayerCount, KvCacheType = "AUTO", RuntimePath = null,
                 AccelerationStatus = GpuAccelerationStatuses.NotImplemented, FallbackUsed = fallbackUsed,
                 FallbackReasonCode = code, FallbackReason = reason,
                 LaunchParameters = Parameters(GpuModes.Cpu, GpuBackends.Cpu, "CPU", "0", "AUTO"),
                 Diagnostics = diagnostics, CreatedAt = now
-            };
+            });
         }
 
         LlmGpuLaunchPlan Reject(string code, string reason)
         {
             diagnostics.Add($"запуск відхилено ({code}): {reason}");
-            return new LlmGpuLaunchPlan
+            return AttachScheduler(new LlmGpuLaunchPlan
             {
-                Runnable = false, Mode = GpuModes.None, RequestedMode = requested, Backend = GpuBackends.None,
+                Runnable = false, Mode = GpuModes.None, RequestedMode = asked, Backend = GpuBackends.None,
                 Device = "NONE", GpuLayers = 0, GpuLayersSetting = "0", TotalLayers = request.LayerCount,
                 AccelerationStatus = GpuAccelerationStatuses.NotImplemented, FallbackUsed = false,
                 FallbackReasonCode = code, FallbackReason = reason, Error = reason,
                 LaunchParameters = Parameters(GpuModes.None, GpuBackends.None, "NONE", "0", "AUTO"),
                 Diagnostics = diagnostics, CreatedAt = now
-            };
+            });
         }
 
         LlmGpuLaunchPlan FallbackOrReject(string code, string reason)
@@ -470,12 +490,21 @@ public static class GpuLlmOffloadPlanner
             return FallbackOrReject(LlmGpuFallbackCodes.Disabled, reason);
         }
 
-        // 3. AUTO: вибір оптимального режиму потребує benchmark (GPU-05); чесно — CPU.
-        if (requested == GpuModes.Auto)
+        // 3. AUTO: адаптивний вибір режиму (GPU-06) за профілем benchmark конкретної моделі, порогом вигоди
+        //    та доступністю GPU ENGINE; без рішення планувальника — чесно CPU (AUTO_CPU).
+        if (asked == GpuModes.Auto)
         {
-            const string reason = "AUTO: даних benchmark для вибору GPU offload немає (GPU-05); обрано CPU (ТЗ §4.4).";
-            diagnostics.Add(reason);
-            return CpuPlan(false, LlmGpuFallbackCodes.AutoCpu, reason);
+            if (scheduler is null || scheduler.SelectedMode is not (GpuModes.CpuGpu or GpuModes.Gpu))
+            {
+                var reason = scheduler is null
+                    ? "AUTO: даних benchmark для вибору GPU offload немає (GPU-05); обрано CPU (ТЗ §4.4)."
+                    : $"AUTO: {scheduler.Reason}";
+                diagnostics.Add(reason);
+                return CpuPlan(false, LlmGpuFallbackCodes.AutoCpu, reason);
+            }
+            requested = scheduler.SelectedMode;
+            diagnostics.Add($"GPU-06: {scheduler.Summary}");
+            foreach (var note in scheduler.Notes) diagnostics.Add(note);
         }
 
         // 4. Вибір GPU backend (правила узгоджені з GpuExecutionPlanner, GPU-03).
@@ -626,15 +655,15 @@ public static class GpuLlmOffloadPlanner
         if (memPlan.BudgetBytes is ulong budget) parameters["gpuMemoryBudgetBytes"] = budget.ToString(CultureInfo.InvariantCulture);
         if (!string.IsNullOrEmpty(deviceArgument)) parameters["deviceArgument"] = deviceArgument;
 
-        return new LlmGpuLaunchPlan
+        return AttachScheduler(new LlmGpuLaunchPlan
         {
-            Runnable = true, Mode = effectiveMode, RequestedMode = requested, Backend = chosen.Backend,
+            Runnable = true, Mode = effectiveMode, RequestedMode = asked, Backend = chosen.Backend,
             Device = device, DeviceArgument = deviceArgument, GpuLayers = layers, GpuLayersSetting = layersSetting,
             TotalLayers = totalLayers, KvCacheType = memPlan.KvCacheType, RuntimePath = match.RuntimeExe,
             AccelerationStatus = GpuAccelerationStatuses.Implemented, FallbackUsed = false,
             FallbackReasonCode = LlmGpuFallbackCodes.None, FallbackReason = "",
             LaunchParameters = parameters, Diagnostics = diagnostics, CreatedAt = now
-        };
+        });
     }
 
     private static bool IsLlamaDeviceToken(string value) =>

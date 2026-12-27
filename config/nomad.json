@@ -142,6 +142,7 @@
     "benchmarkContextSize": 512,
     "benchmarkRuns": 2,
     "benchmarkMaxTokens": 32,
+    "autoMinGainPercent": 5,
     "operationTimeoutMs": 300000,
     "processStopTimeoutMs": 5000
   }

@@ -71,6 +71,29 @@ public sealed class ConfigTests
         Assert.Equal(NomadErrorCodes.ConfigValidationFailed, ex.Error.Code);
     }
 
+    [Theory]
+    [InlineData(0, true)]
+    [InlineData(5, true)]
+    [InlineData(100, true)]
+    [InlineData(-0.1, false)]
+    [InlineData(100.1, false)]
+    public void Load_GpuAutoMinGainPercent_ValidatesRange(double value, bool valid)
+    {
+        using var ws = new TestWorkspace("cfg-gpu06-threshold");
+        ws.WriteBaseConfig();
+        ws.WriteLocalConfig("{ \"gpuEngine\": { \"autoMinGainPercent\": " +
+                            value.ToString(System.Globalization.CultureInfo.InvariantCulture) + " } }");
+        var paths = NomadPaths.Discover(ws.Root);
+
+        if (valid)
+            Assert.Equal(value, NomadConfigLoader.Load(paths).Config.GpuEngine.AutoMinGainPercent);
+        else
+        {
+            var ex = Assert.Throws<NomadException>(() => NomadConfigLoader.Load(paths));
+            Assert.Equal(NomadErrorCodes.ConfigValidationFailed, ex.Error.Code);
+        }
+    }
+
     [Fact]
     public void Load_InvalidJson_ThrowsInvalidJson()
     {

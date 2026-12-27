@@ -819,7 +819,7 @@ public sealed class GpuExecutionTests
         Assert.Equal("", status.GpuHandlers);
 
         var text = GpuTexts.Status(status, ChatLanguages.Ukrainian);
-        Assert.Contains("NOMAD GPU ENGINE — стан (GPU-01–05)", text);
+        Assert.Contains("NOMAD GPU ENGINE — стан (GPU-01–06)", text);
         Assert.Contains("Фактичний режим: CPU", text);
         Assert.Contains("не застосовано (код NO_GPU_BACKEND)", text);
         Assert.Contains("OPENCL=UNSUPPORTED", text);
@@ -990,7 +990,8 @@ public sealed class GpuExecutionTests
             Assert.Contains("/gpu mode", help);
             Assert.Contains("/gpu exec", help);
             Assert.Contains("/gpu benchmark", help);
-            Assert.Contains("GPU-01–05", help);
+            Assert.Contains("GPU-01–06", help);
+            Assert.Contains("/gpu scheduler", help);
         }
     }
 

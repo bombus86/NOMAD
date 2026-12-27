@@ -1,5 +1,15 @@
 # 2026-12-27 — NOMAD AI GPU ENGINE: GPU-05 Hardware Benchmark — результати перевірок
 
+## GPU-06 — Adaptive GPU Scheduler (2026-12-27)
+
+- Release build `Nomad.slnx -c Release --no-restore`: **PASS**, 0 попереджень, 0 помилок (8.87 с).
+- Цільові xUnit після фінальних змін: `GpuSchedulerTests|GpuExecutionTests|GpuOffloadTests|GpuBenchmarkTests|GpuTests|ConfigTests` — **127/127 PASS** (27 с); тайм-аутів 0.
+- Новий `GpuSchedulerTests`: 4 випадки; `ConfigTests` отримав 5 перевірок меж порогу 0–100. Попередні прогони: 100/100, 79/79 і 115/115 PASS; фінальний прогін після додавання перевірки конфігурації: 127/127 PASS.
+- Одне початкове тестове збирання зупинилося на невірній сигнатурі `Assert.Equal`; виправлено до успішних прогонів.
+- CLI smoke в ізольованому корені підтвердив `/gpu scheduler` для явного GPU (fallback `GPU_RUNTIME_NOT_COMPATIBLE`) і `AUTO` (профіль для моделі → `AUTO_PROFILE_CPU`, бо GPU-кандидат пропущено). Реальний GPU-runtime відсутній, отже виконання CPU-GPU лишається **UNVERIFIED** (BL-96/BL-101).
+
+---
+
 **Статус:** **ACCEPTED** власником (2026-12-27, «Моє рішення ACCEPTED. GPU-06 можемо розпочинати.»). Повний звіт — [GPU-05.md](GPU-05.md).
 
 - Release build `Nomad.slnx -c Release --no-restore` (SDK 10.0.405): **PASS**, 0 попереджень, 0 помилок.
