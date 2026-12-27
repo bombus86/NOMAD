@@ -10,7 +10,7 @@ CPU-only залишається обов'язковим режимом: відс
 - **GPU-03 — CPU-GPU Execution Mode:** IMPLEMENTED, **ACCEPTED** власником (2026-12-27).
 - **GPU-04 — LLM GPU Offloading:** IMPLEMENTED, **ACCEPTED** власником (2026-12-27); реальний GPU-offload на обладнанні — UNVERIFIED, див. `docs/GPU-04.md`.
 - **GPU-05 — Hardware Benchmark:** IMPLEMENTED, **ACCEPTED** власником (2026-12-27); реальний Vulkan benchmark GT 710 пізніше виконано в межах GPU-06, див. `docs/GPU-06.md`.
-- **GPU-06 — Adaptive GPU Scheduler:** IMPLEMENTED / READY FOR ACCEPTANCE; реальний Vulkan offload GT 710 підтверджений; GPU повільніший за CPU, AUTO рекомендує CPU, див. `docs/GPU-06.md`.
+- **GPU-06 — Adaptive GPU Scheduler:** IMPLEMENTED, **ACCEPTED** власником (2026-12-27); BL-101 лишається відкритим некритичним пунктом. Реальний Vulkan offload GT 710 підтверджений; GPU повільніший за CPU, AUTO рекомендує CPU, див. `docs/GPU-06.md`.
 
 Реалізовано (GPU-01–GPU-06):
 

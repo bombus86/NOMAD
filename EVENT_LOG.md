@@ -231,3 +231,7 @@ Release build `Nomad.slnx --no-restore`: PASS 0/0 (перша повна 61,94 �
 ## 2026-12-27T17:20:00+02:00 - GPU-06: Vulkan runtime, реальний benchmark GT 710
 
 Власник повідомив, що розпакував Windows Vulkan llama.cpp у `engines/llama.cpp/windows-vulkan`. Перевірено `llama-server --list-devices`: `Vulkan0: NVIDIA GeForce GT 710`, близько 2007 MiB загалом/1706 MiB вільно. У `config/nomad.local.json` увімкнено GPU ENGINE і встановлено `mode=AUTO`; базовий `config/nomad.json` не змінювався. Перший benchmark пропустив GPU через невідому пам'ять Vulkan. Виправлено GPU-04: для невідомої пам'яті обраного API пам'ять береться з іншого API лише при збігу назви карти й сумісному відомому vendor; додається діагностика. Новий тест підтвердив це правило. Benchmark PASS: Qwen3.5-0.8B Q4_K_M, CPU 25.8 tok/s; Vulkan 5.8 tok/s, 24/24 шарів, VRAM 599.8 MB, STABLE 2/2; рекомендовано CPU. `/gpu scheduler` → AUTO_PROFILE_CPU. Фінальний Release build 0/0; `Gpu*|ConfigTests` — 159/159 PASS (32 с). BL-96 закрито; BL-101 (реальний OOM/аварійний fallback) лишено відкритим. Runtime і згенеровані локальні звіти/профілі не додаються до Git.
+
+## 2026-12-27T17:30:00+02:00 - GPU-06: приймання власником
+
+Власник прийняв GPU-06: «Критичних зауважень до представленого обсягу реалізації не бачу». BL-101 лишено відкритим і некритичним, він не блокує приймання. GPU-07 не розпочинати до окремого розпорядження власника. Приймання зафіксовано в `docs/GPU-06.md`, `STATUS.md`, `GPU/INFO.md`, `BACKLOG.md` і цьому журналі.
