@@ -50,7 +50,10 @@ API (зовнішній)     ─┘                        │
 | Запит / приклад | Інтент | Маршрут (`orchestratorRoute` / mode) | LLM | Джерело даних |
 |---|---|---|---|---|
 | `Привіт`, `Привет`, `Hello` | `greeting` | `BASE_REPLY` / `base` | ні | `ChatTexts` (локальні шаблони мовою запиту) |
-| `Хто ти?`, `Що ти вмієш?` | `capabilities` | `SYSTEM_INFO` / `base` | ні | `InfoCatalog` + реальний знімок системи |
+| `Ти хто?`, `Привіт! Ти хто?`, `Як тебе звати?`, `Who are you?`, `Кто ты?` | `identity` | `SYSTEM_INFO` / `base` | ні | `ChatTexts.Identity` (коротко: `NOMAD AI`, версія, призначення; без каталогу модулів) |
+| `Що ти вмієш?`, `What can you do?`, `Что ты умеешь?` | `capabilities` | `SYSTEM_INFO` / `base` | ні | `InfoCatalog` + реальний знімок системи (`Доступно зараз:` + `Help`) |
+| `Допоможи мені`, `Помоги мне`, `Help me` | `help_offer` | `BASE_REPLY` / `base` | ні | `ChatTexts.HelpOffer` |
+| `Вибач`, `Извини`, `Sorry` | `apology` | `BASE_REPLY` / `base` | ні | `ChatTexts.Apology` |
 | `/help` | `help` | `COMMAND` / `command` | ні | довідка команд із реального стану |
 | `/info` | `info` | `COMMAND` / `command` | ні | `InfoCatalog`, версія/схема/шляхи з реального стану |
 | `версія`, `Какая версия NOMAD?`, `What version is NOMAD?` | `version` | `BASE_REPLY` / `base` | ні | `ChatTexts.VersionInfo(SystemSnapshot)` / `ChatStore.SchemaVersion` |
@@ -70,13 +73,14 @@ API (зовнішній)     ─┘                        │
 **Важливі розмежування:**
 - «Створи папку Привіт» і «Переклади слово Привіт» **не** є привітанням, хоча містять «Привіт»: спрацьовує спеціалізований маршрут (`TOOL_BROKER` / `TRANSLATION`), а не `greeting`.
 - Привітання розпізнається як самостійний короткий вираз, а не за входженням ключового слова.
+- З `CHAT-DIAG-01` локальні наміри визначає єдиний `ChatIntentClassifier` (поділ на речення, явні пріоритети, uk/ru/en); `ChatService.IsDeterministicIntent` і `BaseReply` використовують один результат `Classify`. `Привіт!` ≠ `help`, `Ти хто?` ≠ `capabilities`, `Що ти вмієш?` = короткий перелік можливостей, `/help` = повна довідка. Повідомлення зі змістовним питанням поруч із привітанням (`Привіт! Розкажи цікавий факт…`) не перехоплюється локальним інтентом.
 - Складне запитання не підміняється шаблоном: якщо LLM доступна — `LLM`, якщо ні — чесна базова відповідь із поясненням.
 
 ---
 
 ## 4. Швидкі відповіді без LLM
 
-- Гарантовано без LLM/GGUF/llama-server/мережі: `greeting`, `capabilities`, `version`, `model`, `tool_list`, `thanks`, `status`, `repeat`, команди `COMMAND`, а також `TRANSLATION` для збігу мов, `KNOWLEDGE`, `MEMORY` (наявні сервіси).
+- Гарантовано без LLM/GGUF/llama-server/мережі: `greeting`, `identity`, `capabilities`, `help_offer`, `apology`, `thanks`, `farewell`, `confirm`, `negate`, `version`, `model`, `tool_list`, `status`, `repeat`, `time`, `arithmetic`, `memory_recall`, `memory_refusal`, `clarify`, команди `COMMAND`, а також `TRANSLATION` для збігу мов, `KNOWLEDGE`, `MEMORY` (наявні сервіси).
 - Джерела даних — **реальні реєстри/стан**, а не зашиті рядки:
   - версія/редакція/ревізія/етап — `NomadInfo` + `SystemSnapshot`;
   - версія схеми БД — `ChatStore.SchemaVersion` (`_db.SchemaVersion`);

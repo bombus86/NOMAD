@@ -1,3 +1,25 @@
+# 2026-12-27 — CHAT-DIAG-01 Діагностика й виправлення маршрутизації NOMAD CHAT — результати перевірок
+
+**Статус:** IMPLEMENTED / READY FOR ACCEPTANCE (рішення за власником; `ACCEPTED` не оголошено). Повний звіт — [CHAT-DIAG-01.md](CHAT-DIAG-01.md).
+
+- Release build `Nomad.slnx -c Release --no-restore` (SDK 10.0.405): **PASS**, 0 попереджень, 0 помилок.
+- Цільові xUnit-прогони (Release, тайм-аут 300 с):
+  - run1 `ChatDiag01Tests` — **TIMEOUT** (300 с, exit 124; тестовий прогін із великою кількістю `InlineData`; мовні варіації перероблено на один `Fact` із циклом, перезібрано).
+  - run2 `ChatDiag01Tests` — **95/95 PASS** (45 с).
+  - run3 `Fix21Tests|HelpTextTests|BuiltInWebChatHelpTests|Stabilization01Tests` — **48/48 PASS** (2 м 35 с).
+  - run4 `MinimalChatTests` — 8/9 (1 падіння очікування: `What is NOMAD? Tell me about your capabilities` → виправлено пріоритет `capabilities` > `identity`).
+  - run5 `MinimalChatTests|ChatDiag01Tests.Classifier` — **99/99 PASS** (56 с).
+  - run6 `ChatDiag01Tests|Fix21Tests|HelpTextTests|Stabilization01Tests` — **140/140 PASS** (3 м 12 с).
+  - run7 `OrchestratorTests|ApiIntegrationTests|TranslationTests` — **87/87 PASS** (1 м 54 с).
+- Новий `tests/Nomad.Tests/ChatDiag01Tests.cs`: таблиця приймання ТЗ, мовні варіації uk/ru/en (регістр, пробіли, пунктуація, кілька речень, розмовні формулювання), змішані повідомлення, LLM через `FakeLlm` (локальні інтенти `base` з 0 викликів LLM; складний запит → LLM; `/help` не перехоплюється; збій → базова відповідь + `LlmNotice`; відновлення), суміжні базові можливості (арифметика, час, версія, повтор, `/search`, `memory_recall`, `language_switch`).
+- Оновлено `tests/Nomad.Tests/Fix21Tests.cs`: `Привіт! Ти хто?`, `Ти хто?`, `Кто ты?`, `Who are you?` → інтент `identity`, маршрут `SystemInfo`, відповідь містить `NOMAD AI` і не містить `Доступно зараз`.
+- Реальний CLI без LLM `app/nomad.exe chat --root .tmp-chat-diag-01/real` (порт 8472, `LLM: NOT CONFIGURED`, exit 0, `.tmp-chat-diag-01/real-out.log`): усі 10 рядків таблиці ТЗ — PASS (`Привіт! Ти хто?` → коротка ідентичність; `Що ти вмієш?` → перелік можливостей; `/help` → повна довідка; `/capabilities` → каталог; `Яка погода на Марсі?` → чесний fallback без LLM); додатково `Вибач.`, `Ні, не потрібно.`, `Так, добре.`, `Розкажи цікавий факт про космос`, англійські `Hello! Who are you?`, `What can you do?`, `Thanks!` — PASS.
+- Реальний CLI з локальною Qwen3.5-0.8B `app/nomad.exe chat --root .tmp-chat-diag-01/real-llm` (порт 8473, `LLM: READY`, `Переклад: AVAILABLE`, exit 0, `.tmp-chat-diag-01/real-llm-out.log`): `Привіт! Ти хто?` → базова ідентичність; `Що ти вмієш?` → базовий перелік; `/ai start 2` → `Модель запущено: Qwen3.5-0.8B`; складний запит → відповідь LLM; `Дякую!` → базова подяка; `/ai stop` → процес зупинено; залишкових процесів немає.
+- `app/` перепубліковано self-contained win-x64 Release: 356 файлів, 123 936 312 Б; `app/Nomad.Chat.dll` SHA-256 `e7e4dd14…`, `app/nomad.exe` `470780e8…`.
+- Відомі обмеження: повний набір тестів не запускався (перевищує 300 с; заміщено цільовими прогонами); ручний інтерактивний ввід (BL-97) і окремий браузерний прогін WEB CHAT не виконувалися; класифікатор евристичний (BL-98).
+
+---
+
 # 2026-12-27 — CLI-CHAT-01 Conversation Role & Prompt Formatting — результати перевірок
 
 **Статус:** ACCEPTED власником (2026-12-27, «Приймаю»). Повний звіт — [CLI-CHAT-01.md](CLI-CHAT-01.md).

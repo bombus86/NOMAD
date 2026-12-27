@@ -21,20 +21,22 @@ public sealed class Fix21Tests
     }
 
     // ==================== 1. Привітання + ідентичність: базова відповідь, не пошук у БЗ ====================
+    // CHAT-DIAG-01: «Хто ти?» / «Привіт! Ти хто?» — це identity (коротка ідентичність NOMAD),
+    // а не capabilities (каталог можливостей). Каталог — лише за запитом про можливості.
 
     [Theory]
-    [InlineData("Привіт! Ти хто?", "uk", "capabilities")]
-    [InlineData("Привіт! Хто ти?", "uk", "capabilities")]
-    [InlineData("Хто ти?", "uk", "capabilities")]
-    [InlineData("Ти хто?", "uk", "capabilities")]
+    [InlineData("Привіт! Ти хто?", "uk", "identity")]
+    [InlineData("Привіт! Хто ти?", "uk", "identity")]
+    [InlineData("Хто ти?", "uk", "identity")]
+    [InlineData("Ти хто?", "uk", "identity")]
     [InlineData("Привіт", "uk", "greeting")]
-    [InlineData("Привет! Ты кто?", "ru", "capabilities")]
-    [InlineData("Привет! Кто ты?", "ru", "capabilities")]
-    [InlineData("Кто ты?", "ru", "capabilities")]
+    [InlineData("Привет! Ты кто?", "ru", "identity")]
+    [InlineData("Привет! Кто ты?", "ru", "identity")]
+    [InlineData("Кто ты?", "ru", "identity")]
     [InlineData("Привет", "ru", "greeting")]
-    [InlineData("Hello! Who are you?", "en", "capabilities")]
-    [InlineData("Hi! Who are you?", "en", "capabilities")]
-    [InlineData("Who are you?", "en", "capabilities")]
+    [InlineData("Hello! Who are you?", "en", "identity")]
+    [InlineData("Hi! Who are you?", "en", "identity")]
+    [InlineData("Who are you?", "en", "identity")]
     [InlineData("Hello", "en", "greeting")]
     public async Task GreetingAndIdentity_AreBaseReplies_WithoutKnowledgeSearch(string text, string lang, string expectedIntent)
     {
@@ -47,13 +49,16 @@ public sealed class Fix21Tests
 
         Assert.Equal("base", meta.Mode);
         Assert.Equal(expectedIntent, meta.Intent);
-        Assert.Equal(expectedIntent == "capabilities" ? OrchestratorRoutes.SystemInfo : OrchestratorRoutes.BaseReply, meta.OrchestratorRoute);
+        Assert.Equal(expectedIntent is "capabilities" or "identity" ? OrchestratorRoutes.SystemInfo : OrchestratorRoutes.BaseReply, meta.OrchestratorRoute);
         Assert.Empty(meta.Sources);
         Assert.Empty(result.Sources);
-        if (expectedIntent == "capabilities")
-            Assert.DoesNotContain("знайдено в локальній базі знань", message.Content, StringComparison.OrdinalIgnoreCase);
-        else
-            Assert.Contains("NOMAD", message.Content);
+        Assert.DoesNotContain("знайдено в локальній базі знань", message.Content, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("NOMAD", message.Content);
+        if (expectedIntent == "identity")
+        {
+            Assert.Contains("NOMAD AI", message.Content);
+            Assert.DoesNotContain("Доступно зараз", message.Content);
+        }
     }
 
     [Fact]

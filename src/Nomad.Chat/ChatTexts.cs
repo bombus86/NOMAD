@@ -218,11 +218,59 @@ public static class ChatTexts
             """
     };
 
-    public static string Greeting(string lang) => L(lang) switch
+    public static string Greeting(string lang, string? llmStatus = null)
     {
-        ChatLanguages.Russian => "Здравствуйте! Я NOMAD — локальный помощник. Работаю без интернета и без LLM: отвечаю по локальной базе знаний. Спросите «что такое NOMAD» или введите /help.",
-        ChatLanguages.English => "Hello! I am NOMAD, your local assistant. I work offline and without an LLM: answers come from the local knowledge base. Ask \"what is NOMAD\" or type /help.",
-        _ => "Вітаю! Я NOMAD — локальний помічник. Працюю без інтернету та без LLM: відповідаю за локальною базою знань. Запитайте «що таке NOMAD» або введіть /help."
+        var status = (llmStatus ?? "").Trim();
+        var hasLlm = status.Length > 0 && !string.Equals(status, LlmNotConfigured, StringComparison.OrdinalIgnoreCase);
+        return L(lang) switch
+        {
+            ChatLanguages.Russian => hasLlm
+                ? $"Здравствуйте! Я NOMAD — локальный помощник (LLM: {status}). Работаю офлайн, опираясь на локальную базу знаний. Спросите «что такое NOMAD» или введите /help."
+                : "Здравствуйте! Я NOMAD — локальный помощник. Работаю без интернета и без LLM: отвечаю по локальной базе знаний. Спросите «что такое NOMAD» или введите /help.",
+            ChatLanguages.English => hasLlm
+                ? $"Hello! I am NOMAD, your local assistant (LLM: {status}). I work offline and rely on the local knowledge base. Ask \"what is NOMAD\" or type /help."
+                : "Hello! I am NOMAD, your local assistant. I work offline and without an LLM: answers come from the local knowledge base. Ask \"what is NOMAD\" or type /help.",
+            _ => hasLlm
+                ? $"Вітаю! Я NOMAD — локальний помічник (LLM: {status}). Працюю офлайн і спираюся на локальну базу знань. Запитайте «що таке NOMAD» або введіть /help."
+                : "Вітаю! Я NOMAD — локальний помічник. Працюю без інтернету та без LLM: відповідаю за локальною базою знань. Запитайте «що таке NOMAD» або введіть /help."
+        };
+    }
+
+    /// <summary>Коротка відповідь про ідентичність NOMAD (без переліку модулів).</summary>
+    public static string Identity(string lang, bool greeted = false)
+    {
+        var greeting = greeted
+            ? L(lang) switch
+            {
+                ChatLanguages.Russian => "Здравствуйте! ",
+                ChatLanguages.English => "Hello! ",
+                _ => "Привіт! "
+            }
+            : "";
+        var version = NomadInfo.Version;
+        return L(lang) switch
+        {
+            ChatLanguages.Russian =>
+                $"{greeting}Я NOMAD AI — локальный интеллектуальный ассистент (версия {version}). Помогаю искать ответы в локальной базе знаний, работать с документами, вести диалог и использовать доступные команды. Спросите «Что ты умеешь?» или введите /help.",
+            ChatLanguages.English =>
+                $"{greeting}I am NOMAD AI, a local intelligent assistant (version {version}). I help with answers from the local knowledge base, documents, conversation and available commands. Ask \"What can you do?\" or type /help.",
+            _ =>
+                $"{greeting}Я NOMAD AI — локальний інтелектуальний асистент (версія {version}). Допомагаю з відповідями за локальною базою знань, документами, діалогом і доступними командами. Запитайте «Що ти вмієш?» або введіть /help."
+        };
+    }
+
+    public static string Apology(string lang) => L(lang) switch
+    {
+        ChatLanguages.Russian => "Ничего страшного! Я здесь, чтобы помочь. Напишите, что нужно, или введите /help.",
+        ChatLanguages.English => "No problem! I'm here to help. Tell me what you need or type /help.",
+        _ => "Нічого страшного! Я тут, щоб допомогти. Напишіть, що потрібно, або введіть /help."
+    };
+
+    public static string HelpOffer(string lang) => L(lang) switch
+    {
+        ChatLanguages.Russian => "Рад помочь! Опишите, пожалуйста, что именно нужно сделать (например, найти ответ в базе знаний или выполнить команду), или введите /help, чтобы увидеть все команды.",
+        ChatLanguages.English => "Happy to help! Please describe what you need (for example, find an answer in the knowledge base or run a command), or type /help to see all commands.",
+        _ => "Радий допомогти! Опишіть, будь ласка, що саме потрібно зробити (наприклад, знайти відповідь у базі знань чи виконати команду), або введіть /help, щоб побачити всі команди."
     };
 
     public static string Thanks(string lang) => L(lang) switch
@@ -281,11 +329,22 @@ public static class ChatTexts
         _ => "В активному контексті немає попереднього запиту, до якого можна прив'язати це уточнення. Напишіть запитання повністю або /help."
     };
 
-    public static string UnknownAnswer(string query, string lang)
+    public static string UnknownAnswer(string query, string lang, string? llmStatus = null)
     {
         var q = Truncate(query, 80);
+        var status = (llmStatus ?? "").Trim();
+        // Чесно повідомляємо фактичний режим: «без LLM» — лише коли LLM не налаштована;
+        // якщо LLM налаштована, але не відповіла — повідомляємо про її недоступність.
+        var llmUnavailable = status.Length > 0 && !string.Equals(status, LlmNotConfigured, StringComparison.OrdinalIgnoreCase);
         return L(lang) switch
         {
+            ChatLanguages.Russian when llmUnavailable =>
+                $"Я не знаю ответа на этот вопрос. В локальной базе знаний ничего не найдено по запросу «{q}».\n\n" +
+                $"Локальная LLM сейчас недоступна (LLM: {status}), поэтому я не выдумываю ответ.\n" +
+                "Что можно сделать:\n" +
+                "• уточнить запрос или ввести /search <слова>;\n" +
+                "• добавить документ TXT, MD, PDF, DOCX или RTF в разделе «Знания» (или командой /import <путь> в CLI);\n" +
+                "• посмотреть доступные возможности: /info, /help.",
             ChatLanguages.Russian =>
                 $"Я не знаю ответа на этот вопрос. В локальной базе знаний ничего не найдено по запросу «{q}».\n\n" +
                 "NOMAD сейчас работает в базовом режиме без LLM (LLM: NOT CONFIGURED), поэтому я не выдумываю ответ.\n" +
@@ -293,6 +352,13 @@ public static class ChatTexts
                 "• уточнить запрос или ввести /search <слова>;\n" +
                 "• добавить документ TXT, MD, PDF, DOCX или RTF в разделе «Знания» (или командой /import <путь> в CLI);\n" +
                 "• посмотреть доступные возможности: /info, /help.",
+            ChatLanguages.English when llmUnavailable =>
+                $"I don't know the answer to this question. Nothing was found in the local knowledge base for \"{q}\".\n\n" +
+                $"The local LLM is unavailable right now (LLM: {status}), so I do not invent an answer.\n" +
+                "What you can do:\n" +
+                "• refine the query or use /search <words>;\n" +
+                "• add a TXT, MD, PDF, DOCX or RTF document in the Knowledge section (or /import <path> in CLI);\n" +
+                "• check available capabilities: /info, /help.",
             ChatLanguages.English =>
                 $"I don't know the answer to this question. Nothing was found in the local knowledge base for \"{q}\".\n\n" +
                 "NOMAD is running in basic mode without an LLM (LLM: NOT CONFIGURED), so I do not invent an answer.\n" +
@@ -300,6 +366,13 @@ public static class ChatTexts
                 "• refine the query or use /search <words>;\n" +
                 "• add a TXT, MD, PDF, DOCX or RTF document in the Knowledge section (or /import <path> in CLI);\n" +
                 "• check available capabilities: /info, /help.",
+            _ when llmUnavailable =>
+                $"Я не знаю відповіді на це питання. У локальній базі знань нічого не знайдено за запитом «{q}».\n\n" +
+                $"Локальна LLM зараз недоступна (LLM: {status}), тому я не вигадую відповідь.\n" +
+                "Що можна зробити:\n" +
+                "• уточнити запит або ввести /search <слова>;\n" +
+                "• додати документ TXT, MD, PDF, DOCX або RTF у розділі «Знання» (або командою /import <шлях> у CLI);\n" +
+                "• переглянути доступні можливості: /info, /help.",
             _ =>
                 $"Я не знаю відповіді на це питання. У локальній базі знань нічого не знайдено за запитом «{q}».\n\n" +
                 "NOMAD зараз працює у базовому режимі без LLM (LLM: NOT CONFIGURED), тому я не вигадую відповідь.\n" +

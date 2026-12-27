@@ -35,129 +35,6 @@ public sealed partial class ChatService
         @"(?i)\b(говори|спілкуйся|відповідай|перейди|переключись|перемкни|пиши)\b.{0,40}\b(англійськ|английск|english)\w*|(?i)\b(switch to|speak|answer in|respond in)\s+english\b",
         RegexOptions.Compiled);
 
-    private static readonly Regex MemoryRefusalRegex = new(
-        @"(?i)\b(не\s+запам['’]?ятовуй|не\s+запам['’]?ятай|не\s+запам['’]?ятовувати|не\s+записуй\s+у\s+пам['’]?ять|не\s+зберігай\s+у\s+пам['’]?ять|забудь\s+(це|про\s+це)|не\s+запоминай|не\s+запомни|не\s+сохраняй\s+в\s+память|не\s+надо\s+запоминать|забудь\s+(это|об\s+этом)|don['’]?t\s+(remember|memorize|save|store)|do\s+not\s+(remember|memorize|save|store)|forget\s+(this|that|it))\b",
-        RegexOptions.Compiled);
-
-    private static readonly Regex MemoryRecallRegex = new(
-        @"(?i)(що\s+(ти\s+)?пам['’]?ятаєш|що\s+ти\s+знаєш\s+про\s+мене|що\s+пам['’]?ятаєш\s+про\s+мене|покажи\s+пам['’]?ять|моя\s+пам['’]?ять|что\s+(ты\s+)?помнишь|что\s+ты\s+знаешь\s+обо\s+мне|покажи\s+память|what\s+do\s+you\s+(remember|know\s+about\s+me)|show\s+(me\s+)?(your\s+)?memory)",
-        RegexOptions.Compiled);
-
-    // Короткі статичні системні запити (обробляються без LLM, з реального стану/реєстрів).
-    private static readonly Regex VersionIntentRegex = new(
-        @"(?i)^\s*(?:(?:яка|який|яке|какая|какой|what|which)\s+)?(?:(?:is|є)\s+(?:the\s+|це\s+)?)?(?:версія|версия|version)\b(?:\s+(?:nomad|номад|у\s+тебе|у\s+вас|твоя|твоєї|системи|системы|застосунку|приложения|продукту))?(?:\s+(?:is|of|do|does)\b(?:\s+\S+){0,3})?\s*[?!.]*\s*$",
-        RegexOptions.Compiled | RegexOptions.CultureInvariant);
-
-    private static readonly Regex ModelIntentRegex = new(
-        @"(?i)^\s*(?:(?:яка|який|яке|какая|какой|what|which)\s+)?(?:зараз\s+|сейчас\s+)?(?:активн\w*\s+|текущ\w*\s+)?(?:модель|model)\b(?:\s+(?:активна|активна\s+зараз|зараз|сейчас|використовується|используется|active|loaded|завантажена|загружена|встановлена|установлена|обрана|выбрана|nomad|номад))?\s*[?!.]*\s*$",
-        RegexOptions.Compiled | RegexOptions.CultureInvariant);
-
-    // «Хто ти?», «Ти хто?», «Привіт! Ти хто?», «Кто ты?», «Who are you?» та подібні —
-    // базові відповіді про NOMAD без LLM і без випадкового пошуку в базі знань.
-    private static readonly Regex IdentityIntentRegex = new(
-        @"(?i)(?:^|[\s,!.?;:\-—])(?:" +
-        @"хто\s+(?:ти|ви|такий\s+(?:nomad|номад))|ти\s+хто(?:\s+такий)?|ви\s+хто|" +
-        @"кто\s+(?:ты|вы|такой\s+(?:nomad|номад))|ты\s+кто(?:\s+такой)?|вы\s+кто|" +
-        @"who\s+are\s+you|what\s+are\s+you|who\s+is\s+nomad|what\s+is\s+nomad|tell\s+me\s+about\s+nomad|about\s+nomad|" +
-        @"what\s+can\s+you\s+do|your\s+capabilities|" +
-        @"що\s+таке\s+(?:nomad|номад)|що\s+ти\s+вмієш(?:\s+робити)?|що\s+вмієш|що\s+можеш|які\s+(?:у\s+тебе\s+)?можливості|твої\s+можливості|можливості\s+(?:nomad|номад|системи)|розкажи\s+про\s+(?:nomad|номад)|про\s+(?:nomad|номад)|" +
-        @"что\s+такое\s+(?:nomad|номад)|что\s+ты\s+умеешь(?:\s+делать)?|что\s+можешь|какие\s+(?:у\s+тебя\s+)?возможности|твои\s+возможности|возможности\s+(?:nomad|номад|системы)|расскажи\s+про\s+(?:nomad|номад)" +
-        @")(?=$|[\s,!.?;:\-—])",
-        RegexOptions.Compiled | RegexOptions.CultureInvariant);
-
-    // Запити про поточний час/дату за локальним годинником ОС (uk/ru/en), без LLM.
-    private static readonly Regex TimeIntentRegex = new(
-        @"(?i)(?:^|[\s,!.?;:])(?:" +
-        @"котра(?:\s+зараз)?\s+година|яка(?:\s+зараз)?\s+(?:година|дата)|який(?:\s+зараз)?\s+(?:час|день|місяць|рік)|котрий\s+час|" +
-        @"скільки\s+зараз\s+часу|скільки\s+часу\s+зараз|поточн\w*\s+(?:час|дата|день)|час\s+зараз|теперішній\s+час|" +
-        @"яка\s+сьогодні\s+дата|яке\s+сьогодні\s+(?:число|день)|який\s+сьогодні\s+день|дата\s+[ій]\s+час|дата\s+та\s+час|" +
-        @"который(?:\s+сейчас)?\s+час|сколько\s+(?:сейчас\s+)?времени|текущее\s+время|какое(?:\s+сейчас)?\s+время|" +
-        @"какая\s+сегодня\s+(?:дата|число)|какое\s+сегодня\s+число|какой\s+сегодня\s+день|дата\s+и\s+время|" +
-        @"what(?:'s|\s+is)?\s+the\s+(?:current\s+)?(?:time|date)|what\s+(?:time|date)\s+is\s+it|current\s+(?:time|date|day)|time\s+now|" +
-        @"what(?:'s|\s+is)?\s+today(?:'s)?\s+date|what\s+is\s+the\s+date|what\s+day\s+is\s+it|date\s+and\s+time" +
-        @")(?=$|[\s,!.?;:])",
-        RegexOptions.Compiled | RegexOptions.CultureInvariant);
-
-    private static readonly HashSet<string> GreetingWords = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "привіт", "вітаю", "привітання", "добрий", "доброго", "доброї", "доброе", "добрым", "добрый",
-        "хай", "привет", "здравствуй", "здравствуйте", "hello", "hi", "hey", "good", "greetings", "салют"
-    };
-
-    private static readonly HashSet<string> GreetingFillers = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "день", "дня", "ранок", "ранку", "утро", "утра", "вечір", "вечора", "вечер", "ночі", "всім", "всем",
-        "тобі", "тебе", "тебя", "nomad", "номад", "як", "справи", "дела", "there", "everyone", "morning",
-        "afternoon", "evening", "day", "friend", "друже", "друг", "друзья", "хлопці", "народ", "ласка",
-        "будь", "please", "nice", "to", "see", "you", "радий", "рада", "видеть", "как", "ты", "у", "тебя"
-    };
-
-    private static readonly HashSet<string> GreetingPhrases = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "як справи", "як ти", "як життя", "как дела", "как ты", "how are you", "how are you doing",
-        "what's up", "whats up", "добрий день", "доброго дня", "доброго ранку", "доброї ночі",
-        "доброе утро", "добрый день", "добрый вечер", "good morning", "good afternoon", "good evening"
-    };
-
-    private static readonly HashSet<string> ThanksWords = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "дякую", "дякуємо", "спасибі", "вдячний", "вдячна", "спасибо", "благодарю", "thanks", "thank", "thx"
-    };
-
-    private static readonly HashSet<string> ThanksFillers = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "велике", "велика", "вам", "тобі", "тебе", "за", "відповідь", "допомогу", "увагу", "a", "lot", "so",
-        "much", "very", "big", "большое", "огромное", "ответ", "помощь", "внимание", "you", "nomad", "номад",
-        "друзі", "друг", "друже", "ще", "еще", "раз", "дуже", "щиро", "сердечно"
-    };
-
-    private static readonly HashSet<string> FarewellPhrases = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "бувай", "бувайте", "до побачення", "прощавай", "прощавайте", "на все добре", "побачимось",
-        "до зустрічі", "щасти", "щасливо", "до зв'язку", "пока", "пока пока", "до свидания", "прощай",
-        "прощайте", "до встречи", "всего доброго", "увидимся", "счастливо", "до связи", "bye", "bye bye",
-        "goodbye", "good bye", "see you", "see ya", "see you later", "farewell", "take care", "cya",
-        "на добраніч", "добраніч", "спокойной ночи", "good night", "goodnight"
-    };
-
-    private static readonly HashSet<string> StrongFarewellWords = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "бувай", "бувайте", "прощавай", "прощавайте", "пока", "прощай", "goodbye", "bye", "farewell", "cya"
-    };
-
-    private static readonly HashSet<string> FarewellFillers = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "nomad", "номад", "друже", "друг", "there", "everyone", "всім", "всем"
-    };
-
-    private static readonly HashSet<string> ConfirmPhrases = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "так", "ага", "угу", "ок", "окей", "добре", "гаразд", "згоден", "згодна", "звісно", "правильно",
-        "точно", "вірно", "да", "хорошо", "ладно", "согласен", "согласна", "верно", "конечно", "yes",
-        "yeah", "yep", "ok", "okay", "sure", "right", "correct", "exactly", "agreed", "true"
-    };
-
-    private static readonly HashSet<string> NegatePhrases = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "ні", "не", "немає", "нет", "неа", "no", "nope", "nah", "not", "false", "ні дякую", "нет спасибо",
-        "no thanks", "no thank you", "не треба"
-    };
-
-    private static readonly HashSet<string> RepeatPhrases = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "повтори", "повтори будь ласка", "повтори ще раз", "скажи ще раз", "що ти сказав", "що ти відповів",
-        "repeat", "repeat that", "repeat please", "say that again", "say it again", "again", "повтори пожалуйста",
-        "повтори еще раз", "скажи еще раз", "что ты сказал", "что ты ответил"
-    };
-
-    private static readonly HashSet<string> ClarifyPhrases = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "не зрозумів", "не зрозуміла", "не розумію", "не зрозуміло", "що", "га", "що ти маєш на увазі",
-        "не понял", "не поняла", "не понимаю", "что", "что ты имеешь в виду",
-        "i don't understand", "i dont understand", "didn't understand", "did not understand",
-        "what", "clarify", "huh"
-    };
-
     private static readonly HashSet<string> FollowUpPhrases = new(StringComparer.OrdinalIgnoreCase)
     {
         "детальніше", "докладніше", "більше", "доклад", "приклад", "приклади", "наведи приклад", "поясни",
@@ -671,30 +548,12 @@ public sealed partial class ChatService
     private string SelectReplyMode() => LlmProvider.IsConfigured ? "llm" : "base";
 
     /// <summary>
-    /// Детерміновані системні наміри (команди/довідка/статус/повтор/відмова від пам'яті/перегляд пам'яті)
-    /// завжди обробляються базовим механізмом — навіть коли локальна LLM доступна.
+    /// Детерміновані локальні наміри (привітання, ідентичність, можливості, довідка, подяка, прощання,
+    /// вибачення, підтвердження/заперечення, повтор, версія, модель, статус, арифметика, час, пам'ять,
+    /// уточнення) завжди обробляються базовим механізмом — навіть коли локальна LLM доступна.
+    /// Рішення ухвалює єдиний ChatIntentClassifier — та сама точка маршрутизації, що й для BaseReply.
     /// </summary>
-    private static bool IsDeterministicIntent(string text, string normalized, string[] words)
-    {
-        // Швидкі (статичні/детерміновані) наміри ніколи не запускають LLM: привітання, прощання, подяка,
-        // підтвердження/заперечення, уточнення, довідка, повтор, можливості, статус, версія, модель,
-        // відмова від пам'яті та перегляд пам'яті.
-        if (IsGreeting(text, normalized, words)) return true;
-        if (IsFarewell(normalized, words)) return true;
-        if (IsThanks(text, normalized, words)) return true;
-        if (normalized.Length > 0 && (ConfirmPhrases.Contains(normalized) || NegatePhrases.Contains(normalized) || ClarifyPhrases.Contains(normalized))) return true;
-        if (IsHelpIntent(normalized, words)) return true;
-        if (IsRepeatIntent(normalized, words)) return true;
-        if (VersionIntentRegex.IsMatch(normalized)) return true;
-        if (ModelIntentRegex.IsMatch(normalized)) return true;
-        if (IsCapabilitiesIntent(text.ToLowerInvariant())) return true;
-        if (IsStatusIntent(normalized)) return true;
-        if (SafeArithmetic.TryParseQuery(text, out _)) return true;
-        if (TimeIntentRegex.IsMatch(normalized)) return true;
-        if (MemoryRefusalRegex.IsMatch(text)) return true;
-        if (MemoryRecallRegex.IsMatch(text)) return true;
-        return false;
-    }
+    private static bool IsDeterministicIntent(string text) => ChatIntentClassifier.Classify(text).IsLocal;
 
     internal sealed record LlmPrompt(LlmRequest Request, List<SourceRef> Sources, List<MemoryRef> MemoryUsed, string? Warning);
 
@@ -911,8 +770,6 @@ public sealed partial class ChatService
         ContextBuilder.ContextBuildResult context, IReadOnlyList<ChatMessage> prior, UnifiedContext unified,
         QueryAnalysis analysis, CancellationToken cancellationToken, Func<SystemSnapshot> snapshotProvider, string? requestId = null)
     {
-        var normalized = NormalizePhrase(text);
-        var words = normalized.Length == 0 ? Array.Empty<string>() : normalized.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         // Швидкі/детерміновані наміри завжди обробляються базовим механізмом і НЕ запускають LLM.
         // Знімок стану передається ліниво: привітання/подяка/довідка взагалі його не будують.
         // Відоме запитання каталогу має пріоритет над загальними системними намірами.
@@ -921,7 +778,7 @@ public sealed partial class ChatService
             var knowledge = TryKnowledgeReply(text, lang, ftsOnly: true);
             if (knowledge is not null) return knowledge;
         }
-        if (IsDeterministicIntent(text, normalized, words))
+        if (IsDeterministicIntent(text))
             return BaseReply(text, lang, null, safety, prior, snapshotProvider);
 
         if (SelectReplyMode() == "llm")
@@ -994,104 +851,111 @@ public sealed partial class ChatService
     public ReplyDraft BaseReply(string text, string lang, SystemSnapshot? snapshot, PromptSafety safety,
         IReadOnlyList<ChatMessage>? history = null, Func<SystemSnapshot>? snapshotFactory = null)
     {
-        // Знімок стану потрібен лише для статусу/можливостей/версії/моделі; для решти швидких відповідей він не будується.
+        // Знімок стану потрібен лише для статусу/можливостей; для решти швидких відповідей він не будується.
         SystemSnapshot Snap() => snapshot ?? (snapshotFactory is not null ? snapshotFactory() : SafeSnapshot());
-        var lower = text.ToLowerInvariant();
-        var normalized = NormalizePhrase(text);
-        var words = normalized.Length == 0 ? Array.Empty<string>() : normalized.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        // Єдиний розпізнавач наміру: та сама класифікація, що вирішує «LLM не потрібна» в GenerateReplyAsync.
+        var intent = ChatIntentClassifier.Classify(text);
+        var normalized = intent.Normalized;
+        var words = intent.Words;
         var lastAssistant = LastAssistantMessage(history);
 
-        if (IsGreeting(text, normalized, words))
-            return new ReplyDraft(ChatTexts.Greeting(lang), "greeting", lang);
-
-        if (IsFarewell(normalized, words))
-            return new ReplyDraft(ChatTexts.Farewell(lang), "farewell", lang);
-
-        if (IsThanks(text, normalized, words))
-            return new ReplyDraft(ChatTexts.Thanks(lang), "thanks", lang);
-
-        if (normalized.Length > 0 && ConfirmPhrases.Contains(normalized))
-            return new ReplyDraft(ChatTexts.Confirm(lang), "confirm", lang);
-
-        if (normalized.Length > 0 && NegatePhrases.Contains(normalized))
-            return new ReplyDraft(ChatTexts.Negate(lang), "negate", lang);
-
-        if (IsHelpIntent(normalized, words))
-            return new ReplyDraft(ChatTexts.Help(lang, LlmProvider.Status), "help", lang);
-
-        if (IsRepeatIntent(normalized, words))
+        switch (intent.Kind)
         {
-            return lastAssistant is null
-                ? new ReplyDraft(ChatTexts.NothingToRepeat(lang), "repeat", lang)
-                : new ReplyDraft(ChatTexts.RepeatPrevious(lastAssistant.Content, lang), "repeat", lang);
-        }
+            case ChatIntentKinds.Identity:
+                // «Ти хто?», «Як тебе звати?», «Привіт! Ти хто?» — коротка ідентичність, а не каталог можливостей.
+                return new ReplyDraft(ChatTexts.Identity(lang, intent.Greeted), ChatIntentKinds.Identity, lang);
 
-        if (VersionIntentRegex.IsMatch(normalized))
-            return new ReplyDraft(ChatTexts.VersionInfo(_store.SchemaVersion, lang), "version", lang);
-
-        if (ModelIntentRegex.IsMatch(normalized))
-        {
-            AiCurrentModelResponse? current = null;
-            try { current = _ai.LocalAi.GetCurrent(); }
-            catch { /* стан AI недоступний — покажемо лише статус */ }
-            // Статус LLM беремо напряму з модуля AI (той самий, що у знімку стану), без побудови повного знімка.
-            string llmStatus = "ERROR", llmDetail = "";
-            try
+            case ChatIntentKinds.Capabilities:
             {
-                var aiStatus = _ai.GetStatus();
-                llmStatus = aiStatus.LlmStatus;
-                llmDetail = aiStatus.LlmDetail;
+                var catalog = InfoCatalog.Build(Snap(), lang);
+                var reply = ChatTexts.CapabilitiesSummary(catalog, lang) + "\n\n" + ChatTexts.Help(lang, LlmProvider.Status);
+                return new ReplyDraft(reply, ChatIntentKinds.Capabilities, lang);
             }
-            catch { /* стан AI недоступний */ }
-            return new ReplyDraft(ChatTexts.ModelInfo(current, llmStatus, llmDetail, lang), "model", lang);
-        }
 
-        if (IsCapabilitiesIntent(lower))
-        {
-            var catalog = InfoCatalog.Build(Snap(), lang);
-            var reply = ChatTexts.CapabilitiesSummary(catalog, lang) + "\n\n" + ChatTexts.Help(lang, LlmProvider.Status);
-            return new ReplyDraft(reply, "capabilities", lang);
-        }
+            case ChatIntentKinds.Help:
+                return new ReplyDraft(ChatTexts.Help(lang, LlmProvider.Status), ChatIntentKinds.Help, lang);
 
-        if (IsStatusIntent(normalized))
-            return new ReplyDraft(ChatTexts.Status(Snap(), lang), "status", lang);
+            case ChatIntentKinds.HelpOffer:
+                return new ReplyDraft(ChatTexts.HelpOffer(lang), ChatIntentKinds.HelpOffer, lang);
 
-        // Прості арифметичні вирази: безпечний власний парсер (без LLM, eval/exec).
-        if (SafeArithmetic.TryParseQuery(text, out var arithmeticExpression))
-        {
-            var evaluated = SafeArithmetic.Evaluate(arithmeticExpression);
-            var arithmeticReply = evaluated.Status switch
+            case ChatIntentKinds.Greeting:
+                return new ReplyDraft(ChatTexts.Greeting(lang, LlmProvider.Status), ChatIntentKinds.Greeting, lang);
+
+            case ChatIntentKinds.Thanks:
+                return new ReplyDraft(ChatTexts.Thanks(lang), ChatIntentKinds.Thanks, lang);
+
+            case ChatIntentKinds.Farewell:
+                return new ReplyDraft(ChatTexts.Farewell(lang), ChatIntentKinds.Farewell, lang);
+
+            case ChatIntentKinds.Apology:
+                return new ReplyDraft(ChatTexts.Apology(lang), ChatIntentKinds.Apology, lang);
+
+            case ChatIntentKinds.Confirm:
+                return new ReplyDraft(ChatTexts.Confirm(lang), ChatIntentKinds.Confirm, lang);
+
+            case ChatIntentKinds.Negate:
+                return new ReplyDraft(ChatTexts.Negate(lang), ChatIntentKinds.Negate, lang);
+
+            case ChatIntentKinds.Repeat:
+                return lastAssistant is null
+                    ? new ReplyDraft(ChatTexts.NothingToRepeat(lang), ChatIntentKinds.Repeat, lang)
+                    : new ReplyDraft(ChatTexts.RepeatPrevious(lastAssistant.Content, lang), ChatIntentKinds.Repeat, lang);
+
+            case ChatIntentKinds.Version:
+                return new ReplyDraft(ChatTexts.VersionInfo(_store.SchemaVersion, lang), ChatIntentKinds.Version, lang);
+
+            case ChatIntentKinds.Model:
             {
-                SafeArithmetic.Status.Ok => ChatTexts.ArithmeticResult(arithmeticExpression, SafeArithmetic.Format(evaluated.Value), lang),
-                SafeArithmetic.Status.DivisionByZero => ChatTexts.ArithmeticDivisionByZero(lang),
-                SafeArithmetic.Status.TooLong or SafeArithmetic.Status.TooComplex => ChatTexts.ArithmeticTooComplex(lang),
-                SafeArithmetic.Status.Overflow => ChatTexts.ArithmeticOverflow(lang),
-                _ => ChatTexts.ArithmeticInvalid(lang)
-            };
-            return new ReplyDraft(arithmeticReply, "arithmetic", lang);
-        }
+                AiCurrentModelResponse? current = null;
+                try { current = _ai.LocalAi.GetCurrent(); }
+                catch { /* стан AI недоступний — покажемо лише статус */ }
+                // Статус LLM беремо напряму з модуля AI (той самий, що у знімку стану), без побудови повного знімка.
+                string llmStatus = "ERROR", llmDetail = "";
+                try
+                {
+                    var aiStatus = _ai.GetStatus();
+                    llmStatus = aiStatus.LlmStatus;
+                    llmDetail = aiStatus.LlmDetail;
+                }
+                catch { /* стан AI недоступний */ }
+                return new ReplyDraft(ChatTexts.ModelInfo(current, llmStatus, llmDetail, lang), ChatIntentKinds.Model, lang);
+            }
 
-        // Поточний час/дата: локальний годинник ОС із часовим поясом (без LLM).
-        if (TimeIntentRegex.IsMatch(normalized))
-            return new ReplyDraft(ChatTexts.CurrentTime(DateTimeOffset.Now, lang), "time", lang);
+            case ChatIntentKinds.Status:
+                return new ReplyDraft(ChatTexts.Status(Snap(), lang), ChatIntentKinds.Status, lang);
 
-        // Явне прохання не запам'ятовувати: фіксуємо лише хеш тексту, щоб чернетка не створювалася.
-        if (TryDetectMemoryRefusal(text, out var refusedContent))
-        {
-            var target = refusedContent.Length > 0 ? refusedContent : LastUserMessage(history);
-            var recorded = !string.IsNullOrWhiteSpace(target) && _memory.RecordRefusal(target);
-            return new ReplyDraft(ChatTexts.MemoryRefusalAck(lang), "memory_refusal", lang)
+            case ChatIntentKinds.Arithmetic:
             {
-                Warning = recorded ? "memory_refusal_recorded" : "memory_refusal"
-            };
+                // Прості арифметичні вирази: безпечний власний парсер (без LLM, eval/exec).
+                var arithmeticReply = SafeArithmetic.TryParseQuery(text, out var arithmeticExpression)
+                    ? EvaluateArithmetic(arithmeticExpression, lang)
+                    : ChatTexts.ArithmeticInvalid(lang);
+                return new ReplyDraft(arithmeticReply, ChatIntentKinds.Arithmetic, lang);
+            }
+
+            case ChatIntentKinds.Time:
+                // Поточний час/дата: локальний годинник ОС із часовим поясом (без LLM).
+                return new ReplyDraft(ChatTexts.CurrentTime(DateTimeOffset.Now, lang), ChatIntentKinds.Time, lang);
+
+            case ChatIntentKinds.MemoryRefusal:
+            {
+                // Явне прохання не запам'ятовувати: фіксуємо лише хеш тексту, щоб чернетка не створювалася.
+                TryDetectMemoryRefusal(text, out var refusedContent);
+                var target = refusedContent.Length > 0 ? refusedContent : LastUserMessage(history);
+                var recorded = !string.IsNullOrWhiteSpace(target) && _memory.RecordRefusal(target);
+                return new ReplyDraft(ChatTexts.MemoryRefusalAck(lang), ChatIntentKinds.MemoryRefusal, lang)
+                {
+                    Warning = recorded ? "memory_refusal_recorded" : "memory_refusal"
+                };
+            }
+
+            case ChatIntentKinds.MemoryRecall:
+                // «Що ти пам'ятаєш про мене?» — лише затверджена пам'ять (APPROVED; CONFIRMED має пріоритет), без чернеток.
+                return MemoryRecallReply(lang);
+
+            case ChatIntentKinds.Clarify:
+                return new ReplyDraft(ChatTexts.Clarify(lang), ChatIntentKinds.Clarify, lang);
         }
-
-        // «Що ти пам'ятаєш про мене?» — лише затверджена пам'ять (APPROVED; CONFIRMED має пріоритет), без чернеток.
-        if (MemoryRecallRegex.IsMatch(text))
-            return MemoryRecallReply(lang);
-
-        if (normalized.Length > 0 && ClarifyPhrases.Contains(normalized))
-            return new ReplyDraft(ChatTexts.Clarify(lang), "clarify", lang);
 
         var lastUserQuery = LastUserMessage(history);
         // Попередній запит, який реально використала база знань (може об'єднувати кілька уточнень).
@@ -1117,14 +981,27 @@ public sealed partial class ChatService
         var fromMemory = TryMemoryContextReply(text, lang);
         if (fromMemory is not null) return fromMemory;
 
-        return new ReplyDraft(ChatTexts.UnknownAnswer(text, lang), "unknown", lang);
+        return new ReplyDraft(ChatTexts.UnknownAnswer(text, lang, LlmProvider.Status), "unknown", lang);
+    }
+
+    private static string EvaluateArithmetic(string expression, string lang)
+    {
+        var evaluated = SafeArithmetic.Evaluate(expression);
+        return evaluated.Status switch
+        {
+            SafeArithmetic.Status.Ok => ChatTexts.ArithmeticResult(expression, SafeArithmetic.Format(evaluated.Value), lang),
+            SafeArithmetic.Status.DivisionByZero => ChatTexts.ArithmeticDivisionByZero(lang),
+            SafeArithmetic.Status.TooLong or SafeArithmetic.Status.TooComplex => ChatTexts.ArithmeticTooComplex(lang),
+            SafeArithmetic.Status.Overflow => ChatTexts.ArithmeticOverflow(lang),
+            _ => ChatTexts.ArithmeticInvalid(lang)
+        };
     }
 
     /// <summary>Виявити прохання «не запам'ятовуй…»; повертає залишок тексту, який не можна зберігати.</summary>
     private static bool TryDetectMemoryRefusal(string text, out string refusedContent)
     {
         refusedContent = "";
-        var m = MemoryRefusalRegex.Match(text);
+        var m = ChatIntentClassifier.MemoryRefusalRegex.Match(text);
         if (!m.Success) return false;
         var remainder = (text[..m.Index] + " " + text[(m.Index + m.Length)..]).Trim();
         remainder = remainder.Trim(':', '-', '—', ',', '.', ';', ' ');
@@ -1224,88 +1101,6 @@ public sealed partial class ChatService
             if (draft is not null) return draft;
         }
         return null;
-    }
-
-    private static string NormalizePhrase(string? text)
-    {
-        var lower = (text ?? "").Trim().ToLowerInvariant();
-        var sb = new StringBuilder(lower.Length);
-        var pendingSpace = false;
-        foreach (var ch in lower)
-        {
-            if (char.IsLetterOrDigit(ch) || ch is '\'' or '’')
-            {
-                if (pendingSpace && sb.Length > 0) sb.Append(' ');
-                pendingSpace = false;
-                sb.Append(ch == '’' ? '\'' : ch);
-            }
-            else
-            {
-                pendingSpace = true;
-            }
-        }
-        return sb.ToString();
-    }
-
-    private static bool IsGreeting(string text, string normalized, string[] words)
-    {
-        if (text.Length > 80 || normalized.Length == 0) return false;
-        if (GreetingPhrases.Contains(normalized)) return true;
-        if (words.Length == 0 || !GreetingWords.Contains(words[0])) return false;
-        for (var i = 1; i < words.Length; i++)
-            if (!GreetingFillers.Contains(words[i])) return false;
-        return true;
-    }
-
-    private static bool IsFarewell(string normalized, string[] words)
-    {
-        if (normalized.Length == 0) return false;
-        if (FarewellPhrases.Contains(normalized)) return true;
-        if (words.Length == 0 || words.Length > 3 || !StrongFarewellWords.Contains(words[0])) return false;
-        for (var i = 1; i < words.Length; i++)
-            if (!FarewellFillers.Contains(words[i])) return false;
-        return true;
-    }
-
-    private static bool IsThanks(string text, string normalized, string[] words)
-    {
-        if (text.Length > 80 || normalized.Length == 0 || words.Length == 0 || !ThanksWords.Contains(words[0])) return false;
-        for (var i = 1; i < words.Length; i++)
-            if (!ThanksFillers.Contains(words[i])) return false;
-        return true;
-    }
-
-    private static bool IsHelpIntent(string normalized, string[] words)
-    {
-        if (normalized.Length == 0) return false;
-        if (normalized is "допомога" or "допоможи" or "допоможіть" or "help" or "help me" or "help please" or
-            "довідка" or "справка" or "команди" or "commands" or "список команд" or "show commands" or
-            "покажи команди" or "які є команди" or "какие есть команды" or "що ти вмієш робити" or
-            "что ты умеешь делать" or "які команди" or "какие команды") return true;
-        if (words.Length is > 0 and <= 3 && (words[0] == "допоможи" || words[0] == "допоможіть" || words[0] == "help")) return true;
-        return normalized.Contains("список команд") || normalized.Contains("list commands") ||
-               normalized.Contains("show commands");
-    }
-
-    private static bool IsRepeatIntent(string normalized, string[] words)
-    {
-        if (normalized.Length == 0) return false;
-        if (RepeatPhrases.Contains(normalized)) return true;
-        return words.Length is > 0 and <= 4 && (words[0] == "повтори" || words[0] == "повторіть" || words[0] == "repeat");
-    }
-
-    private static bool IsCapabilitiesIntent(string lower) => IdentityIntentRegex.IsMatch(lower);
-
-    private static bool IsStatusIntent(string normalized)
-    {
-        if (normalized.Length == 0) return false;
-        if (normalized is "статус" or "status" or "стан" or "стан системи" or "статус системи" or "статус системы" or
-            "состояние системы" or "состояние" or "system status" or "check status" or "перевір статус" or
-            "перевір стан" or "проверить статус" or "проверить состояние" or "як стан системи" or "как состояние системы")
-            return true;
-        return normalized.Contains("статус системи") || normalized.Contains("стан системи") ||
-               normalized.Contains("system status") || normalized.Contains("статус системы") ||
-               normalized.Contains("состояние системы");
     }
 
     private static ChatMessage? LastAssistantMessage(IReadOnlyList<ChatMessage>? history)

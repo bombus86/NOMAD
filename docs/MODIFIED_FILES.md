@@ -1,3 +1,19 @@
+# 2026-12-27 — CHAT-DIAG-01 Діагностика й виправлення маршрутизації NOMAD CHAT
+
+Нові:
+- src/Nomad.Chat/ChatIntentClassifier.cs (єдиний класифікатор локальних намірів: поділ на речення, явні пріоритети, uk/ru/en)
+- tests/Nomad.Tests/ChatDiag01Tests.cs (+ таблиця приймання ТЗ, мовні варіації, `FakeLlm`-тести, суміжні базові можливості)
+- docs/CHAT-DIAG-01.md
+
+Змінені:
+- src/Nomad.Chat/ChatService.cs (`IsDeterministicIntent` → `ChatIntentClassifier.Classify`; `BaseReply` → `switch (intent.Kind)`; видалено дубльовані таблиці/regex/хелпери; виділено `EvaluateArithmetic`; `TryDetectMemoryRefusal` через класифікатор)
+- src/Nomad.Chat/ChatTexts.cs (`Greeting(lang, llmStatus)`, `Identity(lang, greeted)`, `Apology`, `HelpOffer`, `UnknownAnswer(query, lang, llmStatus)`)
+- src/Nomad.Chat/Orchestrator.cs (`identity` → `SystemInfo`; `apology`/`help_offer` → `BaseReply`; розширено `SystemQueryRegex` формулюваннями ідентичності)
+- tests/Nomad.Tests/Fix21Tests.cs (очікування ідентичності: інтент `identity`, маршрут `SystemInfo`, без `Доступно зараз`)
+- docs/RESPONSE_ROUTING.md (таблиця маршрутів: `identity`, `help_offer`, `apology`; примітка про єдиний класифікатор)
+- STATUS.md, BACKLOG.md (BL-78, BL-97, BL-98), EVENT_LOG.md, docs/TEST_RESULTS.md, docs/MODIFIED_FILES.md, docs/NOMAD_DEV_LOG.md
+- app/ (перепубліковано self-contained: 356 файлів, 123 936 312 Б)
+
 # 2026-12-27 — CLI-CHAT-01 Conversation Role & Prompt Formatting
 
 Нові:

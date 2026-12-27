@@ -117,7 +117,7 @@ public sealed class Orchestrator
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
     private static readonly Regex SystemQueryRegex = new(
-        @"(?i)(?:\bстатус\b|\bstatus\b|стан\s+системи|состояние\s+системы|можливост\w*|возможност\w*|capabilities|що\s+ти\s+вмієш|що\s+вмієш|що\s+можеш|что\s+ты\s+умеешь|что\s+можешь|what\s+can\s+you\s+do|who\s+are\s+you|хто\s+ти|ти\s+хто|кто\s+ты|ты\s+кто|версі[яю]\w*|верси[яю]\w*|\bversion\b|\bnomad\b|\bномад\b|систем\w+\s+інформац\w*|информац\w*\s+о\s+системе|system\s+info|параметри\s+системи)",
+        @"(?i)(?:\bстатус\b|\bstatus\b|стан\s+системи|состояние\s+системы|можливост\w*|возможност\w*|capabilities|що\s+ти\s+вмієш|що\s+вмієш|що\s+можеш|что\s+ты\s+умеешь|что\s+можешь|what\s+can\s+you\s+do|who\s+are\s+you|what\s+are\s+you|хто\s+ти|ти\s+хто|кто\s+ты|ты\s+кто|як\s+(?:тебе|вас)\s+(?:звати|звуть)|як\s+(?:ти|ви)\s+називаєшся|как\s+(?:тебя|вас)\s+зовут|как\s+(?:ты|вы)\s+называешься|твоє\s+ім['’]?я|тво[её]\s+имя|what(?:'s|\s+is)\s+your\s+name|tell\s+me\s+about\s+yourself|розкажи\s+про\s+себе|расскажи\s+о\s+себе|представ(?:ся|ься)|версі[яю]\w*|верси[яю]\w*|\bversion\b|\bnomad\b|\bномад\b|систем\w+\s+інформац\w*|информац\w*\s+о\s+системе|system\s+info|параметри\s+системи)",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
     private static readonly Regex ClarificationCueRegex = new(
@@ -2550,6 +2550,7 @@ public sealed class Orchestrator
                 return OrchestratorRoutes.Memory;
             case "status":
             case "capabilities":
+            case "identity":
             case "help":
                 return OrchestratorRoutes.SystemInfo;
             case "clarify":
@@ -2558,7 +2559,7 @@ public sealed class Orchestrator
                 return OrchestratorRoutes.Llm;
         }
         if (mode == "llm") return OrchestratorRoutes.Llm;
-        if (intent is "unknown" or "greeting" or "farewell" or "thanks" or "confirm" or "negate" or "repeat" or "language_switch" or "memory_refusal")
+        if (intent is "unknown" or "greeting" or "farewell" or "thanks" or "confirm" or "negate" or "repeat" or "language_switch" or "memory_refusal" or "apology" or "help_offer")
             return OrchestratorRoutes.BaseReply;
         return mode == "llm" ? OrchestratorRoutes.Llm : OrchestratorRoutes.BaseReply;
     }

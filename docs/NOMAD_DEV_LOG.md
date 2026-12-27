@@ -1082,3 +1082,25 @@ Runtime-журнали застосунку: `data/logs/nomad-YYYYMMDD.log` (н�
 **Реальна перевірка** (`.tmp-gpu03/real`, порт 8453, exit 0)
 - `/gpu mode` — enabled=false, режим CPU, фактичний CPU, обробники не зареєстровано; `/gpu mode gpu` — «Режим GPU ENGINE змінено: CPU → GPU. Збережено: config/nomad.local.json (gpuEngine.mode).», фактичний CPU `DISABLED`, попередження про `enabled=false`; `/gpu status` — конфігурація GPU, фактичний CPU, «не застосовано (код DISABLED)»; `/gpu exec` — `FALLBACK_OK`, `DISABLED`, 1 спроба, 5 мс, `cpu-diagnostic`, LLM не запускався; `/gpu exec image` — `REJECTED`, `OPERATION_NOT_ON_CPU`, 0 спроб; `/gpu backends` (132 мс) — CPU=SUPPORTED, OPENCL=UNSUPPORTED, VULKAN/CUDA=NO_DRIVER, SYCL=NO_BACKEND, матриця збережена; `/gpu mode cpu-gpu` → `auto` → `cpu` — збережено; `/gpu exec llm` — `OK`, `NONE`; `/gpu mode bad`, `/gpu exec bad` — помилки з підказками; журнал `[gpu]` (виявлення 34 мс, 4 зміни режиму, виконання, fallback, відхилення, перевірка backend, вибір, ініціалізація, матриця) і `system_events`; `config/nomad.local.json` зберігає `api.authToken`; `config/nomad.json` ізольованого кореня = копія базового (лише порт). Процесів 0, порт 8453 у TIME_WAIT (без LISTEN).
 - Робочий корінь: `data/nomad.db` `b00fe691…`, `config/nomad.local.json` `fbfeb2b7…`, `config/nomad.json` `eeca6003…` — без змін. Створено `docs/GPU-03.md`; оновлено `GPU/INFO.md`, `docs/GPU-02.md` (ACCEPTED), `STATUS.md`, `EVENT_LOG.md`, `BACKLOG.md` (BL-87, BL-93, BL-94, BL-78), `docs/MODIFIED_FILES.md`, `docs/TEST_RESULTS.md`. Статус GPU-03: IMPLEMENTED / READY FOR ACCEPTANCE; `ACCEPTED` не оголошено; GPU-04 не розпочинався.
+
+# 2026-12-27 — CHAT-DIAG-01 Діагностика й виправлення маршрутизації NOMAD CHAT
+
+**Проблема.** На `Привіт! Ти хто?` CLI-чат відповідав `Доступно зараз:` + повний каталог можливостей.
+
+**Першопричина.** У `ChatService` було дві копії евристик намірів (`IsDeterministicIntent` і `BaseReply`). `IsCapabilitiesIntent` використовував `IdentityIntentRegex`, який об'єднував питання ідентичності й можливостей; `IsGreeting` спрацьовував лише для повідомлення, що цілком є привітанням. Тому `Привіт! Ти хто?` не визнавалося привітанням і потрапляло в гілку можливостей.
+
+**Рішення.**
+- Новий `src/Nomad.Chat/ChatIntentClassifier.cs`: `ChatIntentKinds`, `ChatIntentResult`, `NormalizePhrase`, `SplitWords`, `SplitClauses`, `Classify`, `ClassifyClause`; єдині таблиці слів/фраз і regex для uk/ru/en; явні пріоритети об'єднання намірів; `Greeted`; змішані повідомлення з реальним питанням не перехоплюються.
+- `ChatService`: `IsDeterministicIntent` → `ChatIntentClassifier.Classify(text).IsLocal`; `BaseReply` → `switch (intent.Kind)`; видалено старі regex/таблиці/хелпери (`IsGreeting`, `IsFarewell`, `IsThanks`, `IsHelpIntent`, `IsRepeatIntent`, `IsCapabilitiesIntent`, `IsStatusIntent` тощо); `EvaluateArithmetic`; `TryDetectMemoryRefusal` через `ChatIntentClassifier.MemoryRefusalRegex`.
+- `ChatTexts`: `Greeting(lang, llmStatus)`, `Identity(lang, greeted)`, `Apology(lang)`, `HelpOffer(lang)`, `UnknownAnswer(query, lang, llmStatus)`.
+- `Orchestrator`: `identity` → `SystemInfo`; `apology`/`help_offer` → `BaseReply`; `SystemQueryRegex` розширено формулюваннями ідентичності.
+- `Fix21Tests` оновлено; новий `ChatDiag01Tests` (95 випадків).
+
+**Збірка, тести, публікація.**
+- Release build 0/0. xUnit (тайм-аут 300 с): run1 TIMEOUT (300 с, тестовий прогін; виправлено переробкою мовних варіацій на один `Fact`); run2 95/95 PASS (45 с); run3 48/48 PASS (2 м 35 с); run4 8/9 (виправлено пріоритет `capabilities` > `identity`); run5 99/99 PASS (56 с); run6 140/140 PASS (3 м 12 с); run7 87/87 PASS (1 м 54 с).
+- `app/` перепубліковано self-contained win-x64 Release: 356 файлів, 123 936 312 Б; `app/Nomad.Chat.dll` `e7e4dd14…`, `app/nomad.exe` `470780e8…`.
+
+**Реальна перевірка.**
+- Без LLM (`.tmp-chat-diag-01/real`, порт 8472, `LLM: NOT CONFIGURED`): 10 рядків таблиці ТЗ, `/help`, `/capabilities`, `Вибач.`, `Ні, не потрібно.`, `Так, добре.`, `Розкажи цікавий факт про космос`, англійські `Hello! Who are you?`, `What can you do?`, `Thanks!` — PASS; `Привіт! Ти хто?` → коротка ідентичність без каталогу.
+- З локальною LLM (`.tmp-chat-diag-01/real-llm`, порт 8473, `LLM: READY`, junction `models`/`engines`): `Привіт! Ти хто?` і `Що ти вмієш?` — базові; `/ai start 2` → Qwen3.5-0.8B; складний запит → відповідь LLM; `Дякую!` — базова; `/ai stop`; залишкових процесів немає.
+- Робочі `config/`, `data/`, `models/`, `engines/` не змінювалися. Створено `docs/CHAT-DIAG-01.md`; оновлено `STATUS.md`, `BACKLOG.md` (BL-78, BL-97, BL-98), `EVENT_LOG.md`, `docs/TEST_RESULTS.md`, `docs/RESPONSE_ROUTING.md`, `docs/MODIFIED_FILES.md`. Статус: IMPLEMENTED / READY FOR ACCEPTANCE; `ACCEPTED` не оголошено.
