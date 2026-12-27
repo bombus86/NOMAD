@@ -5,6 +5,21 @@ Runtime-журнали застосунку: `data/logs/nomad-YYYYMMDD.log` (н�
 
 ---
 
+## 2026-12-27 — CLI-CHAT-01 Conversation Role & Prompt Formatting
+
+**Виконано**
+- Запрошення введення користувача CLI змінено з `nomad> ` на `Ви> ` (`Program.cs` використовує `CliRenderer.UserPrompt`).
+- У `CliRenderer` додано єдині константи ролей `UserPrompt = "Ви> "` і `AssistantPrefix = "NOMAD> "`; `PrintAssistantReply` — єдиний шлях відповідей асистента — друкує `NOMAD> ` через константу.
+- Приклади сесії в `docs/TOOL_BROKER.md` оновлено на `Ви>`.
+- Release build 0/0; цільові xUnit `MinimalChatTests|HelpTextTests` 15/15 PASS; `app/` перепубліковано (356 файлів, 123 908 308 Б); реальний запуск `app/nomad.exe` в ізольованих `.tmp-cli-chat-01/real` і `real-err` підтвердив сценарії 1–8 ТЗ.
+
+**Рішення**
+- Не змінювати ChatService, LLM Runtime, історію, команди, WEB Chat, API й локалізацію: достатньо двох констант у CLI та одного виклику в `Program.cs`.
+- Системні результати команд залишити без `NOMAD>`; після помилки LLM відповідь іде тим самим `PrintAssistantReply` (базова відповідь + `[LlmNotice]`).
+- Для перевірки помилки LLM використано ізольований корінь із `ai.defaultMode=MANUAL` без вибраної моделі (`AiNoModelSelected`) — без втручання в робочі дані.
+
+---
+
 ## 2026-12-27 — NOMAD AI GPU ENGINE: GPU-04 LLM GPU Offloading
 
 **Виконано**

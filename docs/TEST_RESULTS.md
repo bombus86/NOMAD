@@ -1,3 +1,15 @@
+# 2026-12-27 — CLI-CHAT-01 Conversation Role & Prompt Formatting — результати перевірок
+
+**Статус:** IMPLEMENTED / READY FOR ACCEPTANCE (рішення за власником). Повний звіт — [CLI-CHAT-01.md](CLI-CHAT-01.md).
+
+- Release build `Nomad.slnx -c Release --no-restore`: **PASS** 0 попереджень, 0 помилок (9,2 с).
+- Цільовий xUnit `MinimalChatTests|HelpTextTests` (Release, `--no-build`, тайм-аут 300 с): **15/15 PASS** (53 с).
+- Реальний портативний CLI `app/nomad.exe --root .tmp-cli-chat-01/…` (6 запусків, усі exit 0, без тайм-аутів): базовий режим без LLM (арифметика, можливості, `/status`, `/search`), база знань (`Що таке цикл?`, `Why use unit tests?`), локальна LLM Qwen3.5-0.8B (`/ai start 2` → `NOMAD> Осінь…` → `/ai stop`), багаторядкові відповіді, fallback після помилки LLM (`MANUAL` без моделі → базова відповідь + `[Режим MANUAL…]`), команди `/ai models`, `/gpu status`, українська й англійська. Старий `nomad>` — 0 збігів; `Ви>` лише як запрошення; `NOMAD>` лише перед відповідями.
+- `app/` перепубліковано: 356 файлів, 123 908 308 Б; `app/nomad.exe` SHA-256 `470780E8…`.
+- Відоме обмеження: інтерактивний ручний ввід у Windows Terminal/CMD окремо не перевірявся (BL-97, UNVERIFIED); механізм кодування не змінювався.
+
+---
+
 # 2026-12-27 — NOMAD AI GPU ENGINE: GPU-04 LLM GPU Offloading — результати перевірок
 
 **Статус:** ACCEPTED власником (2026-12-27, «GPU-04: LLM GPU Offloading приймаю. Продовжувати завдання поки не потрібно.»); GPU-01…GPU-03 — ACCEPTED власником. Повний звіт — [GPU-04.md](GPU-04.md).

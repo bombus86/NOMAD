@@ -203,16 +203,16 @@ DENY-правила (до перевірки рівня A/B):
 Приклад сесії:
 
 ```text
-nomad> /tools run filesystem.write_text path=hello.txt content=Привіт
+Ви> /tools run filesystem.write_text path=hello.txt content=Привіт
 Потрібне підтвердження виконання інструмента.
 Інструмент: Створення текстового файла (filesystem.write_text)
 Об'єкт: hello.txt
 Рівень ризику: B (потрібен дозвіл: USER_CONFIRMATION)
 ...
-nomad> /tools approve 3f2a9c1b7d4e8056 ok
+Ви> /tools approve 3f2a9c1b7d4e8056 ok
 Статус: SUCCEEDED
 ...
-nomad> /tools capabilities namespace=audio
+Ви> /tools capabilities namespace=audio
 • audio.capture — PLANNED (заплановано)
 ...
 ```

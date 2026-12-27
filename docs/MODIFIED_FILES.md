@@ -1,3 +1,15 @@
+# 2026-12-27 — CLI-CHAT-01 Conversation Role & Prompt Formatting
+
+Нові:
+- docs/CLI-CHAT-01.md
+
+Змінені:
+- src/Nomad.Cli/Program.cs (запрошення введення: `CliRenderer.UserPrompt` замість `nomad> `)
+- src/Nomad.Cli/CliRenderer.cs (`UserPrompt = "Ви> "`, `AssistantPrefix = "NOMAD> "`; `PrintAssistantReply` використовує константу)
+- docs/TOOL_BROKER.md (приклади сесії: `nomad>` → `Ви>`)
+- docs/CLI-CHAT-01.md, STATUS.md, BACKLOG.md, EVENT_LOG.md, docs/NOMAD_DEV_LOG.md, docs/TEST_RESULTS.md
+- app/ (перепубліковано self-contained: 356 файлів, 123 908 308 Б)
+
 # 2026-12-27 — NOMAD AI GPU ENGINE: GPU-04 LLM GPU Offloading
 
 Нові:

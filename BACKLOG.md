@@ -1,8 +1,17 @@
 # NOMAD ВІ 2.1 — BACKLOG (залишкові некритичні питання)
 
-Оновлено: 2026-12-27 (GPU-04; раніше — GPU-03, GPU-02, GPU-01, усунення застарілих ресурсних обмежень, ADVANCED-01G.3, ADVANCED-01G.2, ADVANCED-01G.1, ADVANCED-01F, RESOURCE-01, PORTABILITY-01, STABILIZATION-01.1, ADVANCED-01E). Критичних проблем немає; усі пункти нижче — некритичні,
+Оновлено: 2026-12-27 (CLI-CHAT-01; раніше — GPU-04, GPU-03, GPU-02, GPU-01, усунення застарілих ресурсних обмежень, ADVANCED-01G.3, ADVANCED-01G.2, ADVANCED-01G.1, ADVANCED-01F, RESOURCE-01, PORTABILITY-01, STABILIZATION-01.1, ADVANCED-01E). Критичних проблем немає; усі пункти нижче — некритичні,
 відкладені на наступні ревізії або свідомо винесені за межі виконаних етапів. Не блокують приймання STABILIZATION-01.
 ADVANCED-01C прийнято власником зі статусом **ACCEPTED WITH MINOR ISSUES** (залишки BL-25, BL-45, BL-54…BL-57 не є блокаторами й не входили в обсяг 01D).
+
+## 2026-12-27 — CLI-CHAT-01 Conversation Role & Prompt Formatting
+
+Точкове виправлення CLI: запрошення `Ви> `, префікс відповідей `NOMAD> ` через єдині константи `CliRenderer.UserPrompt`/`AssistantPrefix`; змінено лише `src/Nomad.Cli/Program.cs` і `src/Nomad.Cli/CliRenderer.cs`. Release build 0/0; `MinimalChatTests|HelpTextTests` 15/15 PASS; реальний запуск `app/nomad.exe --root .tmp-cli-chat-01/…` підтвердив сценарії 1–8 ТЗ (LLM, без LLM, база знань, багаторядкова відповідь, fallback після помилки LLM, команди, послідовність повідомлень, українська й англійська). ChatService, історія, LLM Runtime, API, WEB Chat і команди не змінювалися. **Статус:** IMPLEMENTED / READY FOR ACCEPTANCE (рішення за власником). Звіт — `docs/CLI-CHAT-01.md`.
+
+| ID | Статус після 2026-12-27 | Що змінилося / доказ |
+|---|---|---|
+| CLI-CHAT-01 | **IMPLEMENTED / READY FOR ACCEPTANCE** | `docs/CLI-CHAT-01.md`; реальний запуск портативного CLI і цільові тести. |
+| BL-97 | Відкрито (UNVERIFIED, некритично) | CLI-CHAT-01: інтерактивний ручний ввід у Windows Terminal і стандартному CMD не перевірявся окремо; перевірено реальний `app/nomad.exe` з перенаправленим UTF-8 stdin/stdout і чинний UTF-8 вивід CLI. Механізм вводу/кодування не змінювався. |
 
 ## 2026-12-27 — NOMAD AI GPU ENGINE: GPU-04 LLM GPU Offloading
 

@@ -195,7 +195,7 @@ internal static class Program
 
         while (true)
         {
-            Console.Write("nomad> ");
+            Console.Write(CliRenderer.UserPrompt);
             string? line;
             try
             {

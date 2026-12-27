@@ -8,6 +8,10 @@ namespace Nomad.Cli;
 
 internal static class CliRenderer
 {
+    // CLI-CHAT-01: єдині префікси ролей діалогу незалежно від мови інтерфейсу та режиму відповіді.
+    public const string UserPrompt = "Ви> ";
+    public const string AssistantPrefix = "NOMAD> ";
+
     private static string L(string lang, string uk, string ru, string en) => lang switch
     {
         ChatLanguages.Russian => ru,
@@ -109,7 +113,7 @@ internal static class CliRenderer
         var msg = result.AssistantMessage;
         if (msg is null) return;
         Console.WriteLine();
-        Console.WriteLine($"NOMAD> {msg.Content}");
+        Console.WriteLine($"{AssistantPrefix}{msg.Content}");
         if (!string.IsNullOrWhiteSpace(msg.Meta.LlmNotice))
             Console.WriteLine($"  [{msg.Meta.LlmNotice}]");
         if (msg.Meta.Sources.Count > 0)

@@ -191,3 +191,11 @@ Release build `Nomad.slnx --no-restore`: PASS 0/0 (перша повна 61,94 �
 ## 2026-12-27T11:30:00+02:00 - GPU-04: приймання власником
 
 Власник прийняв GPU-04 (2026-12-27: «GPU-04: LLM GPU Offloading приймаю. Продовжувати завдання поки не потрібно»). Приймання зафіксовано в docs/GPU-04.md, GPU/INFO.md, STATUS.md, BACKLOG.md, docs/TEST_RESULTS.md. GPU-05…GPU-10 не розпочинати до окремого розпорядження власника.
+
+## 2026-12-27T10:20:00+02:00 - CLI-CHAT-01 start
+
+Прочитано ТЗ CLI-CHAT-01 (CONVERSATION ROLE & PROMPT FORMATTING). Перевірено git: гілка main синхронізована з origin/main, `git pull --ff-only` — already up to date. Міні-завдання: NO APPLICABLE DEFECTS. Знайдено єдине запрошення `src/Nomad.Cli/Program.cs:198` (`nomad> `) і єдиний шлях відповідей `CliRenderer.PrintAssistantReply` (`NOMAD> `). Колізій з іншими ШІ немає.
+
+## 2026-12-27T10:35:00+02:00 - CLI-CHAT-01 end
+
+Змінено `Program.cs` (запрошення `CliRenderer.UserPrompt`) і `CliRenderer.cs` (`UserPrompt = "Ви> "`, `AssistantPrefix = "NOMAD> "`, `PrintAssistantReply` через константу); оновлено приклади `docs/TOOL_BROKER.md`. Release build `Nomad.slnx -c Release --no-restore`: PASS 0/0 (9,2 с). Цільові xUnit `MinimalChatTests|HelpTextTests`: 15/15 PASS (53 с). `app/` перепубліковано self-contained win-x64 (356 файлів, 123 908 308 Б). Реальний запуск `app/nomad.exe --root .tmp-cli-chat-01/…` (ізольовані корені, порти 8461/8462): сценарії 1–8 ТЗ підтверджено — базові відповіді, арифметика, можливості, база знань (`Що таке цикл?`, `Why use unit tests?`), локальна LLM Qwen3.5-0.8B, багаторядкова відповідь, fallback після помилки LLM (MANUAL без моделі → базова відповідь + `[LlmNotice]`), команди `/status`, `/search`, `/ai models`, `/gpu status`, українська й англійська. Старого `nomad>` у виводах 0; `Ви>` лише як запрошення, `NOMAD>` лише перед відповідями. Робочі `config/` і `data/` не змінювалися. Статус: IMPLEMENTED / READY FOR ACCEPTANCE; `ACCEPTED` не оголошено. Звіт: `docs/CLI-CHAT-01.md`.
