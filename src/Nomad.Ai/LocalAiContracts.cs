@@ -151,6 +151,8 @@ public sealed class LocalAiState
     public int ModelsAvailable { get; init; }
     public AiErrorInfo? LastError { get; init; }
     public AiResourceCheck Resources { get; init; } = new();
+    /// <summary>GPU-04: фактичний план запуску моделі (backend, пристрій, gpuLayers, KV-cache, fallback).</summary>
+    public AiGpuLaunchInfo? Gpu { get; init; }
     public string Notice { get; init; } = "";
 }
 
@@ -173,6 +175,8 @@ public sealed class AiCurrentModelResponse
     public string? SelectedModelId { get; init; }
     public string? CurrentModelId { get; init; }
     public AiModelInfo? Model { get; init; }
+    /// <summary>GPU-04: фактичний план запуску завантаженої моделі (null — модель не завантажена).</summary>
+    public AiGpuLaunchInfo? Gpu { get; init; }
 }
 
 /// <summary>Сховище локальних налаштувань AI (режим, вибрана модель) у спільній SQLite-базі NOMAD.</summary>

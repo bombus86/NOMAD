@@ -1,3 +1,30 @@
+# 2026-12-27 — NOMAD AI GPU ENGINE: GPU-04 LLM GPU Offloading
+
+Нові:
+- src/Nomad.Ai/LlmGpuOffloadContracts.cs
+- src/Nomad.Chat/Gpu/GpuLlmOffload.cs
+- tests/Nomad.Tests/GpuOffloadTests.cs (+19 тестів)
+- docs/GPU-04.md
+
+Змінені:
+- src/Nomad.Ai/LlamaRuntime.cs (BuildArguments, LaunchOptions, GpuLayers, StartAsync(launch))
+- src/Nomad.Ai/LocalAiContracts.cs (LocalAiState.Gpu, AiCurrentModelResponse.Gpu)
+- src/Nomad.Ai/LocalAiService.cs (GpuPlanner, план запуску, ForceCpu-fallback, стан/журнал)
+- src/Nomad.Api/NomadApplication.cs (localAi.GpuPlanner = gpu)
+- src/Nomad.Api/SystemStatusService.cs (компонент gpu: GPU-01–04, LlmOffloadSummary)
+- src/Nomad.Chat/ChatTexts.cs (рядки GPU-запуску в статусі/старті AI)
+- src/Nomad.Chat/Gpu/GpuContracts.cs (Partial/Implemented, LlmOffloadSummary)
+- src/Nomad.Chat/Gpu/GpuExecution.cs (KvCacheType, PickDevice internal)
+- src/Nomad.Chat/Gpu/GpuModule.cs (ILlmGpuOffloadPlanner, PlanLlmLaunch, статус/підсумок, події)
+- src/Nomad.Chat/Gpu/GpuTexts.cs (тексти GPU-04, help/status/mode/backends)
+- src/Nomad.Core/Configuration/NomadConfig.cs (kvCacheType, валідація)
+- src/Nomad.Core/Errors/NomadError.cs (AiGpuUnavailable)
+- tests/Nomad.Tests/GpuTests.cs, tests/Nomad.Tests/GpuExecutionTests.cs (оновлені очікування текстів)
+- app/ (перепубліковано self-contained: 356 файлів, 123 905 684 Б)
+- docs/GPU-03.md (приймання власником), GPU/INFO.md, STATUS.md, BACKLOG.md, EVENT_LOG.md, docs/NOMAD_DEV_LOG.md, docs/TEST_RESULTS.md
+
+---
+
 # 2026-12-26 — NOMAD AI GPU ENGINE: GPU-03 CPU-GPU Execution Mode
 
 Нові:

@@ -124,7 +124,7 @@ public static class LlamaRuntimeLocator
             Source = source,
             Version = version,
             Detail = $"Runtime llama.cpp знайдено: {paths.Display(full)} (версія {version}, джерело: {(source == "portable" ? "portable у корені NOMAD" : "ai.runtimePath")}). " +
-                     "Запуск лише на CPU (-ngl 0), HTTP лише на 127.0.0.1."
+                     "Запуск типово на CPU (-ngl 0); GPU offload — лише за планом GPU ENGINE і з сумісним GPU-runtime (GPU-04); HTTP лише на 127.0.0.1."
         };
     }
 
@@ -214,9 +214,12 @@ public sealed class LlamaServerProcess : IDisposable
     public string ApiKey { get; }
     public int ContextSize { get; }
     public int Threads { get; }
+    /// <summary>GPU-04: фактичні опції запуску (gpuLayers, пристрій, KV-cache).</summary>
+    public LlamaLaunchOptions LaunchOptions { get; } = LlamaLaunchOptions.CpuOnly;
+    public int GpuLayers => LaunchOptions.GpuLayers;
     public DateTimeOffset StartedAt { get; } = DateTimeOffset.Now;
 
-    private LlamaServerProcess(Process process, int port, string apiKey, int contextSize, int threads)
+    private LlamaServerProcess(Process process, int port, string apiKey, int contextSize, int threads, LlamaLaunchOptions launchOptions)
     {
         _process = process;
         Port = port;
@@ -224,6 +227,7 @@ public sealed class LlamaServerProcess : IDisposable
         ApiKey = apiKey;
         ContextSize = contextSize;
         Threads = threads;
+        LaunchOptions = launchOptions ?? LlamaLaunchOptions.CpuOnly;
         Endpoint = $"http://127.0.0.1:{port}";
     }
 
@@ -260,11 +264,45 @@ public sealed class LlamaServerProcess : IDisposable
         }
     }
 
+    /// <summary>
+    /// Аргументи llama-server для запуску моделі. Типово CPU-only (-ngl 0); GPU-04: за планом GPU ENGINE
+    /// передаються -ngl N, (за потреби) -dev DEVICE та -ctk/-ctv TYPE (KV-cache, якщо не AUTO).
+    /// --reasoning-budget 0: без «роздумів» моделі в контексті чату (thinking-моделі повертали порожній content).
+    /// </summary>
+    public static IReadOnlyList<string> BuildArguments(string modelPath, int port, int contextSize, int threads,
+        string apiKey, LlamaLaunchOptions? launch = null)
+    {
+        var options = launch ?? LlamaLaunchOptions.CpuOnly;
+        var layers = Math.Max(0, options.GpuLayers);
+        var args = new List<string>
+        {
+            "-m", modelPath, "--host", "127.0.0.1", "--port", port.ToString(),
+            "-c", contextSize.ToString(), "-t", threads.ToString(), "-ngl", layers.ToString(),
+            "-np", "1", "--no-webui", "--api-key", apiKey, "--alias", "nomad-local",
+            "--reasoning-budget", "0"
+        };
+        if (layers > 0 && !string.IsNullOrWhiteSpace(options.DeviceArgument))
+        {
+            args.Add("-dev");
+            args.Add(options.DeviceArgument.Trim());
+        }
+        var kv = (options.KvCacheType ?? "AUTO").Trim();
+        if (layers > 0 && !string.IsNullOrWhiteSpace(kv) && !string.Equals(kv, "AUTO", StringComparison.OrdinalIgnoreCase))
+        {
+            args.Add("-ctk");
+            args.Add(kv);
+            args.Add("-ctv");
+            args.Add(kv);
+        }
+        return args;
+    }
+
     public static async Task<LlamaServerProcess> StartAsync(string exePath, string modelPath, int contextSize, int threads,
-        int timeoutSeconds, CancellationToken cancellationToken)
+        int timeoutSeconds, CancellationToken cancellationToken, LlamaLaunchOptions? launch = null)
     {
         var port = FreeLoopbackPort();
         var apiKey = Convert.ToHexString(RandomNumberGenerator.GetBytes(24)).ToLowerInvariant();
+        var options = launch ?? LlamaLaunchOptions.CpuOnly;
 
         var psi = new ProcessStartInfo
         {
@@ -275,16 +313,9 @@ public sealed class LlamaServerProcess : IDisposable
             RedirectStandardOutput = true,
             RedirectStandardError = true
         };
-        // Лише CPU: жодного offload на GPU (-ngl 0); один слот, контекст обмежений; веб-UI вимкнено.
-        // --reasoning-budget 0: без «роздумів» моделі в контексті чату (інакше thinking-моделі спалюють ліміт
-        // відповіді на приховані міркування й повертають порожній content).
-        foreach (var arg in new[]
-                 {
-                     "-m", modelPath, "--host", "127.0.0.1", "--port", port.ToString(),
-                     "-c", contextSize.ToString(), "-t", threads.ToString(), "-ngl", "0",
-                     "-np", "1", "--no-webui", "--api-key", apiKey, "--alias", "nomad-local",
-                     "--reasoning-budget", "0"
-                 })
+        // Типово CPU-only (-ngl 0); GPU-04: -ngl N / -dev / -ctk / -ctv з плану GPU ENGINE; один слот,
+        // контекст обмежений; веб-UI вимкнено.
+        foreach (var arg in BuildArguments(modelPath, port, contextSize, threads, apiKey, options))
             psi.ArgumentList.Add(arg);
 
         Process? process;
@@ -302,7 +333,7 @@ public sealed class LlamaServerProcess : IDisposable
             throw new LocalAiException(NomadErrorCodes.AiRuntimeStartFailed,
                 "Не вдалося запустити runtime llama.cpp: процес не створено.", severity: ErrorSeverity.High);
 
-        var server = new LlamaServerProcess(process, port, apiKey, contextSize, threads);
+        var server = new LlamaServerProcess(process, port, apiKey, contextSize, threads, options);
         process.OutputDataReceived += (_, e) => server.AppendTail(e.Data);
         process.ErrorDataReceived += (_, e) => server.AppendTail(e.Data);
         try

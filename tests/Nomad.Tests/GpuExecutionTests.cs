@@ -989,7 +989,7 @@ public sealed class GpuExecutionTests
             var help = GpuTexts.Help(lang);
             Assert.Contains("/gpu mode", help);
             Assert.Contains("/gpu exec", help);
-            Assert.Contains("GPU-01–03", help);
+            Assert.Contains("GPU-01–04", help);
         }
     }
 

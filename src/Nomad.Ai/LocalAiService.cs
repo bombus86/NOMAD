@@ -86,6 +86,9 @@ public sealed class LocalAiService : ILlmProvider, IAdaptiveLlmControl, IDisposa
     private string? _loadingModelName;
     private int _activeRequests;
     private bool _userStopped;
+    // GPU-04: останній план запуску моделі та моделі, для яких GPU-запуск уже збоїв (наступний запуск — CPU).
+    private AiGpuLaunchInfo? _launchInfo;
+    private readonly Dictionary<string, string> _gpuLaunchFailures = new(StringComparer.OrdinalIgnoreCase);
     private DateTimeOffset _lastStartFailureAt;
     private string? _lastStartFailureCode;
     private string? _lastStartFailureMessage;
@@ -121,6 +124,12 @@ public sealed class LocalAiService : ILlmProvider, IAdaptiveLlmControl, IDisposa
                        $"Режим AI: {_mode}.");
     }
 
+    /// <summary>
+    /// GPU-04: планувальник запуску моделі з GPU offloading (реалізує NOMAD GPU ENGINE — GpuModule).
+    /// null — GPU ENGINE не підключено: LLM запускається на CPU-only (типова поведінка AI-LOCAL-01).
+    /// </summary>
+    public ILlmGpuOffloadPlanner? GpuPlanner { get; set; }
+
     // ==================== ILlmProvider ====================
 
     public string Id => ProviderId;
@@ -153,7 +162,12 @@ public sealed class LocalAiService : ILlmProvider, IAdaptiveLlmControl, IDisposa
             var compatible = CompatibleModels(snapshot).Count;
             string loaded;
             lock (_sync) loaded = _loadedModel?.Name ?? "немає";
-            return $"Локальний AI (AI-LOCAL-01: llama.cpp, CPU-only, офлайн): runtime " +
+            AiGpuLaunchInfo? gpu;
+            lock (_sync) gpu = _launchInfo;
+            var launchNote = gpu is { GpuLayers: > 0 }
+                ? $"GPU offload: {gpu.GpuLayers} шар(ів), backend {gpu.Backend}, пристрій {gpu.Device}"
+                : "CPU-only (GPU-04: GPU offload — за планом GPU ENGINE)";
+            return $"Локальний AI (AI-LOCAL-01: llama.cpp, офлайн; {launchNote}): runtime " +
                    $"{(snapshot.Runtime.Found ? $"знайдено (версія {snapshot.Runtime.Version})" : "не знайдено")}; " +
                    $"GGUF-моделей: {snapshot.Entries.Count} (сумісних {compatible}); режим {Mode}; поточна модель: {loaded}. " +
                    "За відсутності runtime або моделі NOMAD CHAT працює в базовому режимі без LLM.";
@@ -203,7 +217,8 @@ public sealed class LocalAiService : ILlmProvider, IAdaptiveLlmControl, IDisposa
                 Mode = _mode.ToString(),
                 SelectedModelId = _selectedModelId,
                 CurrentModelId = current?.Id,
-                Model = current ?? selected
+                Model = current ?? selected,
+                Gpu = current is not null ? (_launchInfo ?? AiGpuLaunchInfo.Cpu()) : null
             };
         }
     }
@@ -460,14 +475,60 @@ public sealed class LocalAiService : ILlmProvider, IAdaptiveLlmControl, IDisposa
         var exeFull = _paths.Resolve(runtime.Path);
         var ctx = ChooseContext(entry.Info, mode, resources);
         var timeout = 30 + (int)Math.Min(150, entry.Info.SizeBytes / 1048576 / 8);
+        ulong? availRamBytes = resources.AvailableRamGb > 0
+            ? (ulong)Math.Min(ulong.MaxValue, resources.AvailableRamGb * 1073741824d)
+            : null;
+        string? gpuFailure = null;
+        lock (_sync) _gpuLaunchFailures.TryGetValue(entry.Info.Id, out gpuFailure);
+
+        // GPU-04: параметри запуску (backend, пристрій, gpuLayers, KV-cache) формує GPU ENGINE; без нього — CPU-only.
+        var request = new LlmGpuOffloadRequest
+        {
+            Operation = "LLM_INFERENCE",
+            ModelId = entry.Info.Id,
+            ModelName = entry.Info.Name,
+            ModelPath = entry.FullPath,
+            ModelFormat = entry.Info.Format,
+            Quantization = entry.Info.Quantization,
+            Architecture = entry.Info.Architecture,
+            LayerCount = entry.Info.LayerCount,
+            EmbeddingLength = entry.Info.EmbeddingLength,
+            ContextSize = ctx,
+            ModelSizeBytes = entry.Info.SizeBytes,
+            EstimatedMemoryBytes = entry.Info.EstimatedMemoryMb is int estMb ? (ulong)Math.Max(0, estMb) * 1048576UL : null,
+            AvailableRamBytes = availRamBytes,
+            RuntimePath = exeFull,
+            ForceCpu = gpuFailure is not null,
+            FailureReason = gpuFailure
+        };
+        var plan = PlanLlmLaunchSafe(GpuPlanner, request);
+        if (!plan.Runnable)
+        {
+            var blocked = new LocalAiException(NomadErrorCodes.AiGpuUnavailable,
+                $"GPU-режим недоступний, а повернення на CPU заборонено (gpuEngine.cpuFallback=false): " +
+                $"{plan.FallbackReasonCode}: {plan.FallbackReason}",
+                severity: ErrorSeverity.High);
+            RecordError(blocked);
+            _log.Error("ai", $"Не вдалося запустити модель «{entry.Info.Name}» [{blocked.Code}]: {blocked.Message}");
+            throw blocked;
+        }
+
+        var launchDesc = plan.GpuLayers > 0
+            ? $"GPU offload: backend={plan.Backend}, device={plan.Device}, gpuLayers={plan.GpuLayers}" +
+              (plan.TotalLayers is int totalL ? $"/{totalL}" : "") + $", kvCache={plan.KvCacheType}"
+            : "CPU-only (без GPU offload)";
+        if (plan.FallbackUsed)
+            launchDesc += $"; fallback: {plan.FallbackReasonCode} — {plan.FallbackReason}";
         _log.Info("ai", $"Запуск локальної моделі «{entry.Info.Name}» ({entry.Info.FileName}, {entry.Info.SizeMb:0} МБ): " +
-                        $"runtime={runtime.Path}, ctx={ctx}, threads={check.Threads}, CPU-only (без GPU offload).");
+                        $"runtime={runtime.Path}, ctx={ctx}, threads={check.Threads}; {launchDesc}.");
 
         LlamaServerProcess proc;
         lock (_sync) _loadingModelName = entry.Info.Name;
         try
         {
-            proc = await LlamaServerProcess.StartAsync(exeFull, entry.FullPath, ctx, check.Threads, timeout, cancellationToken);
+            var started = await StartModelProcessAsync(request, plan, entry, exeFull, ctx, check.Threads, timeout, cancellationToken);
+            proc = started.Process;
+            plan = started.Plan;
         }
         catch (LocalAiException ex)
         {
@@ -491,6 +552,7 @@ public sealed class LocalAiService : ILlmProvider, IAdaptiveLlmControl, IDisposa
         {
             _process = proc;
             _loadedModel = entry.Info;
+            _launchInfo = AiGpuLaunchInfo.FromPlan(plan);
             _userStopped = false;
             _lastError = null;
             _lastStartFailureAt = default;
@@ -507,8 +569,82 @@ public sealed class LocalAiService : ILlmProvider, IAdaptiveLlmControl, IDisposa
             }
         }
         _log.Info("ai", $"Локальну модель «{entry.Info.Name}» завантажено: pid={proc.ProcessId}, endpoint={proc.Endpoint} (loopback), " +
-                        $"ctx={proc.ContextSize}, threads={proc.Threads}, час запуску {(DateTimeOffset.Now - proc.StartedAt).TotalSeconds:0.0} с.");
+                        $"ctx={proc.ContextSize}, threads={proc.Threads}, {LaunchText(proc)}, час запуску {(DateTimeOffset.Now - proc.StartedAt).TotalSeconds:0.0} с.");
         return proc;
+    }
+
+    private sealed record StartedModel(LlamaServerProcess Process, LlmGpuLaunchPlan Plan);
+
+    private LlmGpuLaunchPlan PlanLlmLaunchSafe(ILlmGpuOffloadPlanner? planner, LlmGpuOffloadRequest request)
+    {
+        if (planner is null) return CpuLaunchPlan(request, false, LlmGpuFallbackCodes.None, "");
+        try
+        {
+            return planner.PlanLlmLaunch(request) ?? CpuLaunchPlan(request, true, LlmGpuFallbackCodes.GpuExecutionFailed,
+                "планувальник GPU ENGINE не повернув план; обрано CPU.");
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            _log.Warn("ai", $"Помилка планувальника GPU ENGINE: {ex.GetType().Name}: {ex.Message}; обрано CPU (fallback).");
+            return CpuLaunchPlan(request, true, LlmGpuFallbackCodes.GpuExecutionFailed,
+                $"помилка планувальника GPU ENGINE: {ex.Message}; обрано CPU.");
+        }
+    }
+
+    private static LlmGpuLaunchPlan CpuLaunchPlan(LlmGpuOffloadRequest request, bool fallback, string code, string reason)
+    {
+        var detail = request.ForceCpu && !string.IsNullOrWhiteSpace(request.FailureReason)
+            ? $"GPU-запуск не вдався: {request.FailureReason}; обрано CPU."
+            : reason;
+        return new LlmGpuLaunchPlan
+        {
+            Runnable = true, Mode = "CPU", RequestedMode = "CPU", Backend = "CPU", Device = "CPU", DeviceArgument = "",
+            GpuLayers = 0, TotalLayers = request.LayerCount, GpuLayersSetting = "0", KvCacheType = "AUTO",
+            AccelerationStatus = "NOT_IMPLEMENTED", FallbackUsed = fallback, FallbackReasonCode = code,
+            FallbackReason = detail, CreatedAt = DateTimeOffset.Now.ToString("O"),
+            LaunchParameters = new Dictionary<string, string>
+            {
+                ["operation"] = request.Operation ?? "LLM_INFERENCE", ["mode"] = "CPU", ["backend"] = "CPU",
+                ["device"] = "CPU", ["gpuLayers"] = "0", ["kvCacheType"] = "AUTO"
+            },
+            Diagnostics = Array.Empty<string>()
+        };
+    }
+
+    private async Task<StartedModel> StartModelProcessAsync(LlmGpuOffloadRequest request, LlmGpuLaunchPlan plan,
+        CatalogEntry entry, string exeFull, int ctx, int threads, int timeout, CancellationToken cancellationToken)
+    {
+        var runtimeExe = exeFull;
+        if (!string.IsNullOrWhiteSpace(plan.RuntimePath))
+        {
+            try { runtimeExe = _paths.Resolve(plan.RuntimePath!); }
+            catch { runtimeExe = plan.RuntimePath!; }
+        }
+        var options = new LlamaLaunchOptions
+        {
+            GpuLayers = Math.Max(0, plan.GpuLayers),
+            DeviceArgument = plan.DeviceArgument ?? "",
+            KvCacheType = string.IsNullOrWhiteSpace(plan.KvCacheType) ? "AUTO" : plan.KvCacheType
+        };
+        try
+        {
+            var proc = await LlamaServerProcess.StartAsync(runtimeExe, entry.FullPath, ctx, threads, timeout,
+                cancellationToken, options);
+            return new StartedModel(proc, plan);
+        }
+        catch (LocalAiException ex) when (plan.GpuLayers > 0)
+        {
+            _log.Warn("ai", $"GPU-запуск моделі «{entry.Info.Name}» (backend={plan.Backend}, gpuLayers={plan.GpuLayers}) " +
+                            $"не вдався [{ex.Code}]: {ex.Message}; повернення на CPU (fallback).");
+            lock (_sync) _gpuLaunchFailures[entry.Info.Id] = ex.Message;
+            var forced = request with { ForceCpu = true, FailureReason = ex.Message };
+            var cpuPlan = PlanLlmLaunchSafe(GpuPlanner, forced);
+            if (!cpuPlan.Runnable || cpuPlan.GpuLayers > 0) throw;
+            _log.Warn("ai", $"Fallback на CPU ({cpuPlan.FallbackReasonCode}): {cpuPlan.FallbackReason}");
+            var proc = await LlamaServerProcess.StartAsync(exeFull, entry.FullPath, ctx, threads, timeout,
+                cancellationToken, LlamaLaunchOptions.CpuOnly);
+            return new StartedModel(proc, cpuPlan);
+        }
     }
 
     private CatalogEntry? ResolveSelectedEntry(CatalogSnapshot snapshot, string? loadedId)
@@ -663,6 +799,7 @@ public sealed class LocalAiService : ILlmProvider, IAdaptiveLlmControl, IDisposa
         int activeRequests;
         LlamaServerProcess? proc;
         AiModelInfo? loaded;
+        AiGpuLaunchInfo? launchInfo;
         lock (_sync)
         {
             mode = _mode;
@@ -673,6 +810,7 @@ public sealed class LocalAiService : ILlmProvider, IAdaptiveLlmControl, IDisposa
             activeRequests = _activeRequests;
             proc = _process;
             loaded = _loadedModel;
+            launchInfo = _launchInfo;
             if (_lastError is not null)
             {
                 lastErrorCode = _lastError.Code;
@@ -740,6 +878,7 @@ public sealed class LocalAiService : ILlmProvider, IAdaptiveLlmControl, IDisposa
             ModelsAvailable = compatible.Count,
             LastError = lastErrorCode is null ? null : new AiErrorInfo { Code = lastErrorCode, Message = lastErrorMsg ?? "", At = lastErrorAt ?? "" },
             Resources = check,
+            Gpu = running ? (launchInfo ?? AiGpuLaunchInfo.Cpu()) : null,
             Notice = notice
         };
     }
@@ -791,18 +930,19 @@ public sealed class LocalAiService : ILlmProvider, IAdaptiveLlmControl, IDisposa
         if (loadingModel is not null)
         {
             return (AiStatuses.Loading,
-                $"Завантаження локальної моделі «{loadingModel}» у пам'ять (llama.cpp, CPU-only). Зачекайте завершення запуску.");
+                $"Завантаження локальної моделі «{loadingModel}» у пам'ять (llama.cpp). Зачекайте завершення запуску.");
         }
         if (running && loaded is not null && proc is not null)
         {
+            var launch = LaunchText(proc);
             if (activeRequests > 0)
             {
                 return (AiStatuses.Working,
                     $"Локальна модель «{loaded.Name}» виконує генерацію відповіді (активних запитів: {activeRequests}; " +
-                    $"llama.cpp {runtime.Version}, CPU-only, контекст {proc.ContextSize}, потоків {proc.Threads}).");
+                    $"llama.cpp {runtime.Version}, {launch}, контекст {proc.ContextSize}, потоків {proc.Threads}).");
             }
             return (AiStatuses.Loaded,
-                $"Локальна модель «{loaded.Name}» завантажена (llama.cpp {runtime.Version}, CPU-only, контекст {proc.ContextSize}, " +
+                $"Локальна модель «{loaded.Name}» завантажена (llama.cpp {runtime.Version}, {launch}, контекст {proc.ContextSize}, " +
                 $"потоків {proc.Threads}, endpoint {proc.Endpoint} лише на 127.0.0.1).");
         }
         if (!runtime.Found)
@@ -816,7 +956,18 @@ public sealed class LocalAiService : ILlmProvider, IAdaptiveLlmControl, IDisposa
             return (AiStatuses.Error, lastErrorMsg + " NOMAD працює в базовому режимі без LLM.");
         return (AiStatuses.Ready,
             $"Runtime llama.cpp знайдено (версія {runtime.Version}); сумісних GGUF-моделей: {compatible.Count}. " +
-            $"Режим {Mode}: модель буде вибрано й запущено за потреби (CPU-only, loopback 127.0.0.1).");
+            $"Режим {Mode}: модель буде вибрано й запущено за потреби (CPU-only; GPU offload — за планом GPU ENGINE, GPU-04; loopback 127.0.0.1).");
+    }
+
+    /// <summary>Опис фактичного запуску runtime для стану AI (GPU-04: шари на GPU або CPU-only).</summary>
+    private string LaunchText(LlamaServerProcess proc)
+    {
+        if (proc.GpuLayers <= 0) return "CPU-only";
+        AiGpuLaunchInfo? info;
+        lock (_sync) info = _launchInfo;
+        var kv = string.Equals(proc.LaunchOptions.KvCacheType, "AUTO", StringComparison.OrdinalIgnoreCase)
+            ? "" : $", KV-cache {proc.LaunchOptions.KvCacheType}";
+        return $"GPU offload: {proc.GpuLayers} шар(ів) на {info?.Backend ?? "GPU"} ({info?.Device ?? "пристрій за замовчуванням"}){kv}";
     }
 
     private string BuildNoModelsMessage(CatalogSnapshot snapshot)
@@ -1169,9 +1320,19 @@ public sealed class LocalAiService : ILlmProvider, IAdaptiveLlmControl, IDisposa
     {
         var code = proc.ExitCode;
         var hint = proc.TailHint();
+        var gpuWasActive = _launchInfo is { GpuLayers: > 0 } || proc.GpuLayers > 0;
+        if (gpuWasActive && _loadedModel is not null)
+        {
+            // GPU-04: після аварійного завершення GPU-запуску (імовірно OOM/помилка backend) ця модель
+            // наступного разу запускається на CPU (повернення до CPU, ТЗ §5.6, GPU-04).
+            _gpuLaunchFailures[_loadedModel.Id] =
+                $"runtime llama.cpp аварійно завершився під час GPU-запуску (gpuLayers={proc.GpuLayers}, код {code?.ToString() ?? "н/д"}).";
+            _log.Warn("ai", $"GPU-запуск моделі «{_loadedModel.Name}» аварійно завершився; наступний запуск цієї моделі — на CPU (fallback).");
+        }
         try { proc.Dispose(); } catch { /* ignore */ }
         _process = null;
         _loadedModel = null;
+        _launchInfo = null;
         _resources.ClearModelFootprint("llm");
         _lastError = new AiErrorInfo
         {
@@ -1191,6 +1352,7 @@ public sealed class LocalAiService : ILlmProvider, IAdaptiveLlmControl, IDisposa
         var pid = proc.ProcessId;
         _process = null;
         _loadedModel = null;
+        _launchInfo = null;
         _resources.ClearModelFootprint("llm");
         try { proc.Dispose(); } catch { /* ignore */ }
         _log.Info("ai", $"Runtime llama.cpp зупинено (причина: {reason}, pid={pid}); дочірній процес завершено.");

@@ -97,6 +97,7 @@ public static class NomadErrorCodes
     public const string AiUnavailable = "NOMAD_AI_UNAVAILABLE";
     public const string AiInvalidMode = "NOMAD_AI_INVALID_MODE";
     public const string AiNoModelSelected = "NOMAD_AI_NO_MODEL_SELECTED";
+    public const string AiGpuUnavailable = "NOMAD_AI_GPU_UNAVAILABLE";
 
     // EMBEDDING-01: NOMAD EMBEDDING ENGINE
     public const string EmbeddingNotConfigured = "NOMAD_EMBEDDING_NOT_CONFIGURED";

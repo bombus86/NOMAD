@@ -285,6 +285,8 @@ public sealed class GpuEngineConfig
     public bool AllowExperimental { get; set; } = false;
     /// <summary>Кількість шарів моделі на GPU: "AUTO" (типово) або ціле число (ТЗ §7.3).</summary>
     public string GpuLayers { get; set; } = "AUTO";
+    /// <summary>Тип KV-cache (GPU-04, ТЗ §7.3): AUTO (типово, f16 llama.cpp) або f32/f16/bf16/f8_e4m3/q8_0/q4_0/q4_1/iq4_nl/q5_0/q5_1.</summary>
+    public string KvCacheType { get; set; } = "AUTO";
     /// <summary>Максимум одночасних GPU-операцій (ТЗ §10.5: початково 1).</summary>
     public int MaxConcurrentOperations { get; set; } = 1;
     /// <summary>Тайм-аут виявлення обладнання, мс (ТЗ §15.2).</summary>
@@ -814,6 +816,7 @@ public static class NomadConfigLoader
 
     private static readonly string[] GpuModesAllowed = { "CPU", "CPU-GPU", "GPU", "AUTO" };
     private static readonly string[] GpuBackendsAllowed = { "AUTO", "CPU", "OPENCL", "VULKAN", "CUDA", "SYCL" };
+    private static readonly string[] GpuKvCacheAllowed = { "AUTO", "f32", "f16", "bf16", "f8_e4m3", "q8_0", "q4_0", "q4_1", "iq4_nl", "q5_0", "q5_1" };
 
     private static void ValidateGpuEngine(GpuEngineConfig g, List<string> errors)
     {
@@ -826,6 +829,9 @@ public static class NomadConfigLoader
         if (!string.Equals(g.GpuLayers, "AUTO", StringComparison.Ordinal) &&
             !(int.TryParse(g.GpuLayers, out var layers) && layers is >= 0 and <= 999))
             errors.Add($"gpuEngine.gpuLayers: дозволено AUTO або ціле число 0–999 (отримано '{g.GpuLayers}')");
+        if (string.IsNullOrWhiteSpace(g.KvCacheType) ||
+            !GpuKvCacheAllowed.Contains(g.KvCacheType.Trim(), StringComparer.OrdinalIgnoreCase))
+            errors.Add($"gpuEngine.kvCacheType: дозволено {string.Join("/", GpuKvCacheAllowed)} (отримано '{g.KvCacheType}')");
         if (g.MaxConcurrentOperations is < 1 or > 8)
             errors.Add($"gpuEngine.maxConcurrentOperations: має бути в діапазоні 1–8 (отримано {g.MaxConcurrentOperations})");
         if (g.DetectTimeoutMs is < 100 or > 60000)

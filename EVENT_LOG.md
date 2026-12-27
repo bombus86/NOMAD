@@ -180,3 +180,11 @@ Release build `Nomad.slnx --no-restore`: PASS 0/0 (перша повна 61,94 �
 ## 2026-12-26T17:10:00+02:00 — GPU-03: документація і завершення
 
 Створено `docs/GPU-03.md` (фінальний звіт NEQCS, 10 полів), оновлено `GPU/INFO.md`, `docs/GPU-02.md` (ACCEPTED), `STATUS.md`, `EVENT_LOG.md`, `BACKLOG.md` (BL-87 оновлено; BL-93, BL-94 нові; BL-78 +`.tmp-gpu03`), `docs/MODIFIED_FILES.md`, `docs/NOMAD_DEV_LOG.md`, `docs/TEST_RESULTS.md`. Статус GPU-03: IMPLEMENTED / READY FOR ACCEPTANCE; `ACCEPTED` не оголошено. GPU-04 не розпочинався. Тестові корені `.tmp-gpu01`, `.tmp-gpu02`, `.tmp-gpu03` залишено до прибирання після приймання (BL-78).
+
+## 2026-12-27T10:30:00+02:00 - GPU-03: приймання власником; GPU-04 start
+
+Власник прийняв GPU-03 (2026-12-27: «GPU-03 приймаю. Продовжуй GPU-04»). Приймання зафіксовано в docs/GPU-03.md, GPU/INFO.md, STATUS.md, BACKLOG.md. Розпочато GPU-04: LLM GPU Offloading (контракти Nomad.Ai, GpuLlmOffload, GpuModule.PlanLlmLaunch, LlamaServerProcess.BuildArguments, LocalAiService, kvCacheType, тести GpuOffloadTests).
+
+## 2026-12-27T11:00:00+02:00 - GPU-04 end
+
+Завершено GPU-04 (IMPLEMENTED / READY FOR ACCEPTANCE; рішення за власником). Release build 0/0; GpuOffloadTests (19) + Gpu*/LocalAiTests 132/132 PASS; app/ перепубліковано (356 файлів, 123 905 684 Б); реальний CLI у .tmp-gpu04/real з --root: GPU виявлено, сумісний GPU-runtime llama.cpp відсутній → LLM GPU offload: не знайдено, фактичний CPU. Реальний GPU-offload — UNVERIFIED (BL-96). Інцидент запуску без --root у основному корені: config/nomad.local.json відновлено з PRE-копії (fbfeb2b7…), 6 службових system_events видалено (BL-95). Звіт docs/GPU-04.md.

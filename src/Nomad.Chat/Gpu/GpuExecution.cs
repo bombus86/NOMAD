@@ -18,6 +18,8 @@ public sealed record GpuExecutionPolicy
     public bool CpuFallback { get; init; } = true;
     public bool AllowExperimental { get; init; }
     public string GpuLayers { get; init; } = "AUTO";
+    /// <summary>GPU-04: тип KV-cache для LLM (AUTO або f16/q8_0/q4_0…).</summary>
+    public string KvCacheType { get; init; } = "AUTO";
 }
 
 /// <summary>
@@ -256,7 +258,7 @@ public static class GpuExecutionPlanner
 
     private static string Bool(bool value) => value ? "true" : "false";
 
-    private static string PickDevice(GpuBackendInfo backend, string? preferredDevice, out string note)
+    internal static string PickDevice(GpuBackendInfo backend, string? preferredDevice, out string note)
     {
         var pref = string.IsNullOrWhiteSpace(preferredDevice) ? "AUTO" : preferredDevice.Trim();
         if (!string.Equals(pref, "AUTO", StringComparison.OrdinalIgnoreCase))

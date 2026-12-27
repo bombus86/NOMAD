@@ -71,10 +71,16 @@ public static class GpuLibraryStatuses
     public const string Unknown = "UNKNOWN";
 }
 
-/// <summary>Стан прискорення GPU. У GPU-01 прискорення не реалізовано — лише виявлення обладнання.</summary>
+/// <summary>
+/// Стан прискорення GPU. GPU-01–03: NOT_IMPLEMENTED (лише виявлення, перевірка backend, режими/план).
+/// GPU-04: PARTIAL — реалізовано LLM GPU offloading через сумісний runtime llama.cpp (потребує GPU backend
+/// і сумісний GPU-runtime; інші GPU-операції — GPU-08/09); IMPLEMENTED — план LLM реально обрав GPU offload.
+/// </summary>
 public static class GpuAccelerationStatuses
 {
     public const string NotImplemented = "NOT_IMPLEMENTED";
+    public const string Partial = "PARTIAL";
+    public const string Implemented = "IMPLEMENTED";
 }
 
 /// <summary>
@@ -180,6 +186,8 @@ public sealed record GpuEngineStatus
     public string SelectedBackend { get; init; } = GpuBackends.Cpu;
     /// <summary>Стислий підсумок статусів backend: "CPU=SUPPORTED, OPENCL=…, …".</summary>
     public string BackendSummary { get; init; } = "";
+    /// <summary>GPU-04: стислий стан LLM GPU offloading (сумісні GPU-runtime та причини fallback).</summary>
+    public string LlmOffloadSummary { get; init; } = "";
     public GpuHardwareReport Hardware { get; init; } = new();
 }
 

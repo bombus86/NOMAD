@@ -109,6 +109,8 @@ public sealed class NomadApplication : IDisposable
 
             // GPU-01: NOMAD GPU ENGINE — виявлення обладнання (лише читання даних ОС; без обчислень на GPU).
             var gpu = new GpuModule(config, logger, database, paths.Root);
+            // GPU-04: LLM Engine передає GPU ENGINE запит на план запуску моделі (backend, пристрій, gpuLayers, KV-cache).
+            localAi.GpuPlanner = gpu;
 
             var app = new NomadApplication
             {

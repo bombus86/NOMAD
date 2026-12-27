@@ -1,8 +1,40 @@
 # NOMAD ВІ 2.1 — BACKLOG (залишкові некритичні питання)
 
-Оновлено: 2026-12-26 (GPU-03; раніше — GPU-02, GPU-01, усунення застарілих ресурсних обмежень, ADVANCED-01G.3, ADVANCED-01G.2, ADVANCED-01G.1, ADVANCED-01F, RESOURCE-01, PORTABILITY-01, STABILIZATION-01.1, ADVANCED-01E). Критичних проблем немає; усі пункти нижче — некритичні,
+Оновлено: 2026-12-27 (GPU-04; раніше — GPU-03, GPU-02, GPU-01, усунення застарілих ресурсних обмежень, ADVANCED-01G.3, ADVANCED-01G.2, ADVANCED-01G.1, ADVANCED-01F, RESOURCE-01, PORTABILITY-01, STABILIZATION-01.1, ADVANCED-01E). Критичних проблем немає; усі пункти нижче — некритичні,
 відкладені на наступні ревізії або свідомо винесені за межі виконаних етапів. Не блокують приймання STABILIZATION-01.
 ADVANCED-01C прийнято власником зі статусом **ACCEPTED WITH MINOR ISSUES** (залишки BL-25, BL-45, BL-54…BL-57 не є блокаторами й не входили в обсяг 01D).
+
+## 2026-12-27 — NOMAD AI GPU ENGINE: GPU-04 LLM GPU Offloading
+
+GPU-01, GPU-02 (2026-12-26) і GPU-03 (2026-12-27) прийнято власником (**ACCEPTED**). Реалізовано GPU-04: контракт LLM Engine ↔ GPU ENGINE (`ILlmGpuOffloadPlanner`, `LlmGpuOffloadRequest` → `LlmGpuLaunchPlan`), пошук сумісного GPU-runtime llama.cpp (лише файли), контроль пам'яті GPU/спільної RAM, автоматичний/ручний `gpuLayers`, повний/частковий/CPU-only offload, fallback на CPU (у т.ч. після помилки GPU-запуску), аргументи `llama-server` (`-ngl`, `-dev`, `-ctk`, `-ctv`), `kvCacheType` у конфігурації, стан GPU-запуску в AI/API, `LLM GPU offload`/`PARTIAL` у `/gpu status` і `/status`. Release build 0/0; `GpuOffloadTests` (19) + `Gpu*`/`LocalAiTests` **132/132 PASS**; реальний запуск `app/nomad.exe --root .tmp-gpu04/real` — fallback на CPU через відсутність сумісного GPU-runtime; реальний GPU-offload на обладнанні UNVERIFIED. **Статус:** IMPLEMENTED / READY FOR ACCEPTANCE (рішення за власником). Звіт — `docs/GPU-04.md`.
+
+| ID | Статус після 2026-12-27 | Що змінилося / доказ |
+|---|---|---|
+| GPU-01 | **ACCEPTED власником** | «Приймаю GPU-01. Продовжуємо.» (2026-12-26); звіт `docs/GPU-01.md`. |
+| GPU-02 | **ACCEPTED власником** | 2026-12-26; звіт `docs/GPU-02.md`. |
+| GPU-03 | **ACCEPTED власником** | «GPU-03 приймаю. Продовжуй GPU-04» (2026-12-27); звіт `docs/GPU-03.md` (додано рядок приймання). |
+| GPU-04 | **IMPLEMENTED / READY FOR ACCEPTANCE** | `docs/GPU-04.md`; нові `src/Nomad.Ai/LlmGpuOffloadContracts.cs`, `src/Nomad.Chat/Gpu/GpuLlmOffload.cs`, `tests/Nomad.Tests/GpuOffloadTests.cs` (19); `Gpu*`/`LocalAiTests` 132/132; реальний CLI у `.tmp-gpu04/real`; `app/` 356 файлів, 123 905 684 Б. |
+| BL-87 | Відкрито (наступні етапи; оновлено) | GPU-05…GPU-10 (benchmark/автовибір, memory manager, завантаження GPU backend і GPU-обчислення, профілі, планувальник навантаження) — не розпочинати до приймання GPU-04 власником. GPU offload LLM реалізовано в GPU-04. |
+| BL-88 | Частково закрито в GPU-02 (без змін у GPU-04) | Статус підтримки backend — у матриці (`/gpu backends`); `ComputeStatus` у звіті про обладнання лишається `UNKNOWN`. |
+| BL-89 | Відкрито (відкладено) | Виявлення обладнання й перевірка API реалізовані лише для Windows; розширення на Linux — за окремим ТЗ. |
+| BL-90 | Відкрито (відкладено) | Локальна таблиця відомих PCI ID покриває обмежений перелік пристроїв; невідомі — `UNKNOWN`. |
+| BL-91 | Відкрито (UNVERIFIED на реальному обладнанні) | `CudaApiProbe` на машині без NVIDIA не виконувався; перевірити на машині з NVIDIA GPU (GPU-05/GPU-07). |
+| BL-92 | Відкрито (UNVERIFIED на реальному обладнанні) | `VulkanApiProbe` гілка з фізичними пристроями на реальному ICD не виконувалася. |
+| BL-93 | Відкрито (UNVERIFIED на реальному GPU; оновлено) | GPU-04 додав тести планувальника/модуля/сервісу з підмінами й тимчасовими файлами runtime; реальний GPU-запуск моделі та реальний OOM/збійний fallback не перевірялися (на машині немає GPU-збірки llama.cpp). |
+| BL-94 | Відкрито (процесне, некритичне; оновлено) | GPU-04: кілька ітерацій збірки/тестів через помилку компіляції `Math.Min` і очікування тестів (деталі — `docs/TEST_RESULTS.md`); на продукт не впливає. |
+| BL-95 | Відкрито (процесне; інцидент основного кореня) | GPU-04: перший запуск `app/nomad.exe` без `--root` виконався в основному корені: `gpuEngine.mode` у `config/nomad.local.json` змінено (відновлено з PRE-копії, SHA-256 `fbfeb2b7…` збігається), додано 6 службових `system_events` у `data/nomad.db` (видалено; логічно 69 записів, `max(id)=69`; байтовий SHA-256 SQLite інший через перезапис сторінок), оновлено журнал `data/logs/`. Користувацькі дані не змінювалися. Надалі CLI лише з явним `--root`. |
+| BL-96 | Відкрито (UNVERIFIED на реальному GPU) | Реальний LLM GPU offload (завантаження GGUF через GPU-runtime llama.cpp, `-ngl/-dev/-ctk/-ctv`, продуктивність, OOM-fallback) не перевірено на обладнанні: на машині лише CPU `b13368-cpu-x64`, без `ggml-{cuda,vulkan,opencl,sycl}`; backend OPENCL/VULKAN/CUDA=UNSUPPORTED, SYCL=NO_BACKEND. Перевірити з GPU-збіркою llama.cpp. |
+| BL-97 | Відкрито (евристика) | Зіставлення назв пристроїв API з токенами llama.cpp (`Vulkan0`/`CUDA0`/`SYCL0`/`OpenCL0`/`GPU0`/`CPU0`) — за зразком; за невідповідності `-dev` не передається (llama.cpp обирає пристрій типово), що фіксується в діагностиці. |
+| BL-78 | Відкрито (без змін; +1 тестовий корінь) | Додано `.tmp-gpu04` (ізольований запуск, логи, тимчасовий інструмент SQLite), не видалявся; прибрати `.tmp-gpu01`…`.tmp-gpu04` після приймання власником. |
+| BL-81 / BL-67 / BL-84…BL-86 | Відкрито (без змін) | Не входили в обсяг GPU-04. |
+
+### Міні-завдання 2026-12-27 (GPU-04)
+
+| Кандидат | Рішення |
+|---|---|
+| BL-93 | Ураховано; додано тести з підмінами/тимчасовими файлами runtime; реальний GPU — UNVERIFIED (BL-96). |
+| BL-94 | Ураховано; очікування тестів фіксувалися до запуску; відхилення зафіксовані. |
+| BL-78 | Додано `.tmp-gpu04`; прибирання після приймання. |
 
 ## 2026-12-26 — NOMAD AI GPU ENGINE: GPU-03 CPU-GPU Execution Mode
 
@@ -12,7 +44,7 @@ GPU-01 Hardware Detection і GPU-02 Backend Discovery прийнято влас�
 |---|---|---|
 | GPU-01 | **ACCEPTED власником** | «Приймаю GPU-01. Продовжуємо.» (2026-12-26); звіт `docs/GPU-01.md`. |
 | GPU-02 | **ACCEPTED власником** | «Якщо немає критичних зауважень, тоді я приймаю GPU-02…» (2026-12-26); звіт `docs/GPU-02.md` (додано рядок приймання). |
-| GPU-03 | **IMPLEMENTED / READY FOR ACCEPTANCE** | `docs/GPU-03.md`; нові `GpuExecutionContracts.cs`, `GpuExecution.cs`, `tests/Nomad.Tests/GpuExecutionTests.cs` (37); `Gpu*` 104/104, регресія 118/118 + 13/13; реальний `/gpu mode`/`/gpu exec`; `app/` 356 файлів, 123 816 428 Б. |
+| GPU-03 | **ACCEPTED власником** (2026-12-27) | `docs/GPU-03.md` (рядок приймання); «GPU-03 приймаю. Продовжуй GPU-04». |
 | BL-87 | Відкрито (наступні етапи; оновлено) | GPU-04…GPU-10 (GPU-обробники, завантаження/ініціалізація GPU backend, offloading LLM, benchmark, профілі, планувальник навантаження, memory manager, реальний fallback на GPU-шляху) — не розпочинати до приймання GPU-03 власником. |
 | BL-88 | Частково закрито в GPU-02 (без змін у GPU-03) | Статус підтримки backend — у матриці (`/gpu backends`); `ComputeStatus` у звіті про обладнання лишається `UNKNOWN`. |
 | BL-89 | Відкрито (відкладено) | Виявлення обладнання й перевірка API реалізовані лише для Windows; розширення на Linux — за окремим ТЗ. |

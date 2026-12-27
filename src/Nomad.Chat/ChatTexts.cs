@@ -1560,7 +1560,7 @@ public static class ChatTexts
     public static string AiStatus(LocalAiState s)
     {
         var sb = new StringBuilder();
-        sb.AppendLine("Локальний AI NOMAD (AI-LOCAL-01 · llama.cpp · CPU-only · офлайн)");
+        sb.AppendLine("Локальний AI NOMAD (AI-LOCAL-01 · llama.cpp · офлайн; GPU-04: GPU offload за планом GPU ENGINE)");
         sb.AppendLine($"Статус: {s.Status} — {s.Detail}");
         sb.AppendLine($"Режим: {s.Mode} (змінити: /ai mode AUTO|BASIC|MANUAL)");
         if (s.Runtime.Found)
@@ -1571,6 +1571,14 @@ public static class ChatTexts
         sb.AppendLine(s.RuntimeRunning
             ? $"Поточна модель: {s.CurrentModelName} (id {s.CurrentModelId}) · pid {s.RuntimeProcessId} · {s.RuntimeEndpoint} · ctx {s.RuntimeContextSize} · потоків {s.RuntimeThreads}"
             : "Поточна модель: не завантажена");
+        if (s.Gpu is { } gpu)
+        {
+            var launch = gpu.GpuLayers > 0
+                ? $"GPU offload: {gpu.GpuLayers}{(gpu.TotalLayers is int t ? "/" + t : "")} шар(ів) · backend {gpu.Backend} · пристрій {gpu.Device} · KV-cache {gpu.KvCacheType}"
+                : "CPU-only (0 шарів на GPU)";
+            sb.AppendLine($"Запуск моделі: {launch} · режим {gpu.Mode} (запит {gpu.RequestedMode})" +
+                          (gpu.FallbackUsed ? $" · fallback {gpu.FallbackReasonCode}: {gpu.FallbackReason}" : ""));
+        }
         sb.AppendLine($"Вибрана модель (MANUAL): {(s.SelectedModelName is null ? "не вибрано" : $"{s.SelectedModelName} (id {s.SelectedModelId})")}");
         var ext = s.Directories.External.Count == 0 ? "немає" : string.Join(", ", s.Directories.External);
         var missing = s.Directories.Missing.Count == 0 ? "" : $"; відсутні: {string.Join(", ", s.Directories.Missing)}";
@@ -1650,7 +1658,11 @@ public static class ChatTexts
     {
         var sb = new StringBuilder();
         sb.AppendLine($"Модель запущено: {s.CurrentModelName} (id {s.CurrentModelId}).");
-        sb.AppendLine($"Runtime: llama.cpp {s.Runtime.Version} · {s.RuntimeEndpoint} (лише 127.0.0.1) · pid {s.RuntimeProcessId} · ctx {s.RuntimeContextSize} · потоків {s.RuntimeThreads} · CPU-only.");
+        var launch = s.Gpu is { GpuLayers: > 0 } gpu
+            ? $"GPU offload: {gpu.GpuLayers}{(gpu.TotalLayers is int t ? "/" + t : "")} шар(ів) · backend {gpu.Backend} · пристрій {gpu.Device} · KV-cache {gpu.KvCacheType}" +
+              (gpu.FallbackUsed ? $" · fallback {gpu.FallbackReasonCode}: {gpu.FallbackReason}" : "")
+            : "CPU-only";
+        sb.AppendLine($"Runtime: llama.cpp {s.Runtime.Version} · {s.RuntimeEndpoint} (лише 127.0.0.1) · pid {s.RuntimeProcessId} · ctx {s.RuntimeContextSize} · потоків {s.RuntimeThreads} · {launch}.");
         sb.AppendLine($"Режим: {s.Mode}. Тепер звичайні запити в чаті оброблятиме локальна модель.");
         return sb.ToString().TrimEnd();
     }

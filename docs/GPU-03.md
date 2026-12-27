@@ -5,7 +5,9 @@
 **ТЗ:** `NOMAD AI GPU ENGINE — PROJECT SPECIFICATION.md` (GPU-03: CPU-GPU Execution Mode — режими CPU, CPU-GPU, GPU, AUTO; єдиний інтерфейс виконання; вибір backend; fallback; інтеграція з конфігурацією; §4, §5.6, §11.1–11.2, §12, §13.2)
 **Стандарти:** `NOMAD AI — Adaptive Environment & Resource Policy`, NEQCS
 **Попередній етап:** GPU-02 Backend Discovery — **ACCEPTED** власником (2026-12-26, «Якщо немає критичних зауважень, тоді я приймаю GPU-02. І можеш тоді розпочинати наступний етап — GPU-03: CPU-GPU Execution Mode.»)
-**Статус:** **IMPLEMENTED / READY FOR ACCEPTANCE** (рішення про приймання — за власником; `ACCEPTED` не оголошувався)
+**Статус:** **ACCEPTED** власником (2026-12-27, «GPU-03 приймаю. Продовжуй GPU-04»).
+
+> **Приймання власником (2026-12-27):** «GPU-03 приймаю. Продовжуй GPU-04.» GPU-04 розпочато після приймання GPU-03; її звіт — `docs/GPU-04.md`.
 
 ## 1. Міні-завдання
 

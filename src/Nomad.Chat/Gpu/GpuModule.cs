@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
+using Nomad.Ai;
 using Nomad.Core.Configuration;
 using Nomad.Core.Logging;
 using Nomad.Core.Storage;
@@ -11,12 +12,13 @@ namespace Nomad.Chat.Gpu;
 /// <summary>
 /// NOMAD GPU ENGINE: GPU-01 — виявлення обладнання; GPU-02 — Backend Discovery (перевірка API backend,
 /// матриця сумісності, вибір backend); GPU-03 — режими виконання (CPU/CPU-GPU/GPU/AUTO), єдиний інтерфейс
-/// виконання, Fallback Manager і явна зміна режиму з інтеграцією в конфігурацію. Модуль не виконує обчислень
-/// на GPU, не запускає LLM на GPU і не встановлює драйверів/компонентів. Виявлення й перевірка backend
-/// кешуються; кожен крок журналюється в кореневий журнал (джерело "gpu") і в system_events (kind="gpu");
-/// помилка не блокує NOMAD — робота продовжується в CPU-only.
+/// виконання, Fallback Manager і явна зміна режиму з інтеграцією в конфігурацію; GPU-04 — LLM GPU Offloading
+/// (планування запуску сумісного GGUF-runtime llama.cpp: backend, пристрій, gpuLayers, KV-cache, контроль
+/// пам'яті, fallback на CPU). Модуль не встановлює драйверів/компонентів і не завантажує файлів з мережі.
+/// Виявлення й перевірка backend кешуються; кожен крок журналюється в кореневий журнал (джерело "gpu")
+/// і в system_events (kind="gpu"); помилка не блокує NOMAD — робота продовжується в CPU-only.
 /// </summary>
-public sealed class GpuModule
+public sealed class GpuModule : ILlmGpuOffloadPlanner
 {
     public const string LogSource = "gpu";
     public const string EventKind = "gpu";
@@ -142,6 +144,7 @@ public sealed class GpuModule
         var report = GetReport();
         var backends = _backendsReport;
         var plan = _execution.Plan(new GpuExecutionRequest());
+        var llm = BuildLlmOffloadSummary(backends, null, out var runtimeReady);
         return new GpuEngineStatus
         {
             Enabled = _config.GpuEngine.Enabled,
@@ -149,15 +152,104 @@ public sealed class GpuModule
             EffectiveMode = plan.Runnable ? plan.EffectiveMode : GpuModes.None,
             EffectiveModeReasonCode = plan.FallbackReasonCode,
             EffectiveModeReason = plan.FallbackReason,
-            AccelerationImplemented = false,
-            AccelerationStatus = GpuAccelerationStatuses.NotImplemented,
+            AccelerationImplemented = runtimeReady,
+            AccelerationStatus = runtimeReady ? GpuAccelerationStatuses.Partial : GpuAccelerationStatuses.NotImplemented,
             CpuFallback = _config.GpuEngine.CpuFallback,
             PreferredBackend = _config.GpuEngine.PreferredBackend,
             SelectedBackend = backends?.SelectedBackend ?? GpuBackends.Cpu,
             BackendSummary = backends is null ? "" : GpuTexts.BackendSummary(backends),
+            LlmOffloadSummary = llm,
             GpuHandlers = string.Join(", ", _execution.RegisteredBackends),
             Hardware = report
         };
+    }
+
+    // ==================== GPU-04: LLM GPU Offloading ====================
+
+    /// <summary>
+    /// GPU-04: план запуску LLM для LLM Engine (ТЗ §11.2). Повертає backend, пристрій, gpuLayers, KV-cache,
+    /// runtime, фактичний режим, причину fallback і діагностику. Не запускає процесів і не змінює конфігурацію.
+    /// </summary>
+    public LlmGpuLaunchPlan PlanLlmLaunch(LlmGpuOffloadRequest request)
+    {
+        request ??= new LlmGpuOffloadRequest();
+        GpuBackendDiscoveryReport? backends = null;
+        var requestedMode = GpuExecutionPlanner.NormalizeMode(request.RequestedMode)
+                            ?? GpuExecutionPlanner.NormalizeMode(_config.GpuEngine.Mode) ?? GpuModes.Cpu;
+        // Перевірка backend потрібна лише для GPU-режимів (CPU та вимкнений GPU ENGINE не викликають перевірку).
+        if (requestedMode is GpuModes.CpuGpu or GpuModes.Gpu or GpuModes.Auto && _config.GpuEngine.Enabled)
+            backends = GetBackends();
+        var matches = RuntimeMatches(backends, request.RuntimePath);
+        var plan = GpuLlmOffloadPlanner.Plan(request, BuildPolicy(), backends, matches, _clock);
+        var desc = $"LLM «{request.ModelName}»: режим {plan.Mode} (запит {plan.RequestedMode}); backend {plan.Backend}; " +
+                   $"пристрій {plan.Device}; gpuLayers {plan.GpuLayers}" +
+                   (plan.TotalLayers is int t ? $"/{t}" : "") + $"; kvCache {plan.KvCacheType}" +
+                   (plan.FallbackUsed ? $"; fallback {plan.FallbackReasonCode}: {plan.FallbackReason}" : "");
+        _log.Info(LogSource, "GPU-04: " + desc + ".");
+        try
+        {
+            if (requestedMode != GpuModes.Cpu)
+            {
+                var meta = new Dictionary<string, string>
+                {
+                    ["operation"] = plan.LaunchParameters.TryGetValue("operation", out var op) ? op : GpuOperations.LlmInference,
+                    ["modelId"] = request.ModelId,
+                    ["requestedMode"] = plan.RequestedMode,
+                    ["mode"] = plan.Mode,
+                    ["backend"] = plan.Backend,
+                    ["device"] = plan.Device,
+                    ["gpuLayers"] = plan.GpuLayers.ToString(CultureInfo.InvariantCulture),
+                    ["kvCacheType"] = plan.KvCacheType,
+                    ["fallback"] = plan.FallbackUsed ? "true" : "false",
+                    ["reasonCode"] = plan.FallbackReasonCode,
+                    ["runnable"] = plan.Runnable ? "true" : "false"
+                };
+                _db?.RecordSystemEvent(EventKind, "llm-offload", "GPU-04: " + desc, meta);
+            }
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { /* журнал не має ламати планування */ }
+        return plan;
+    }
+
+    private IReadOnlyDictionary<string, GpuLlmRuntimeMatch> RuntimeMatches(GpuBackendDiscoveryReport? backends,
+        string? preferredRuntimeExe)
+    {
+        var result = new Dictionary<string, GpuLlmRuntimeMatch>(StringComparer.OrdinalIgnoreCase);
+        if (backends is null) return result;
+        foreach (var b in backends.Backends)
+        {
+            if (string.Equals(b.Backend, GpuBackends.Cpu, StringComparison.OrdinalIgnoreCase)) continue;
+            var match = GpuLlmRuntimeLocator.FindForBackend(b.Backend, preferredRuntimeExe, _root);
+            if (match is not null) result[match.Backend] = match;
+        }
+        return result;
+    }
+
+    private string BuildLlmOffloadSummary(GpuBackendDiscoveryReport? backends, string? preferredRuntimeExe, out bool runtimeReady)
+    {
+        runtimeReady = false;
+        if (backends is null)
+            return "LLM GPU offload: перевірка backend ще не виконувалася (див. /gpu backends); запуск LLM — CPU-only.";
+        bool StatusOk(string s) => s is GpuSupportStatuses.Supported or GpuSupportStatuses.Partial ||
+            (s == GpuSupportStatuses.Experimental && _config.GpuEngine.AllowExperimental);
+        var gpuBackends = backends.Backends.Where(b =>
+            !string.Equals(b.Backend, GpuBackends.Cpu, StringComparison.OrdinalIgnoreCase)).ToList();
+        var matches = RuntimeMatches(new GpuBackendDiscoveryReport { Backends = gpuBackends }, preferredRuntimeExe);
+        var usable = gpuBackends.Where(b =>
+            (StatusOk(b.SupportStatus) && StatusOk(backends.Matrix.Entries
+                .FirstOrDefault(e => e.Backend == b.Backend && e.Operation == GpuOperations.LlmInference)?.Status ?? "")) ||
+            (b.ApiStatus == GpuApiStatuses.Available &&
+             (b.SupportStatus != GpuSupportStatuses.Experimental || _config.GpuEngine.AllowExperimental))).ToList();
+        if (usable.Count == 0)
+            return "LLM GPU offload: жоден GPU backend не підтримує LLM_INFERENCE (див. /gpu backends); запуск LLM — CPU-only.";
+        var ready = usable.Where(b => matches.ContainsKey(b.Backend)).ToList();
+        if (ready.Count == 0)
+            return $"LLM GPU offload: GPU backend {string.Join("/", usable.Select(b => b.Backend))} доступний, але сумісний " +
+                   "GPU-runtime llama.cpp не знайдено (очікується llama-server і бібліотека ggml-<backend> у теці runtime, " +
+                   "напр. engines/llama.cpp/<gpu-build>); запуск LLM — CPU-only.";
+        runtimeReady = true;
+        var lines = ready.Select(b => $"{b.Backend}: runtime {matches[b.Backend].RuntimeExe} ({matches[b.Backend].Library})");
+        return "LLM GPU offload готовий (за умови gpuEngine.enabled=true і режиму CPU-GPU/GPU): " + string.Join("; ", lines) + ".";
     }
 
     // ==================== GPU-03: єдиний інтерфейс виконання та режими ====================
@@ -171,7 +263,8 @@ public sealed class GpuModule
         PreferredDevice = _config.GpuEngine.PreferredDevice,
         CpuFallback = _config.GpuEngine.CpuFallback,
         AllowExperimental = _config.GpuEngine.AllowExperimental,
-        GpuLayers = _config.GpuEngine.GpuLayers
+        GpuLayers = _config.GpuEngine.GpuLayers,
+        KvCacheType = _config.GpuEngine.KvCacheType
     };
 
     /// <summary>План виконання операції (режим, backend, пристрій, параметри запуску, причина fallback) без виконання.</summary>

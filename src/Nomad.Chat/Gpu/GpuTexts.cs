@@ -113,9 +113,9 @@ public static class GpuTexts
         sb.Append(l switch { ChatLanguages.Russian => "Ускорение GPU", ChatLanguages.English => "GPU acceleration", _ => "Прискорення GPU" })
             .Append(": ").Append(GpuAccelerationStatuses.NotImplemented).Append(l switch
             {
-                ChatLanguages.Russian => " — в GPU-01–GPU-03 реализованы обнаружение оборудования, проверка backend и режимы выполнения (план, выбор backend, fallback); вычисления на GPU не реализованы (GPU-04+); вычисления выполняются на CPU (CPU-only).",
-                ChatLanguages.English => " — GPU-01–GPU-03 implement hardware detection, backend discovery and execution modes (plan, backend selection, fallback); GPU computation is not implemented (GPU-04+); computation runs on CPU (CPU-only).",
-                _ => " — у GPU-01–GPU-03 реалізовано виявлення обладнання, перевірку backend і режими виконання (план, вибір backend, fallback); обчислення на GPU не реалізовано (GPU-04+); обчислення виконуються на CPU (CPU-only)."
+                ChatLanguages.Russian => " — в GPU-01–GPU-03 реализованы обнаружение оборудования, проверка backend и режимы выполнения (план, выбор backend, fallback); GPU-04: LLM GPU offload через совместимый GPU-runtime llama.cpp (если он найден и включён gpuEngine.enabled=true); вычисления на GPU недоступны — вычисления выполняются на CPU (CPU-only).",
+                ChatLanguages.English => " — GPU-01–GPU-03 implement hardware detection, backend discovery and execution modes (plan, backend selection, fallback); GPU-04: LLM GPU offload via a compatible GPU runtime of llama.cpp (when present and gpuEngine.enabled=true); GPU computation unavailable — computation runs on CPU (CPU-only).",
+                _ => " — у GPU-01–GPU-03 реалізовано виявлення обладнання, перевірку backend і режими виконання (план, вибір backend, fallback); GPU-04: LLM GPU offload через сумісний GPU-runtime llama.cpp (якщо його знайдено й gpuEngine.enabled=true); обчислення на GPU недоступні — обчислення виконуються на CPU (CPU-only)."
             }).Append('\n');
         sb.Append(l switch
         {
@@ -167,7 +167,22 @@ public static class GpuTexts
         sb.Append("  ").Append(T("Фактичний режим", "Фактический режим", "Effective mode"))
             .Append(": ").Append(status.EffectiveMode).Append('\n');
         sb.Append("  ").Append(T("Прискорення GPU", "Ускорение GPU", "GPU acceleration"))
-            .Append(": ").Append(status.AccelerationStatus).Append('\n');
+            .Append(": ").Append(status.AccelerationStatus).Append(l switch
+            {
+                ChatLanguages.Russian when status.AccelerationImplemented => " — GPU-04: LLM GPU offload через совместимый GPU-runtime llama.cpp доступен (детали ниже); остальные GPU-вычисления не реализованы (GPU-08/09).",
+                ChatLanguages.English when status.AccelerationImplemented => " — GPU-04: LLM GPU offload via a compatible GPU runtime of llama.cpp is available (details below); other GPU computation is not implemented (GPU-08/09).",
+                _ when status.AccelerationImplemented => " — GPU-04: LLM GPU offload через сумісний GPU-runtime llama.cpp доступний (деталі нижче); інші GPU-обчислення не реалізовано (GPU-08/09).",
+                _ => ""
+            }).Append('\n');
+        if (!string.IsNullOrEmpty(status.LlmOffloadSummary))
+        {
+            sb.Append("  ");
+            if (status.LlmOffloadSummary.StartsWith("LLM GPU offload", StringComparison.OrdinalIgnoreCase))
+                sb.Append(status.LlmOffloadSummary);
+            else
+                sb.Append(T("LLM GPU offload", "LLM GPU offload", "LLM GPU offload")).Append(": ").Append(status.LlmOffloadSummary);
+            sb.Append('\n');
+        }
         sb.Append("  ").Append(T("Обробники виконання", "Обработчики выполнения", "Execution handlers")).Append(": ")
             .Append(string.IsNullOrEmpty(status.GpuHandlers) ? T("не зареєстровано", "не зарегистрировано", "none registered") : status.GpuHandlers).Append('\n');
         sb.Append("  CPU fallback: ").Append(status.CpuFallback ? "true" : "false").Append('\n');
@@ -201,7 +216,7 @@ public static class GpuTexts
     public static string Help(string lang) => L(lang) switch
     {
         ChatLanguages.Russian => """
-            NOMAD GPU ENGINE (GPU-01–03 — обнаружение оборудования, проверка backend, режимы выполнения; ускорение GPU не реализовано):
+            NOMAD GPU ENGINE (GPU-01–04 — обнаружение оборудования, проверка backend, режимы выполнения, LLM GPU offload через совместимый GPU-runtime llama.cpp; остальные вычисления на GPU не реализованы):
               /gpu info      отчёт об оборудовании (обнаруженные GPU, драйвер, память)
               /gpu status    состояние модуля: режим, конфигурация, backend, фактический режим
               /gpu detect    повторить обнаружение оборудования и проверку backend
@@ -214,7 +229,7 @@ public static class GpuTexts
             По умолчанию режим CPU (CPU-only); GPU — опциональный ускоритель и не влияет на работу NOMAD.
             """,
         ChatLanguages.English => """
-            NOMAD GPU ENGINE (GPU-01–03 — hardware detection, backend discovery, execution modes; GPU acceleration is not implemented):
+            NOMAD GPU ENGINE (GPU-01–04 — hardware detection, backend discovery, execution modes, LLM GPU offload via a compatible GPU runtime of llama.cpp; other GPU computation is not implemented):
               /gpu info      hardware report (detected GPUs, driver, memory)
               /gpu status    module status: mode, configuration, backend, effective mode
               /gpu detect    re-run hardware detection and backend check
@@ -227,7 +242,7 @@ public static class GpuTexts
             Default mode is CPU (CPU-only); the GPU is an optional accelerator and does not affect NOMAD operation.
             """,
         _ => """
-            NOMAD GPU ENGINE (GPU-01–03 — виявлення обладнання, перевірка backend, режими виконання; прискорення GPU не реалізовано):
+            NOMAD GPU ENGINE (GPU-01–04 — виявлення обладнання, перевірка backend, режими виконання, LLM GPU offload через сумісний GPU-runtime llama.cpp; інші обчислення на GPU не реалізовано):
               /gpu info      звіт про обладнання (виявлені GPU, драйвер, пам'ять)
               /gpu status    стан модуля: режим, конфігурація, backend, фактичний режим
               /gpu detect    повторити виявлення обладнання та перевірку backend
@@ -319,9 +334,9 @@ public static class GpuTexts
         sb.Append("Backend (").Append(T("вибрано", "выбран", "selected")).Append("): ").Append(report.SelectedBackend)
             .Append(" — ").Append(report.SelectionReason).Append('\n');
         sb.Append(T("Прискорення GPU", "Ускорение GPU", "GPU acceleration")).Append(": ").Append(report.AccelerationStatus).Append(T(
-            " — у GPU-01–GPU-03 реалізовано виявлення обладнання, перевірку backend і режими виконання (план, вибір backend, fallback); обчислення на GPU не реалізовано (GPU-04+).",
-            " — в GPU-01–GPU-03 реализованы обнаружение оборудования, проверка backend и режимы выполнения (план, выбор backend, fallback); вычисления на GPU не реализованы (GPU-04+).",
-            " — GPU-01–GPU-03 implement hardware detection, backend discovery and execution modes (plan, backend selection, fallback); GPU computation is not implemented (GPU-04+).")).Append('\n');
+            " — у GPU-01–GPU-04 реалізовано виявлення обладнання, перевірку backend, режими виконання (план, вибір backend, fallback) і LLM GPU offload через сумісний GPU-runtime llama.cpp (див. /gpu status); інші обчислення на GPU не реалізовано (GPU-08/09).",
+            " — в GPU-01–GPU-04 реализованы обнаружение оборудования, проверка backend, режимы выполнения (план, выбор backend, fallback) и LLM GPU offload через совместимый GPU-runtime llama.cpp (см. /gpu status); остальные вычисления на GPU не реализованы (GPU-08/09).",
+            " — GPU-01–GPU-04 implement hardware detection, backend discovery, execution modes (plan, backend selection, fallback) and LLM GPU offload via a compatible GPU runtime of llama.cpp (see /gpu status); other GPU computation is not implemented (GPU-08/09).")).Append('\n');
         sb.Append(T("NOMAD працює у CPU-only режимі; GPU не використовується для обчислень.",
                     "NOMAD работает в режиме CPU-only; GPU не используется для вычислений.",
                     "NOMAD continues in CPU-only mode; the GPU is not used for computation."));
@@ -350,9 +365,9 @@ public static class GpuTexts
         sb.Append(T("Змінити: /gpu mode cpu | cpu-gpu | gpu | auto — зберігається в config/nomad.local.json (gpuEngine.mode).",
                     "Изменить: /gpu mode cpu | cpu-gpu | gpu | auto — сохраняется в config/nomad.local.json (gpuEngine.mode).",
                     "Change: /gpu mode cpu | cpu-gpu | gpu | auto — saved to config/nomad.local.json (gpuEngine.mode).")).Append('\n');
-        sb.Append(T("GPU-03: GPU-виконання не реалізовано (GPU-04+); режими CPU-GPU/GPU/AUTO повертаються на CPU (fallback) або відхиляються, якщо cpuFallback=false.",
-                    "GPU-03: выполнение на GPU не реализовано (GPU-04+); режимы CPU-GPU/GPU/AUTO возвращаются на CPU (fallback) или отклоняются, если cpuFallback=false.",
-                    "GPU-03: GPU execution is not implemented (GPU-04+); CPU-GPU/GPU/AUTO fall back to CPU or are rejected when cpuFallback=false."));
+        sb.Append(T("GPU-04: LLM GPU offload виконується через сумісний GPU-runtime llama.cpp (див. /gpu status); інші GPU-операції не реалізовано (GPU-08/09). Режими CPU-GPU/GPU/AUTO повертаються на CPU (fallback) або відхиляються, якщо cpuFallback=false.",
+                    "GPU-04: LLM GPU offload выполняется через совместимый GPU-runtime llama.cpp (см. /gpu status); другие GPU-операции не реализованы (GPU-08/09). Режимы CPU-GPU/GPU/AUTO возвращаются на CPU (fallback) или отклоняются, если cpuFallback=false.",
+                    "GPU-04: LLM GPU offload runs via a compatible GPU runtime of llama.cpp (see /gpu status); other GPU operations are not implemented (GPU-08/09). CPU-GPU/GPU/AUTO fall back to CPU or are rejected when cpuFallback=false."));
         return sb.ToString();
     }
 

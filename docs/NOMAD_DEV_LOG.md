@@ -5,6 +5,27 @@ Runtime-журнали застосунку: `data/logs/nomad-YYYYMMDD.log` (н�
 
 ---
 
+## 2026-12-27 — NOMAD AI GPU ENGINE: GPU-04 LLM GPU Offloading
+
+**Виконано**
+- GPU-03 прийнято власником (2026-12-27); приймання зафіксовано в `docs/GPU-03.md`, `GPU/INFO.md`, `STATUS.md`, `BACKLOG.md`.
+- Додано контракт GPU-04 у `Nomad.Ai` (`LlmGpuOffloadContracts.cs`: `ILlmGpuOffloadPlanner`, `LlmGpuOffloadRequest`, `LlmGpuLaunchPlan`, `LlmGpuFallbackCodes`, `AiGpuLaunchInfo`, `LlamaLaunchOptions`) без залежності від `Nomad.Chat`.
+- Реалізовано `GpuLlmOffload.cs`: пошук сумісного GPU-runtime llama.cpp за наявністю файлів у portable-каталогах; консервативний планувальник пам'яті (вага шарів + KV-cache + буфери; спільна RAM інтегрованих GPU; ручний/AUTO `gpuLayers`; KV-типи llama.cpp); планувальник режимів `CPU`/`CPU-GPU`/`GPU`/`AUTO`, вибір backend, `-dev`-евристика, fallback на CPU з кодами причин; `AUTO` до GPU-05 → CPU (`AUTO_CPU`).
+- `GpuModule` реалізує `ILlmGpuOffloadPlanner` (`PlanLlmLaunch`), веде `LlmOffloadSummary`/`PARTIAL` (`AccelerationImplemented`) лише за наявності придатного GPU backend і сумісного GPU-runtime; журнал `[gpu]`, `system_events` (`llm-offload`).
+- `LlamaServerProcess.BuildArguments` формує `-ngl`, `-dev`, `-ctk/-ctv` (CPU-only `-ngl 0` зберігає базову поведінку); `LocalAiService` запитує план, запускає модель із `LlamaLaunchOptions`, при помилці/падінні GPU-запуску повертається на CPU (`ForceCpu`) з фіксацією причини, відхиляє запуск `AiGpuUnavailable`, якщо `cpuFallback=false`; стан GPU-запуску в `LocalAiState`/API/текстах.
+- Конфігурація: `gpuEngine.kvCacheType` (типово `AUTO`) і валідація; `GpuExecutionPolicy.KvCacheType`.
+- Новий `tests/Nomad.Tests/GpuOffloadTests.cs` (19); оновлено очікування текстів `GpuTests`/`GpuExecutionTests`. Фінальний цільовий прогін 132/132 PASS.
+- Реальний запуск `app/nomad.exe --root .tmp-gpu04/real`: fallback на CPU через відсутність сумісного GPU-runtime; GPU-04 `LLM GPU offload` відображається в `/gpu status`. Реальний GPU-offload — UNVERIFIED.
+- Інцидент першого запуску без `--root` в основному корені; `config/nomad.local.json` відновлено байтово з PRE-копії, службові записи `system_events` видалено; зафіксовано BL-95.
+
+**Ухвалені рішення**
+- GPU-04 не залежить від GPU-05 benchmark: `AUTO` поки повертає CPU; вибір «GPU лише якщо швидше» — після benchmark.
+- Backend з API `AVAILABLE` вважається придатним для `LLM_INFERENCE` лише разом із сумісним GPU-runtime llama.cpp (наявність файлів, без запуску/завантаження).
+- Реальний GPU-шлях перевіряється підмінами й тимчасовими файлами; статус на реальному обладнанні — UNVERIFIED, без вигаданого прискорення.
+- CLI-перевірки надалі — лише з явним `--root`.
+
+---
+
 ## 2026-12-17 23:30 — TRANSITION-01: збереження та оцінка спадщини NOMAD 2.4.0
 
 **Виконано**
