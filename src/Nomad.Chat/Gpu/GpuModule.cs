@@ -14,8 +14,9 @@ namespace Nomad.Chat.Gpu;
 /// матриця сумісності, вибір backend); GPU-03 — режими виконання (CPU/CPU-GPU/GPU/AUTO), єдиний інтерфейс
 /// виконання, Fallback Manager і явна зміна режиму з інтеграцією в конфігурацію; GPU-04 — LLM GPU Offloading
 /// (планування запуску сумісного GGUF-runtime llama.cpp: backend, пристрій, gpuLayers, KV-cache, контроль
-/// пам'яті, fallback на CPU). Модуль не встановлює драйверів/компонентів і не завантажує файлів з мережі.
-/// Виявлення й перевірка backend кешуються; кожен крок журналюється в кореневий журнал (джерело "gpu")
+/// пам'яті, fallback на CPU); GPU-05 — Hardware Benchmark (вимірювання CPU/CPU-GPU, звіт, профіль обладнання,
+/// рекомендація режиму; запуск лише вручну). Модуль не встановлює драйверів/компонентів і не завантажує файлів
+/// з мережі. Виявлення й перевірка backend кешуються; кожен крок журналюється в кореневий журнал (джерело "gpu")
 /// і в system_events (kind="gpu"); помилка не блокує NOMAD — робота продовжується в CPU-only.
 /// </summary>
 public sealed class GpuModule : ILlmGpuOffloadPlanner
@@ -36,13 +37,15 @@ public sealed class GpuModule : ILlmGpuOffloadPlanner
     private readonly IGpuDetector _detector;
     private readonly GpuBackendManager _backends;
     private readonly GpuExecutionService _execution;
+    private readonly GpuBenchmarkService _benchmark;
     private readonly Func<DateTimeOffset> _clock;
     private readonly object _lock = new();
     private GpuHardwareReport? _report;
     private GpuBackendDiscoveryReport? _backendsReport;
 
     public GpuModule(NomadConfig config, INomadLog log, NomadDatabase? database = null, string? root = null,
-        IGpuDetector? detector = null, Func<DateTimeOffset>? clock = null, GpuBackendManager? backends = null)
+        IGpuDetector? detector = null, Func<DateTimeOffset>? clock = null, GpuBackendManager? backends = null,
+        IGpuBenchmarkProbe? benchmarkProbe = null, Func<string>? cpuName = null)
     {
         _config = config ?? throw new ArgumentNullException(nameof(config));
         _log = log ?? throw new ArgumentNullException(nameof(log));
@@ -53,6 +56,8 @@ public sealed class GpuModule : ILlmGpuOffloadPlanner
         _clock = clock ?? (() => DateTimeOffset.Now);
         _execution = new GpuExecutionService(() => BuildPolicy(), () => GetBackends(),
             () => _config.GpuEngine.OperationTimeoutMs, _log, _db, _clock);
+        _benchmark = new GpuBenchmarkService(_config, _log, _root, () => GetReport(), PlanBenchmarkCandidate,
+            benchmarkProbe ?? new LlamaGpuBenchmarkProbe(), _clock, cpuName);
     }
 
     public GpuEngineConfig Config => _config.GpuEngine;
@@ -145,6 +150,7 @@ public sealed class GpuModule : ILlmGpuOffloadPlanner
         var backends = _backendsReport;
         var plan = _execution.Plan(new GpuExecutionRequest());
         var llm = BuildLlmOffloadSummary(backends, null, out var runtimeReady);
+        var benchmark = _benchmark.GetView();
         return new GpuEngineStatus
         {
             Enabled = _config.GpuEngine.Enabled,
@@ -159,9 +165,92 @@ public sealed class GpuModule : ILlmGpuOffloadPlanner
             SelectedBackend = backends?.SelectedBackend ?? GpuBackends.Cpu,
             BackendSummary = backends is null ? "" : GpuTexts.BackendSummary(backends),
             LlmOffloadSummary = llm,
+            BenchmarkSummary = benchmark.Summary,
+            RecommendedMode = benchmark.Profile?.RecommendedMode ?? "",
+            BenchmarkProfileStale = benchmark.HasProfile ? benchmark.Stale : null,
             GpuHandlers = string.Join(", ", _execution.RegisteredBackends),
             Hardware = report
         };
+    }
+
+    // ==================== GPU-05: Hardware Benchmark ====================
+
+    /// <summary>
+    /// GPU-05: виконує benchmark (порівняння CPU та CPU-GPU, вимірювання метрик ТЗ §9.2, збереження звіту й профілю,
+    /// рекомендація режиму). Запуск лише за явним запитом власника (/gpu benchmark run); конфігурацію не змінює.
+    /// Тайм-аут — gpuEngine.benchmarkTimeoutMs; помилка/тайм-аут не блокують NOMAD.
+    /// </summary>
+    public async Task<GpuBenchmarkReport> RunBenchmarkAsync(GpuBenchmarkRequest? request = null, CancellationToken cancellationToken = default)
+    {
+        var timeout = Math.Clamp(_config.GpuEngine.BenchmarkTimeoutMs, 1000, 600000);
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        cts.CancelAfter(timeout);
+        var started = _clock();
+        var modelNote = string.IsNullOrWhiteSpace(request?.ModelQuery) ? "типова — найменша сумісна GGUF" : request!.ModelQuery;
+        _log.Info(LogSource, $"GPU-05: початок benchmark (модель: {modelNote}; тайм-аут {timeout.ToString(CultureInfo.InvariantCulture)} мс).");
+
+        GpuBenchmarkReport report;
+        try
+        {
+            report = await _benchmark.RunAsync(request, cts.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            report = new GpuBenchmarkReport
+            {
+                GeneratedAt = started.ToString("O", CultureInfo.InvariantCulture),
+                DurationMs = Math.Round((_clock() - started).TotalMilliseconds, 1),
+                Status = GpuBenchmarkStatuses.Timeout,
+                RecommendedMode = GpuBenchmarkRecommendations.Unknown,
+                RecommendationReason = "benchmark перервано (тайм-аут або скасування).",
+                Notes = new[] { $"benchmark перервано: тайм-аут {timeout} мс або скасування." }
+            };
+            _log.Warn(LogSource, $"GPU-05: benchmark перервано (тайм-аут {timeout} мс або скасування); NOMAD продовжує роботу.");
+        }
+
+        var cpu = report.Cpu;
+        var cpuGpu = report.CpuGpu;
+        _log.Info(LogSource, $"GPU-05: результат benchmark: статус {report.Status}; рекомендовано {report.RecommendedMode} — {report.RecommendationReason}");
+        try
+        {
+            var meta = new Dictionary<string, string>
+            {
+                ["status"] = report.Status,
+                ["recommended"] = report.RecommendedMode,
+                ["model"] = report.ModelName,
+                ["quantization"] = report.Quantization,
+                ["contextSize"] = report.ContextSize.ToString(CultureInfo.InvariantCulture),
+                ["threads"] = report.Threads.ToString(CultureInfo.InvariantCulture),
+                ["cpuStatus"] = cpu?.Status ?? "",
+                ["cpuGenTps"] = cpu?.GenerationTokensPerSecond.ToString("0.0", CultureInfo.InvariantCulture) ?? "",
+                ["cpuGpuStatus"] = cpuGpu?.Status ?? "",
+                ["cpuGpuReason"] = cpuGpu?.ReasonCode ?? "",
+                ["cpuGpuGenTps"] = cpuGpu?.GenerationTokensPerSecond.ToString("0.0", CultureInfo.InvariantCulture) ?? "",
+                ["durationMs"] = report.DurationMs.ToString("0", CultureInfo.InvariantCulture),
+                ["profileKey"] = report.ProfileKey.Length > 16 ? report.ProfileKey[..16] : report.ProfileKey,
+                ["reportFile"] = report.ReportFile
+            };
+            _db?.RecordSystemEvent(EventKind, "benchmark", $"GPU-05 benchmark: {report.Status}; рекомендовано {report.RecommendedMode}", meta);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException) { /* журнал не має ламати benchmark */ }
+        return report;
+    }
+
+    /// <summary>GPU-05: збережений профіль benchmark, його актуальність і стислий підсумок (без запуску вимірювань).</summary>
+    public GpuBenchmarkView GetBenchmark() => _benchmark.GetView();
+
+    /// <summary>
+    /// GPU-05: план кандидата benchmark. Оцінюється за поточних налаштувань backend/пристрою/gpuLayers/KV-cache,
+    /// але з gpuEngine.enabled=true і cpuFallback=true — щоб визначити, чи GPU-шлях взагалі доступний,
+    /// без зміни конфігурації власника (результат лише діагностичний).
+    /// </summary>
+    private LlmGpuLaunchPlan PlanBenchmarkCandidate(LlmGpuOffloadRequest request)
+    {
+        var mode = GpuExecutionPlanner.NormalizeMode(request.RequestedMode) ?? GpuModes.Cpu;
+        GpuBackendDiscoveryReport? backends = mode == GpuModes.Cpu ? null : GetBackends();
+        var matches = RuntimeMatches(backends, request.RuntimePath);
+        var policy = BuildPolicy() with { Enabled = true, ConfiguredMode = mode, CpuFallback = true };
+        return GpuLlmOffloadPlanner.Plan(request, policy, backends, matches, _clock);
     }
 
     // ==================== GPU-04: LLM GPU Offloading ====================

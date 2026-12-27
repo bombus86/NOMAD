@@ -1,8 +1,34 @@
 # NOMAD ВІ 2.1 — BACKLOG (залишкові некритичні питання)
 
-Оновлено: 2026-12-27 (CHAT-DIAG-01; раніше — CLI-CHAT-01, GPU-04, GPU-03, GPU-02, GPU-01, усунення застарілих ресурсних обмежень, ADVANCED-01G.3, ADVANCED-01G.2, ADVANCED-01G.1, ADVANCED-01F, RESOURCE-01, PORTABILITY-01, STABILIZATION-01.1, ADVANCED-01E). Критичних проблем немає; усі пункти нижче — некритичні,
+Оновлено: 2026-12-27 (GPU-05; раніше — CHAT-DIAG-01, CLI-CHAT-01, GPU-04, GPU-03, GPU-02, GPU-01, усунення застарілих ресурсних обмежень, ADVANCED-01G.3, ADVANCED-01G.2, ADVANCED-01G.1, ADVANCED-01F, RESOURCE-01, PORTABILITY-01, STABILIZATION-01.1, ADVANCED-01E). Критичних проблем немає; усі пункти нижче — некритичні,
 відкладені на наступні ревізії або свідомо винесені за межі виконаних етапів. Не блокують приймання STABILIZATION-01.
 ADVANCED-01C прийнято власником зі статусом **ACCEPTED WITH MINOR ISSUES** (залишки BL-25, BL-45, BL-54…BL-57 не є блокаторами й не входили в обсяг 01D).
+
+## 2026-12-27 — NOMAD AI GPU ENGINE: GPU-05 Hardware Benchmark
+
+GPU-01–GPU-04 прийнято власником (**ACCEPTED**). Реалізовано GPU-05: ручний benchmark `/gpu benchmark run [модель]` (порівняння CPU і CPU-GPU на `llama-server`: завантаження, TTFT, prompt/generation tok/s, RAM, VRAM із `--verbose`, стабільність), `GpuBenchmarkPlanner` (ключ профілю з 9 компонентів, застарівання, рекомендація), `GpuBenchmarkService` (звіт `GPU/Benchmarks/`, профіль `GPU/Profiles/`, один запуск одночасно), `LlamaGpuBenchmarkProbe`, `/gpu benchmark`, `/gpu status`/`/status`, `benchmarkContextSize/Runs/MaxTokens`; benchmark не запускається при старті й не змінює конфігурацію. Release build 0/0; `GpuBenchmarkTests` (15) + `Gpu*`/`ConfigTests`/`LocalAiTests` **154/154 PASS**; реальний запуск `.tmp-gpu05/real`: `PASS`, CPU 26.1 tok/s (Qwen3.5-0.8B Q4_K_M, 24 шари, 4 потоки, контекст 512), CPU-GPU `SKIPPED (GPU_RUNTIME_NOT_COMPATIBLE)`, рекомендовано `CPU`, профіль актуальний. **Статус:** IMPLEMENTED / READY FOR ACCEPTANCE (рішення за власником). Звіт — `docs/GPU-05.md`.
+
+| ID | Статус після 2026-12-27 | Що змінилося / доказ |
+|---|---|---|
+| GPU-05 | **IMPLEMENTED / READY FOR ACCEPTANCE** | Звіт `docs/GPU-05.md`; реальний запуск `.tmp-gpu05/real`. |
+| BL-87 | Відкрито (наступні етапи; оновлено) | GPU-05 (benchmark) реалізовано; GPU-06…GPU-10 (memory manager, завантаження GPU backend і GPU-обчислення, профілі, планувальник навантаження, реальний GPU-шлях) — не розпочинати без окремого розпорядження власника. |
+| BL-99 | **Виправлено** (GPU-05) | `GpuTexts.Info` більше не показує жорстко «фактично CPU»/`NOT_IMPLEMENTED`: `/gpu info` і `/gpu detect` передають `GpuEngineStatus`, текст відображає фактичний режим і статус прискорення. |
+| BL-100 | Відкрито (нове, некритично) | Benchmark вимірює одну модель за запуск (типова — найменша сумісна chat-GGUF або вказана в `/gpu benchmark run <модель>`); рекомендація інформаційна й не змінює `gpuEngine.enabled/mode`; ключ профілю охоплює 9 компонентів (не `benchmarkRuns`/`max_tokens`); VRAM лише з буферів `--verbose`. |
+| BL-93 | Відкрито (UNVERIFIED на реальному GPU; без змін) | GPU-05 додав тести CPU-GPU-кандидата з підмінами й тимчасовими файлами; реальний GPU-запуск і реальний OOM/збійний fallback на обладнанні не перевірялися (немає GPU-збірки llama.cpp). |
+| BL-96 | Відкрито (UNVERIFIED на реальному GPU; оновлено) | Реальний CPU-GPU-вимір benchmark (завантаження GGUF через GPU-runtime, VRAM, tok/s) не перевірено: у `.tmp-gpu05/real` кандидат `SKIPPED (GPU_RUNTIME_NOT_COMPATIBLE)`, лише CPU `b13368-cpu-x64`. Перевірити з GPU-збіркою llama.cpp. |
+| BL-94 | Відкрито (процесне, некритичне; оновлено) | GPU-05: 3 цільові прогони xUnit у межах ліміту (run1 141/142 — падіння очікування тесту, виправлено; run2 15/15; run3 154/154), 0 TIMEOUT; перші два запуски CLI в ізольованому корені вийшли одразу через відсутній `api.authToken` у локальному overlay (401 на `/api/settings`) — виправлено локальним токеном, на продукт не впливає. |
+| BL-95 | Відкрито (процесне; без нових інцидентів) | GPU-05: усі реальні запуски — лише з явним `--root .tmp-gpu05/real`; `data/nomad.db`, `config/nomad.local.json`, `config/nomad.json` основного кореня без змін (SHA-256 до/після збігаються). |
+| BL-78 | Відкрито (без змін; +1 тестовий корінь) | Додано `.tmp-gpu05` (ізольований корінь `real`, логи тестів, `probe`, `commands.txt`, `pre-run-hashes.txt`; `real/models` і `real/engines` — junction на робочі каталоги). Прибрати після приймання, не видаляючи junction рекурсивно. |
+
+### Міні-завдання 2026-12-27 (GPU-05)
+
+| Кандидат | Рішення |
+|---|---|
+| BL-99 | Виправлено: `GpuTexts.Info` + передача `GpuEngineStatus` у `/gpu info`/`/gpu detect`. |
+| BL-78 | Додано `.tmp-gpu05`; прибирання після приймання. |
+| BL-93/BL-96 | Ураховано; CPU-GPU-кандидат перевірено підмінами; реальний GPU-вимір UNVERIFIED. |
+| BL-94/BL-95 | Ураховано; 0 TIMEOUT, запуски лише з `--root`, хеші основного кореня збігаються. |
+| BL-100 | Новий некритичний пункт (обмеження benchmark). |
 
 ## 2026-12-27 — CHAT-DIAG-01 Діагностика й виправлення маршрутизації NOMAD CHAT
 

@@ -139,6 +139,9 @@
     "detectTimeoutMs": 5000,
     "initTimeoutMs": 30000,
     "benchmarkTimeoutMs": 300000,
+    "benchmarkContextSize": 512,
+    "benchmarkRuns": 2,
+    "benchmarkMaxTokens": 32,
     "operationTimeoutMs": 300000,
     "processStopTimeoutMs": 5000
   }

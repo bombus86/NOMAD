@@ -219,6 +219,29 @@ public sealed class LlamaServerProcess : IDisposable
     public int GpuLayers => LaunchOptions.GpuLayers;
     public DateTimeOffset StartedAt { get; } = DateTimeOffset.Now;
 
+    /// <summary>GPU-05: спостерігач рядків журналу runtime (benchmark аналізує фактичні буфери/VRAM). Не впливає на роботу runtime.</summary>
+    public Action<string>? LineObserver { get; set; }
+
+    /// <summary>GPU-05: робочий набір процесу runtime (байт); 0 — недоступно.</summary>
+    public long WorkingSetBytes
+    {
+        get
+        {
+            try { _process.Refresh(); return _process.WorkingSet64; }
+            catch { return 0; }
+        }
+    }
+
+    /// <summary>GPU-05: піковий робочий набір процесу runtime (байт); 0 — недоступно.</summary>
+    public long PeakWorkingSetBytes
+    {
+        get
+        {
+            try { _process.Refresh(); return _process.PeakWorkingSet64; }
+            catch { return 0; }
+        }
+    }
+
     private LlamaServerProcess(Process process, int port, string apiKey, int contextSize, int threads, LlamaLaunchOptions launchOptions)
     {
         _process = process;
@@ -270,7 +293,7 @@ public sealed class LlamaServerProcess : IDisposable
     /// --reasoning-budget 0: без «роздумів» моделі в контексті чату (thinking-моделі повертали порожній content).
     /// </summary>
     public static IReadOnlyList<string> BuildArguments(string modelPath, int port, int contextSize, int threads,
-        string apiKey, LlamaLaunchOptions? launch = null)
+        string apiKey, LlamaLaunchOptions? launch = null, bool verbose = false)
     {
         var options = launch ?? LlamaLaunchOptions.CpuOnly;
         var layers = Math.Max(0, options.GpuLayers);
@@ -281,6 +304,8 @@ public sealed class LlamaServerProcess : IDisposable
             "-np", "1", "--no-webui", "--api-key", apiKey, "--alias", "nomad-local",
             "--reasoning-budget", "0"
         };
+        // GPU-05: benchmark вмикає докладний журнал runtime (фактичні розміри буферів пристроїв), чат — ні.
+        if (verbose) args.Add("--verbose");
         if (layers > 0 && !string.IsNullOrWhiteSpace(options.DeviceArgument))
         {
             args.Add("-dev");
@@ -298,7 +323,8 @@ public sealed class LlamaServerProcess : IDisposable
     }
 
     public static async Task<LlamaServerProcess> StartAsync(string exePath, string modelPath, int contextSize, int threads,
-        int timeoutSeconds, CancellationToken cancellationToken, LlamaLaunchOptions? launch = null)
+        int timeoutSeconds, CancellationToken cancellationToken, LlamaLaunchOptions? launch = null, bool verbose = false,
+        Action<string>? lineObserver = null)
     {
         var port = FreeLoopbackPort();
         var apiKey = Convert.ToHexString(RandomNumberGenerator.GetBytes(24)).ToLowerInvariant();
@@ -315,7 +341,7 @@ public sealed class LlamaServerProcess : IDisposable
         };
         // Типово CPU-only (-ngl 0); GPU-04: -ngl N / -dev / -ctk / -ctv з плану GPU ENGINE; один слот,
         // контекст обмежений; веб-UI вимкнено.
-        foreach (var arg in BuildArguments(modelPath, port, contextSize, threads, apiKey, options))
+        foreach (var arg in BuildArguments(modelPath, port, contextSize, threads, apiKey, options, verbose))
             psi.ArgumentList.Add(arg);
 
         Process? process;
@@ -333,7 +359,10 @@ public sealed class LlamaServerProcess : IDisposable
             throw new LocalAiException(NomadErrorCodes.AiRuntimeStartFailed,
                 "Не вдалося запустити runtime llama.cpp: процес не створено.", severity: ErrorSeverity.High);
 
-        var server = new LlamaServerProcess(process, port, apiKey, contextSize, threads, options);
+        var server = new LlamaServerProcess(process, port, apiKey, contextSize, threads, options)
+        {
+            LineObserver = lineObserver
+        };
         process.OutputDataReceived += (_, e) => server.AppendTail(e.Data);
         process.ErrorDataReceived += (_, e) => server.AppendTail(e.Data);
         try
@@ -427,6 +456,8 @@ public sealed class LlamaServerProcess : IDisposable
             _tail.Enqueue(trimmed);
             while (_tail.Count > TailLimit) _tail.Dequeue();
         }
+        try { LineObserver?.Invoke(trimmed); }
+        catch { /* спостерігач (benchmark) не має ламати роботу runtime */ }
     }
 
     public async Task<LlmResponse> CompleteAsync(HttpClient http, LlmRequest request, CancellationToken cancellationToken)

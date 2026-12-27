@@ -5,6 +5,25 @@ Runtime-журнали застосунку: `data/logs/nomad-YYYYMMDD.log` (н�
 
 ---
 
+## 2026-12-27 — NOMAD AI GPU ENGINE: GPU-05 Hardware Benchmark
+
+**Виконано**
+- Реалізовано ручний benchmark GPU ENGINE (`/gpu benchmark run [модель]`): порівняння `CPU` і `CPU-GPU` на `llama-server`, вимірювання завантаження, TTFT, швидкості промпту/генерації, RAM, VRAM із `--verbose`, стабільності; звіт `GPU/Benchmarks/`, профіль `GPU/Profiles/`, рекомендація режиму.
+- `src/Nomad.Chat/Gpu/GpuBenchmark.cs`: `GpuBenchmarkPlanner` (9 компонентів ключа, SHA-256, застарівання, стабільність ≤25 % розкиду, рекомендація `CPU-GPU` лише якщо виміряно/стабільно/швидше), `GpuBenchmarkService` (одночасний запуск один, вибір моделі, медіани, збереження, `GetView`), `LlamaGpuBenchmarkProbe` (SSE `timings`, TTFT, тайм-аути, зупинка).
+- `GpuModule` (`RunBenchmarkAsync`, `GetBenchmark`, `PlanBenchmarkCandidate`), `GpuTexts` (`Info` з фактичним станом — BL-99, `BenchmarkView`/`BenchmarkReport`/`BenchmarkUsage`, тексти GPU-01–05), `ChatService` (`/gpu benchmark [run] [модель]`), `SystemStatusService`, `NomadConfig`/`config/nomad.json` (`benchmarkContextSize/Runs/MaxTokens`), `LlamaRuntime.cs` (`LineObserver`, `WorkingSetBytes`, `PeakWorkingSetBytes`, `--verbose`).
+- Рішення: benchmark ніколи не запускається при старті; кандидат CPU-GPU планується в копії політики (`Enabled=true`, `CpuFallback=true`) без зміни конфігурації; рекомендація інформаційна.
+
+**Збірка, тести, публікація**
+- Release build 0/0. xUnit (тайм-аут 300 с): run1 `Gpu*` 141/142 (падіння очікування тесту — виправлено), run2 `GpuBenchmarkTests` 15/15 PASS (6 с), run3 `Gpu*|ConfigTests|LocalAiTests` 154/154 PASS (1 м 4 с); 0 TIMEOUT.
+- `app/` перепубліковано self-contained win-x64 Release: 356 файлів, 124 105 208 Б; `app/Nomad.Chat.dll` `3601ceee8ed52ac9…`, `app/nomad.exe` `470780e8b466ade4…`.
+
+**Реальна перевірка**
+- `app/nomad.exe --root .tmp-gpu05/real` (порт 8455, `enabled=true`, `mode=GPU`, junction `models`/`engines`, `LLM: READY`): `/gpu benchmark run` → `PASS` (7145 мс); CPU `PASS` — завантаження 2117 мс, TTFT 191 мс, генерація 26.1 tok/s (32 ток), RAM 876.3 МБ, `STABLE` 2/2; CPU-GPU `SKIPPED (GPU_RUNTIME_NOT_COMPATIBLE)`; рекомендовано `CPU`; звіт і профіль збережено, профіль актуальний; `/gpu status`/`/gpu benchmark`/`/gpu help` коректні.
+- Залишкових процесів немає; `data/nomad.db`, `config/nomad.local.json` основного кореня без змін (SHA-256 збігаються). Перші два запуски CLI в ізольованому корені вийшли одразу через відсутній `api.authToken` у локальному overlay (401) — виправлено токеном.
+- Створено `docs/GPU-05.md`; оновлено `STATUS.md`, `BACKLOG.md`, `EVENT_LOG.md`, `GPU/INFO.md`, `docs/TEST_RESULTS.md`, `docs/MODIFIED_FILES.md`. Статус: IMPLEMENTED / READY FOR ACCEPTANCE; `ACCEPTED` не оголошено.
+
+---
+
 ## 2026-12-27 — CLI-CHAT-01 Conversation Role & Prompt Formatting
 
 **Виконано**

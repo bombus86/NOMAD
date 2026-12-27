@@ -1,3 +1,30 @@
+# 2026-12-27 — NOMAD AI GPU ENGINE: GPU-05 Hardware Benchmark
+
+Нові:
+- src/Nomad.Chat/Gpu/GpuBenchmark.cs (статуси/константи, `GpuBenchmarkRequest`/`Sample`/`ProbeRequest`/`ProbeResult`/`IGpuBenchmarkProbe`/`Measurement`/`Report`/`Profile`/`View`, `GpuBenchmarkPlanner`, `GpuBenchmarkService`, `LlamaGpuBenchmarkProbe`)
+- tests/Nomad.Tests/GpuBenchmarkTests.cs (15 тестів)
+- docs/GPU-05.md
+
+Змінені:
+- config/nomad.json (`gpuEngine.benchmarkContextSize=512`, `benchmarkRuns=2`, `benchmarkMaxTokens=32`)
+- src/Nomad.Core/Configuration/NomadConfig.cs (`GpuEngineConfig`: нові поля й валідація)
+- src/Nomad.Ai/LlamaRuntime.cs (`LlamaServerProcess.LineObserver`, `WorkingSetBytes`, `PeakWorkingSetBytes`; `BuildArguments(..., verbose)`; `StartAsync(..., launch, verbose, lineObserver)`)
+- src/Nomad.Chat/Gpu/GpuContracts.cs (`GpuEngineStatus.BenchmarkSummary`, `RecommendedMode`, `BenchmarkProfileStale`)
+- src/Nomad.Chat/Gpu/GpuModule.cs (`IGpuBenchmarkProbe`/`cpuName` у конструкторі, `_benchmark`, `RunBenchmarkAsync`, `GetBenchmark`, `PlanBenchmarkCandidate`, поля benchmark у `GetStatus`, подія `system_events` `source=benchmark`)
+- src/Nomad.Chat/Gpu/GpuTexts.cs (`Info(..., status)` — BL-99; статус «GPU-01–05», «Рекомендований режим (benchmark)», `BenchmarkSummary`; `BenchmarkView`, `BenchmarkReport`, `BenchmarkUsage`; help/backends/mode/info тексти GPU-01–05)
+- src/Nomad.Chat/ChatService.cs (`/gpu benchmark` → `gpu_benchmark`; `/gpu benchmark run [модель]` → `RunBenchmarkAsync`; `/gpu benchmark <інше>` → підказка; `/gpu info`/`/gpu detect` передають `module.GetStatus()`)
+- src/Nomad.Api/SystemStatusService.cs (компонент `gpu`: GPU-01–05, benchmark лише вручну, `BenchmarkSummary`)
+- tests/Nomad.Tests/GpuExecutionTests.cs (очікування «GPU-01–05», `/gpu benchmark` у help)
+- tests/Nomad.Tests/GpuTests.cs (деталь `/status`: `GPU-01–05`, `Benchmark:`)
+- app/ (перепубліковано self-contained win-x64 Release: 356 файлів, 124 105 208 Б; `app/Nomad.Chat.dll` `3601ceee8ed52ac9…`, `app/nomad.exe` `470780e8b466ade4…`)
+- STATUS.md, BACKLOG.md (GPU-05, BL-78, BL-87, BL-93…BL-96, BL-99, BL-100), EVENT_LOG.md, GPU/INFO.md, docs/TEST_RESULTS.md, docs/NOMAD_DEV_LOG.md
+
+Службове (не є файлами продукту): `.tmp-gpu05/` (`test_gpu05_1.log` — 141/142, `test_gpu05_2.log` — 15/15, `test_gpu05_3.log` — 154/154; `probe/`; `commands.txt`; `pre-run-hashes.txt`; `real/` — ізольований корінь, `GPU/Benchmarks/benchmark-20261227-124106-067.json`, `GPU/Profiles/benchmark-c6da2e09….json`, `GPU/Cache/compatibility-matrix.json`, `data/logs/`; `real-cli-out.log`; `help-test.log`).
+
+**Незмінні робочі файли після GPU-05:** `data/nomad.db` (`7eb09a64b9bfa0fc…`), `config/nomad.local.json` (`fbfeb2b78298fc34…`); `config/nomad.json` змінено навмисно (лише +3 benchmark-поля `gpuEngine`, `7cb7eb4a5727f684…`); схема БД v9 не змінювалася; `models/`, `engines/` не змінювалися.
+
+---
+
 # 2026-12-27 — CHAT-DIAG-01 Діагностика й виправлення маршрутизації NOMAD CHAT
 
 Нові:

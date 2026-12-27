@@ -295,6 +295,12 @@ public sealed class GpuEngineConfig
     public int InitTimeoutMs { get; set; } = 30000;
     /// <summary>Тайм-аут benchmark, мс (ТЗ §15.2; NEQCS — не більше 300 000 мс на запуск).</summary>
     public int BenchmarkTimeoutMs { get; set; } = 300000;
+    /// <summary>GPU-05: розмір контексту для benchmark-запуску (0 — AUTO: типовий 512, обмежений context_length моделі).</summary>
+    public int BenchmarkContextSize { get; set; } = 512;
+    /// <summary>GPU-05: кількість вимірюваних прогонів на кандидата (1–5; для оцінки стабільності).</summary>
+    public int BenchmarkRuns { get; set; } = 2;
+    /// <summary>GPU-05: максимум токенів генерації в одному прогоні benchmark (4–512).</summary>
+    public int BenchmarkMaxTokens { get; set; } = 32;
     /// <summary>Тайм-аут однієї GPU-операції, мс (ТЗ §15.2).</summary>
     public int OperationTimeoutMs { get; set; } = 300000;
     /// <summary>Тайм-аут коректного завершення GPU-процесу, мс (ТЗ §15.2).</summary>
@@ -840,6 +846,12 @@ public static class NomadConfigLoader
             errors.Add($"gpuEngine.initTimeoutMs: має бути в діапазоні 1000–600000 (отримано {g.InitTimeoutMs})");
         if (g.BenchmarkTimeoutMs is < 1000 or > 600000)
             errors.Add($"gpuEngine.benchmarkTimeoutMs: має бути в діапазоні 1000–600000 (отримано {g.BenchmarkTimeoutMs})");
+        if (g.BenchmarkContextSize is < 0 or > 32768)
+            errors.Add($"gpuEngine.benchmarkContextSize: має бути в діапазоні 0–32768 (0 — AUTO; отримано {g.BenchmarkContextSize})");
+        if (g.BenchmarkRuns is < 1 or > 5)
+            errors.Add($"gpuEngine.benchmarkRuns: має бути в діапазоні 1–5 (отримано {g.BenchmarkRuns})");
+        if (g.BenchmarkMaxTokens is < 4 or > 512)
+            errors.Add($"gpuEngine.benchmarkMaxTokens: має бути в діапазоні 4–512 (отримано {g.BenchmarkMaxTokens})");
         if (g.OperationTimeoutMs is < 1000 or > 600000)
             errors.Add($"gpuEngine.operationTimeoutMs: має бути в діапазоні 1000–600000 (отримано {g.OperationTimeoutMs})");
         if (g.ProcessStopTimeoutMs is < 500 or > 60000)

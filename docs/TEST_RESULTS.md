@@ -1,3 +1,26 @@
+# 2026-12-27 — NOMAD AI GPU ENGINE: GPU-05 Hardware Benchmark — результати перевірок
+
+**Статус:** IMPLEMENTED / READY FOR ACCEPTANCE (рішення за власником; `ACCEPTED` не оголошено). Повний звіт — [GPU-05.md](GPU-05.md).
+
+- Release build `Nomad.slnx -c Release --no-restore` (SDK 10.0.405): **PASS**, 0 попереджень, 0 помилок.
+- Цільові xUnit-прогони (Release, тайм-аут 300 с):
+  - run1 `Gpu*` — 141/142 (1 падіння очікування тесту `Service_CpuOnly_WhenGpuPlanFallsBack_SavesReportAndProfile`: очікувалось значення компонента `contextSize="512"`; виправлено тест), 36 с.
+  - run2 `GpuBenchmarkTests` — **15/15 PASS**, 6 с.
+  - run3 `Gpu*|ConfigTests|LocalAiTests` — **154/154 PASS**, 1 м 4 с.
+  - TIMEOUT: 0. Повторні прогони успішних тестів не виконувалися.
+- Новий `tests/Nomad.Tests/GpuBenchmarkTests.cs` — 15 випадків: `GpuBenchmarkPlanner` (ключ/актуальність, стабільність FAILED/UNSTABLE/STABLE, рекомендація CPU/CPU-GPU/UNKNOWN, `ParseVramBytes`), `GpuBenchmarkService` (CPU-only зі збереженням звіту/профілю й `GetView`; CPU-GPU швидший → `CPU-GPU`; застарівання після зміни `BenchmarkContextSize`; `benchmarkEnabled=false` → `SKIPPED` без файлів; відсутній runtime/модель → `FAILED`; збій проби → `FAILED`/`UNKNOWN`), `GpuModule.RunBenchmarkAsync` (fake backend manager Vulkan + fake probe → `PASS`/`CPU-GPU`, текст `/gpu benchmark`, тайм-аут → `TIMEOUT`), тексти трьох мов, `/gpu benchmark` без runtime → `FAILED` + «Рекомендований режим: UNKNOWN», `BuildArguments` з `--verbose`.
+- Оновлено: `GpuExecutionTests` (заголовок «GPU-01–05», `/gpu benchmark` у help), `GpuTests` (деталь `/status` містить `GPU-01–05` і `Benchmark:`).
+- Публікація `app/` (self-contained win-x64 Release): 356 файлів, 124 105 208 Б; `app/Nomad.Chat.dll` `3601ceee8ed52ac9…`, `app/nomad.exe` `470780e8b466ade4…`.
+- Реальний запуск `app/nomad.exe --root .tmp-gpu05/real` (порт 8455; `gpuEngine.enabled=true`, `mode=GPU`; `models`/`engines` — junction; `LLM: READY`, Qwen3.5-0.8B Q4_K_M, 24 шари, 4 потоки, контекст 512, llama.cpp build 13368):
+  - `/gpu benchmark run` → `PASS`, 7145 мс; CPU `PASS`: завантаження 2117 мс, TTFT 191 мс, промпт 4 ток / 40.2 tok/s, генерація **26.1 tok/s** (32 ток), RAM 876.3 МБ (пік 876.3 МБ), VRAM `NOT_APPLICABLE`, `STABLE` 2/2 (25.06 і 27.08 tok/s);
+  - CPU-GPU `SKIPPED (GPU_RUNTIME_NOT_COMPATIBLE)`; **Рекомендований режим: CPU**; збережено `GPU/Benchmarks/benchmark-20261227-124106-067.json` і `GPU/Profiles/benchmark-c6da2e09b93e3fa4….json`;
+  - `/gpu benchmark` → профіль актуальний, «CPU: 26.1 tok/s; CPU-GPU: SKIPPED»; `/gpu status` → «Рекомендований режим (benchmark): CPU», рядок `Benchmark: … профіль актуальний`; `/gpu help` → GPU-01–05;
+  - залишкових процесів `nomad.exe`/`llama-server.exe` немає; хеші основного кореня до/після збігаються: `data/nomad.db` `7eb09a64…`, `config/nomad.local.json` `fbfeb2b7…`, `config/nomad.json` `7cb7eb4a…`.
+  - Примітка: перші два запуски CLI в ізольованому корені вийшли одразу — у локальному overlay не було `api.authToken` (401 на `GET /api/settings`); після додавання токена запуск штатний.
+- Реальний CPU-GPU-вимір: **UNVERIFIED** (немає GPU-збірки llama.cpp; BL-96).
+
+---
+
 # 2026-12-27 — CHAT-DIAG-01 Діагностика й виправлення маршрутизації NOMAD CHAT — результати перевірок
 
 **Статус:** IMPLEMENTED / READY FOR ACCEPTANCE (рішення за власником; `ACCEPTED` не оголошено). Повний звіт — [CHAT-DIAG-01.md](CHAT-DIAG-01.md).

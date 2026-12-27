@@ -188,6 +188,12 @@ public sealed record GpuEngineStatus
     public string BackendSummary { get; init; } = "";
     /// <summary>GPU-04: стислий стан LLM GPU offloading (сумісні GPU-runtime та причини fallback).</summary>
     public string LlmOffloadSummary { get; init; } = "";
+    /// <summary>GPU-05: стислий стан останнього benchmark (рекомендований режим, tok/s, актуальність профілю).</summary>
+    public string BenchmarkSummary { get; init; } = "";
+    /// <summary>GPU-05: рекомендований benchmark режим (CPU / CPU-GPU) або порожньо, якщо benchmark не виконувався.</summary>
+    public string RecommendedMode { get; init; } = "";
+    /// <summary>GPU-05: збережений профіль benchmark застарілий (конфігурація змінилася); null — профілю немає.</summary>
+    public bool? BenchmarkProfileStale { get; init; }
     public GpuHardwareReport Hardware { get; init; } = new();
 }
 

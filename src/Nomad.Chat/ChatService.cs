@@ -1414,12 +1414,13 @@ public sealed partial class ChatService
         }
     }
 
-    // ==================== NOMAD GPU ENGINE (GPU-01–GPU-03: обладнання, backend, режими виконання) ====================
+    // ==================== NOMAD GPU ENGINE (GPU-01–05: обладнання, backend, режими, LLM offload, benchmark) ====================
 
     /// <summary>
     /// Команда /gpu: info (звіт про обладнання), status (стан модуля), detect (повторне виявлення),
     /// backends (backend Discovery), mode [cpu|cpu-gpu|gpu|auto] (режим, GPU-03), exec [операція] (діагностичне
-    /// виконання через єдиний інтерфейс, GPU-03), report (зберегти JSON-звіт у GPU/Reports/), help.
+    /// виконання через єдиний інтерфейс, GPU-03), benchmark [run] [модель] (benchmark, GPU-05),
+    /// report (зберегти JSON-звіт у GPU/Reports/), help.
     /// Обчислень на GPU немає; /gpu mode явно змінює режим і зберігає його в config/nomad.local.json.
     /// </summary>
     private CommandOutcome GpuCommand(string args, string lang, ChatSettings settings)
@@ -1448,14 +1449,14 @@ public sealed partial class ChatService
             {
                 case "":
                 case "info":
-                    return Out(Gpu.GpuTexts.Info(module.GetReport(), _config.GpuEngine, replyLang), "gpu_info");
+                    return Out(Gpu.GpuTexts.Info(module.GetReport(), _config.GpuEngine, replyLang, module.GetStatus()), "gpu_info");
                 case "status":
                     return Out(Gpu.GpuTexts.Status(module.GetStatus(), replyLang), "gpu_status");
                 case "detect":
                 {
                     var report = module.GetReport(refresh: true);
                     var backends = module.GetBackends(refresh: true);
-                    return Out(Gpu.GpuTexts.Info(report, _config.GpuEngine, replyLang) + "\n\n" + Gpu.GpuTexts.BackendsLine(backends, replyLang), "gpu_detect");
+                    return Out(Gpu.GpuTexts.Info(report, _config.GpuEngine, replyLang, module.GetStatus()) + "\n\n" + Gpu.GpuTexts.BackendsLine(backends, replyLang), "gpu_detect");
                 }
                 case "backends":
                     return Out(Gpu.GpuTexts.Backends(module.GetBackends(), _config.GpuEngine, replyLang), "gpu_backends");
@@ -1475,6 +1476,26 @@ public sealed partial class ChatService
                         return Out(Gpu.GpuTexts.ExecUsage(rest, replyLang), "gpu_exec_usage", true, NomadErrorCodes.ValidationFailed);
                     var result = module.Execute(new Gpu.GpuExecutionRequest { Operation = operation }, Gpu.GpuCpuDiagnosticHandler.Instance);
                     return Out(Gpu.GpuTexts.Execution(result, replyLang), "gpu_exec");
+                }
+                case "benchmark":
+                {
+                    // GPU-05: без аргументів — збережений профіль/рекомендація; "run [модель]" — виконати вимірювання вручну.
+                    if (rest.Length == 0)
+                        return Out(Gpu.GpuTexts.BenchmarkView(module.GetBenchmark(), replyLang), "gpu_benchmark");
+                    var bsp = rest.IndexOf(' ');
+                    var bAction = (bsp < 0 ? rest : rest[..bsp]).Trim().ToLowerInvariant();
+                    var bArg = bsp < 0 ? "" : rest[(bsp + 1)..].Trim();
+                    if (bAction == "run")
+                    {
+                        var report = module.RunBenchmarkAsync(new Gpu.GpuBenchmarkRequest
+                        {
+                            ModelQuery = bArg.Length == 0 ? null : bArg
+                        }).GetAwaiter().GetResult();
+                        var failed = report.Status is Gpu.GpuBenchmarkStatuses.Failed or Gpu.GpuBenchmarkStatuses.Timeout;
+                        return Out(Gpu.GpuTexts.BenchmarkReport(report, replyLang), "gpu_benchmark",
+                            failed, failed ? NomadErrorCodes.InternalError : null);
+                    }
+                    return Out(Gpu.GpuTexts.BenchmarkUsage(rest, replyLang), "gpu_benchmark_usage", true, NomadErrorCodes.ValidationFailed);
                 }
                 case "report":
                 {
