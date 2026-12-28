@@ -57,12 +57,19 @@ public sealed class LocalEmbeddingProvider : IEmbeddingProvider, IResourceReleas
     private bool _disposed;
     private readonly Dictionary<string, string> _gpuLaunchFailures = new(StringComparer.OrdinalIgnoreCase);
     private AiGpuLaunchInfo? _launchInfo;
+    private string? _residencyKey;
 
     /// <summary>
     /// GPU-08: планувальник GPU ENGINE (режим, backend, пристрій, gpuLayers, runtime, fallback) для embedding-рушія.
     /// null — CPU-only (типово). Помилка планувальника не блокує запуск: використовується CPU.
     /// </summary>
     public IEmbeddingGpuPlanner? GpuPlanner { get; set; }
+
+    /// <summary>
+    /// Wave 1: координатор резидентної пам'яті GPU ENGINE (GpuMemoryResidency). Реєструє embedding-модель,
+    /// позначає активні запити (pin) і не дозволяє вивантажити її під час виконання/активних запитів.
+    /// </summary>
+    public IGpuResidencyCoordinator? Residency { get; set; }
 
     public LocalEmbeddingProvider(NomadPaths paths, NomadConfig config, ResourcePolicy resources, INomadLog log)
     {
@@ -291,15 +298,19 @@ public sealed class LocalEmbeddingProvider : IEmbeddingProvider, IResourceReleas
         }
 
         EmbeddingServerProcess proc;
+        IDisposable? residencyLease = null;
         await _lifecycle.WaitAsync(cancellationToken);
         try
         {
             await EnsureStartedCoreAsync(force: false, cancellationToken);
+            string? key;
             lock (_sync)
             {
                 proc = _process ?? throw new EmbeddingException(NomadErrorCodes.EmbeddingRuntimeCrashed, "Embedding-runtime не запущено.");
                 _activeRequests++;
+                key = _residencyKey;
             }
+            if (key is not null) residencyLease = Residency?.BeginRequest(key, kind == EmbeddingKind.Query ? "EMBEDDINGS_QUERY" : "EMBEDDINGS_DOCUMENT");
         }
         finally
         {
@@ -331,6 +342,7 @@ public sealed class LocalEmbeddingProvider : IEmbeddingProvider, IResourceReleas
         }
         finally
         {
+            residencyLease?.Dispose();
             lock (_sync)
             {
                 if (_activeRequests > 0) _activeRequests--;
@@ -594,6 +606,9 @@ public sealed class LocalEmbeddingProvider : IEmbeddingProvider, IResourceReleas
             _lastErrorMessage = null;
             _launchInfo = gpuInfo;
             _resources.SetModelFootprint("embedding", EstimateMb(modelInfo));
+            _residencyKey = null;
+            try { _residencyKey = Residency?.Register(BuildResidencyRequest(gpuRequest, plan)); }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { _log.Warn("embedding", $"Реєстрація резидентної пам'яті embedding не вдалася: {ex.GetType().Name}."); }
         }
         _log.Info("embedding", $"Embedding-модель «{modelInfo.Name}» завантажено: pid={proc.ProcessId}, endpoint={proc.Endpoint} (loopback), " +
                                $"ctx={proc.ContextSize}, threads={proc.Threads}, режим: {ModeLabel(gpuInfo)}, розмірність={probedDim}, нормалізація L2, pooling mean.");
@@ -663,6 +678,15 @@ public sealed class LocalEmbeddingProvider : IEmbeddingProvider, IResourceReleas
         };
         try
         {
+            // Wave 1: перед GPU-запуском перевіряємо бюджет резидентної пам'яті (повний слід); простоюючі моделі
+            // можуть бути безпечно вивантажені, зайняті — ні. Відмова → fallback (AUTO) або явна відмова (MANUAL).
+            if (plan.GpuLayers > 0)
+            {
+                var admission = Residency?.Admit(BuildResidencyRequest(request, plan));
+                if (admission is { Allowed: false })
+                    throw new EmbeddingException(NomadErrorCodes.EmbeddingRuntimeStartFailed,
+                        $"GPU: недостатньо резидентної пам'яті ({admission.ReasonCode}): {admission.Reason}", severity: ErrorSeverity.High);
+            }
             var proc = await EmbeddingServerProcess.StartAsync(runtimeExe, entry.FullPath, ctx, threads, timeout,
                 cancellationToken, options);
             return new StartedEmbedding(proc, plan);
@@ -714,14 +738,60 @@ public sealed class LocalEmbeddingProvider : IEmbeddingProvider, IResourceReleas
         }
     }
 
+    private static GpuResidencyRequest BuildResidencyRequest(EmbeddingGpuOffloadRequest request, EmbeddingGpuLaunchPlan plan) =>
+        GpuResidencyFootprint.ForEmbeddings(request.ModelId, request.ModelName, plan.Device, plan.Backend, plan.Mode,
+            plan.GpuLayers, plan.TotalLayers ?? request.LayerCount, request.ModelSizeBytes,
+            GpuResidencyFootprint.ParseUlong(plan.LaunchParameters, "estimatedGpuMemoryBytes"), "embeddings-launch");
+
+    /// <summary>
+    /// Wave 1: безпечне вивантаження резидентної embedding-моделі на запит GpuMemoryResidency. Повертає false,
+    /// якщо модель виконує операцію або має активні запити (_activeRequests &gt; 0) — ресурси НЕ звільняються.
+    /// </summary>
+    public bool ReleaseResident(string key, string reason)
+    {
+        if (_disposed || string.IsNullOrWhiteSpace(key)) return false;
+        _lifecycle.Wait();
+        try
+        {
+            lock (_sync)
+            {
+                if (!string.Equals(_residencyKey, key, StringComparison.OrdinalIgnoreCase)) return false;
+                if (_process is null) return false;
+                if (_process.HasExited)
+                {
+                    HandleCrashLockedCore(_process);
+                    return false;
+                }
+                if (_activeRequests > 0) return false;
+                StopProcessLockedCore(reason);
+                _userStopped = false;
+                _lastErrorCode = null;
+                _lastErrorMessage = null;
+                _log.Info("embedding", $"Резидентну embedding-модель вивантажено (причина: {reason}); модель буде запущено повторно за потреби.");
+                return true;
+            }
+        }
+        finally
+        {
+            _lifecycle.Release();
+        }
+    }
+
     private void HandleCrashLockedCore(EmbeddingServerProcess proc)
     {
         var code = proc.ExitCode;
         var hint = proc.TailHint();
         try { proc.Dispose(); } catch { /* ignore */ }
+        var crashedKey = _residencyKey;
+        _residencyKey = null;
         _process = null;
         _loadedModel = null;
         _resources.ClearModelFootprint("embedding");
+        if (crashedKey is not null)
+        {
+            try { Residency?.MarkUnloaded(crashedKey, "embedding-runtime аварійно завершився"); }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { /* облік не має ламати обробку збою */ }
+        }
         _lastErrorCode = NomadErrorCodes.EmbeddingRuntimeCrashed;
         _lastErrorMessage = $"Embedding-runtime llama.cpp аварійно завершився (код {code?.ToString() ?? "н/д"}).{hint} " +
                             "Пошук FTS5 працює; індекс не пошкоджено.";
@@ -733,10 +803,17 @@ public sealed class LocalEmbeddingProvider : IEmbeddingProvider, IResourceReleas
         var proc = _process;
         if (proc is null) return;
         var pid = proc.ProcessId;
+        var key = _residencyKey;
+        _residencyKey = null;
         _process = null;
         _loadedModel = null;
         _resources.ClearModelFootprint("embedding");
         try { proc.Dispose(); } catch { /* ignore */ }
+        if (key is not null)
+        {
+            try { Residency?.MarkUnloaded(key, reason); }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { /* облік не має ламати зупинку */ }
+        }
         _log.Info("embedding", $"Embedding-runtime llama.cpp зупинено (причина: {reason}, pid={pid}).");
     }
 

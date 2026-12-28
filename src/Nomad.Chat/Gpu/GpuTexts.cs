@@ -249,6 +249,12 @@ public static class GpuTexts
               /gpu knowledge [report]  Knowledge & Vector Computing (GPU-08): план GPU для embeddings/индексации и состояние векторного поиска; report — сохранить JSON в GPU/Reports/
               /gpu media [report]  Image & Audio Computing (GPU-09): оценка готовности обработки изображений, OCR, аудио, ASR и видео (медиа-движки не подключены); report — сохранить JSON в GPU/Reports/
               /gpu mode [cpu|cpu-gpu|gpu|auto]  показать или изменить режим (сохраняется в config/nomad.local.json)
+              /gpu mode basic|auto|manual  режим выполнения Wave 1 (BASIC — CPU-only, AUTO — CPU-GPU Hybrid, MANUAL — строгий GPU-Only); сохраняется в overlay (gpuEngine.executionMode, selectionSource=USER_SELECTED)
+              /gpu devices   GPU, backend/API, VRAM (заявленный/подтверждённый/занятый/свободный), совместимый GPU-runtime
+              /gpu workloads  активные задачи, состояния задач, реестр операций и журнал решений (taskType, selectionSource, requestedMode, effectiveState, device, reasonCode, длительность, пик RAM/VRAM)
+              /gpu memory [release]  резидентные модели (полный след weights + runtime/batch/KV overhead), бюджет, пики RAM/VRAM, безопасная выгрузка; release — выгрузить только простаивающие модели (занятые не трогаются)
+              /gpu opportunity  GPU Opportunity Detection внутри AUTO (embeddings/контракты; наличие GPU не является доказательством ускорения)
+              /gpu p95 [run]  парное сравнение p95 интерактивного запроса на фиксированном профиле (baseline vs фоновое GPU-нагрузка; отклонение, тайм-ауты, своп, пик RAM+VRAM, сиротские процессы)
               /gpu exec [операция]  диагностическое выполнение через единый интерфейс (CPU-обработчик; LLM не запускается)
               /gpu benchmark [run] [модель]  последний benchmark или запуск сравнения CPU/CPU-GPU (вручную; отчёт GPU/Benchmarks/, профиль GPU/Profiles/)
               /gpu scheduler [модель]  решение адаптивного планировщика AUTO для модели (режим, причина, профиль, план GPU-04) без запуска
@@ -272,6 +278,12 @@ public static class GpuTexts
               /gpu knowledge [report]  Knowledge & Vector Computing (GPU-08): GPU plan for embeddings/indexing and vector search state; report — save JSON to GPU/Reports/
               /gpu media [report]  Image & Audio Computing (GPU-09): readiness assessment for image processing, OCR, audio, ASR and video (no media engines are connected); report — save JSON to GPU/Reports/
               /gpu mode [cpu|cpu-gpu|gpu|auto]  show or change the mode (saved to config/nomad.local.json)
+              /gpu mode basic|auto|manual  Wave 1 execution mode (BASIC — CPU-only, AUTO — CPU-GPU Hybrid, MANUAL — strict GPU-Only); saved to the overlay (gpuEngine.executionMode, selectionSource=USER_SELECTED)
+              /gpu devices   GPUs, backend/API, VRAM (reported/corroborated/used/free), compatible GPU runtime
+              /gpu workloads  active workloads, task states, operation registry and decision journal (taskType, selectionSource, requestedMode, effectiveState, device, reasonCode, duration, peak RAM/VRAM)
+              /gpu memory [release]  resident models (full footprint weights + runtime/batch/KV overhead), budget, RAM/VRAM peaks, safe unload; release — unload idle models only (busy models are never touched)
+              /gpu opportunity  GPU Opportunity Detection inside AUTO (embeddings/contracts; GPU presence is not proof of acceleration)
+              /gpu p95 [run]  paired p95 comparison of an interactive request on a fixed profile (baseline vs background GPU load; deviation, timeouts, swap, peak RAM+VRAM, orphan processes)
               /gpu exec [operation]  diagnostic execution through the unified interface (CPU handler; no LLM is started)
               /gpu benchmark [run] [model]  last benchmark or run CPU/CPU-GPU comparison (manual; report GPU/Benchmarks/, profile GPU/Profiles/)
               /gpu scheduler [model]  adaptive AUTO scheduler decision for a model (mode, reason, profile, GPU-04 plan) without launching
@@ -295,6 +307,12 @@ public static class GpuTexts
               /gpu knowledge [report]  Knowledge & Vector Computing (GPU-08): план GPU для embeddings/індексації та стан векторного пошуку; report — зберегти JSON у GPU/Reports/
               /gpu media [report]  Image & Audio Computing (GPU-09): оцінка готовності обробки зображень, OCR, аудіо, ASR і відео (медіа-рушії не підключено); report — зберегти JSON у GPU/Reports/
               /gpu mode [cpu|cpu-gpu|gpu|auto]  показати або змінити режим (зберігається в config/nomad.local.json)
+              /gpu mode basic|auto|manual  режим виконання Wave 1 (BASIC — CPU-only, AUTO — CPU-GPU Hybrid, MANUAL — строгий GPU-Only); зберігається в overlay (gpuEngine.executionMode, selectionSource=USER_SELECTED)
+              /gpu devices   GPU, backend/API, VRAM (заявлений/підтверджений/зайнятий/вільний), сумісний GPU-runtime
+              /gpu workloads  активні задачі, стани задач, реєстр операцій і журнал рішень (taskType, selectionSource, requestedMode, effectiveState, device, reasonCode, тривалість, пік RAM/VRAM)
+              /gpu memory [release]  резидентні моделі (повний слід weights + runtime/batch/KV overhead), бюджет, піки RAM/VRAM, безпечне вивантаження; release — вивантажити лише простоюючі моделі (зайняті не чіпаються)
+              /gpu opportunity  GPU Opportunity Detection усередині AUTO (embeddings/контракти; наявність GPU не є доказом прискорення)
+              /gpu p95 [run]  парне порівняння p95 інтерактивного запиту на фіксованому профілі (baseline vs фонове GPU-навантаження; відхилення, тайм-аути, своп, пік RAM+VRAM, сирітські процеси)
               /gpu exec [операція]  діагностичне виконання через єдиний інтерфейс (CPU-обробник; LLM не запускається)
               /gpu benchmark [run] [модель]  останній benchmark або запуск порівняння CPU/CPU-GPU (вручну; звіт GPU/Benchmarks/, профіль GPU/Profiles/)
               /gpu scheduler [модель]  рішення адаптивного планувальника AUTO для моделі (режим, причина, профіль, план GPU-04) без запуску
@@ -1055,6 +1073,366 @@ public static class GpuTexts
         ChatLanguages.English => $"Image & Audio Computing report saved: {relativePath}",
         _ => $"Звіт Image & Audio Computing збережено: {relativePath}"
     };
+
+    // ==================== Wave 1: HYBRID COMPUTE ENGINE & EXECUTION MODES ====================
+
+    private static string ModeLabel(GpuExecutionModeState state, string lang) => state.RequestedMode switch
+    {
+        GpuExecutionModes.Basic => lang switch
+        {
+            ChatLanguages.Russian => "BASIC — гарантированный CPU-only (GPU не используется)",
+            ChatLanguages.English => "BASIC — guaranteed CPU-only (GPU is not used)",
+            _ => "BASIC — гарантований CPU-only (GPU не використовується)"
+        },
+        GpuExecutionModes.Manual => lang switch
+        {
+            ChatLanguages.Russian => "MANUAL — строгий GPU-Only для вычислительных операций (без скрытого CPU fallback)",
+            ChatLanguages.English => "MANUAL — strict GPU-Only for compute operations (no hidden CPU fallback)",
+            _ => "MANUAL — строгий GPU-Only для обчислювальних операцій (без прихованого CPU fallback)"
+        },
+        _ => lang switch
+        {
+            ChatLanguages.Russian => "AUTO — CPU-GPU Hybrid (распределение задач, GPU Opportunity Detection, резидентность, безопасный fallback)",
+            ChatLanguages.English => "AUTO — CPU-GPU Hybrid (task placement, GPU Opportunity Detection, residency, safe fallback)",
+            _ => "AUTO — CPU-GPU Hybrid (розподіл задач, GPU Opportunity Detection, резидентність, безпечний fallback)"
+        }
+    };
+
+    /// <summary>Wave 1: блок режиму виконання та станів задач (для /gpu mode, /gpu status).</summary>
+    public static string Wave1Block(GpuExecutionModeState state, IReadOnlyList<GpuTaskEffectiveState>? tasks, string lang)
+    {
+        var l = L(lang);
+        string T(string uk, string ru, string en) => l switch { ChatLanguages.Russian => ru, ChatLanguages.English => en, _ => uk };
+        var sb = new System.Text.StringBuilder();
+        sb.Append("  ").Append(T("Режим виконання (Wave 1)", "Режим выполнения (Wave 1)", "Execution mode (Wave 1)")).Append(": ")
+            .Append(state.RequestedMode).Append(" — ").Append(ModeLabel(state, l)).Append('\n');
+        sb.Append("  ").Append(T("Джерело вибору", "Источник выбора", "Selection source")).Append(": ").Append(state.SelectionSource)
+            .Append(state.AutoDetected ? T(" (автовизначення)", " (автоопределение)", " (auto-detected)") : T(" (явний вибір власника)", " (явный выбор владельца)", " (explicit owner selection)")).Append('\n');
+        sb.Append("  ").Append(T("Причина", "Причина", "Reason")).Append(": ").Append(state.ReasonCode)
+            .Append(string.IsNullOrEmpty(state.Reason) ? "" : " — " + state.Reason).Append('\n');
+        if (tasks is { Count: > 0 })
+        {
+            sb.Append("  ").Append(T("Задачі (requestedMode → effectiveState)", "Задачи (requestedMode → effectiveState)", "Tasks (requestedMode → effectiveState)")).Append(":\n");
+            foreach (var t in tasks)
+            {
+                sb.Append("    ").Append(t.TaskType).Append(": ").Append(t.RequestedMode).Append(" → ").Append(t.EffectiveState);
+                sb.Append(" (").Append(T("пристрій", "устройство", "device")).Append(' ').Append(t.Device)
+                    .Append(", backend ").Append(t.Backend).Append(')');
+                if (!string.IsNullOrEmpty(t.ReasonCode)) sb.Append(" [").Append(t.ReasonCode).Append(']');
+                if (t.ContractOnly) sb.Append(T(" (контракт)", " (контракт)", " (contract)"));
+                sb.Append('\n');
+            }
+        }
+        sb.Append("  ").Append(T("Змінити режим виконання", "Изменить режим выполнения", "Change execution mode")).Append(": ")
+            .Append("/gpu mode basic | auto | manual").Append(T(" — зберігається в config/nomad.local.json (gpuEngine.executionMode, selectionSource=USER_SELECTED).",
+                " — сохраняется в config/nomad.local.json (gpuEngine.executionMode, selectionSource=USER_SELECTED).",
+                " — saved to config/nomad.local.json (gpuEngine.executionMode, selectionSource=USER_SELECTED).")).Append('\n');
+        return sb.ToString();
+    }
+
+    /// <summary>Wave 1: /gpu mode без аргументу — legacy-текст GPU-03 + блок режиму виконання Wave 1.</summary>
+    public static string ExecutionMode(GpuEngineStatus status, GpuExecutionModeState state, string lang)
+    {
+        var legacy = Mode(status, lang);
+        var sb = new System.Text.StringBuilder(legacy).Append("\n\n");
+        sb.Append(L(lang) switch
+        {
+            ChatLanguages.Russian => "NOMAD GPU ENGINE — режим выполнения (Wave 1: BASIC / AUTO / MANUAL)",
+            ChatLanguages.English => "NOMAD GPU ENGINE — execution mode (Wave 1: BASIC / AUTO / MANUAL)",
+            _ => "NOMAD GPU ENGINE — режим виконання (Wave 1: BASIC / AUTO / MANUAL)"
+        }).Append('\n');
+        sb.Append(Wave1Block(state, status.TaskStates, lang));
+        return sb.ToString().TrimEnd('\n');
+    }
+
+    /// <summary>Wave 1: результат явної зміни режиму BASIC/AUTO/MANUAL (сумісний із legacy-текстом /gpu mode).</summary>
+    public static string ExecutionModeChanged(GpuExecutionModeChangeResult result, GpuEngineStatus status, string previousLegacy, string lang)
+    {
+        var l = L(lang);
+        string T(string uk, string ru, string en) => l switch { ChatLanguages.Russian => ru, ChatLanguages.English => en, _ => uk };
+        var sb = new System.Text.StringBuilder();
+        sb.Append(T($"Режим виконання Wave 1 змінено: {result.PreviousMode} → {result.Mode}.",
+                    $"Режим выполнения Wave 1 изменён: {result.PreviousMode} → {result.Mode}.",
+                    $"Wave 1 execution mode changed: {result.PreviousMode} → {result.Mode}.")).Append('\n');
+        if (result.Persisted)
+            sb.Append(T($"Збережено: {result.PersistPath} (gpuEngine.executionMode={result.Mode}, selectionSource=USER_SELECTED).",
+                        $"Сохранено: {result.PersistPath} (gpuEngine.executionMode={result.Mode}, selectionSource=USER_SELECTED).",
+                        $"Saved: {result.PersistPath} (gpuEngine.executionMode={result.Mode}, selectionSource=USER_SELECTED).")).Append('\n');
+        else
+            sb.Append(T($"Не збережено: {result.PersistError}",
+                        $"Не сохранено: {result.PersistError}",
+                        $"Not saved: {result.PersistError}")).Append('\n');
+        // Сумісні рядки legacy-режиму (gpuEngine.mode), щоб попередні інструменти/тести бачили узгоджений стан.
+        var legacyNew = GpuExecutionPlanner.NormalizeMode(status.ConfiguredMode) ?? status.ConfiguredMode;
+        sb.Append(T($"Режим GPU ENGINE змінено: {previousLegacy} → {legacyNew}.",
+                    $"Режим GPU ENGINE изменён: {previousLegacy} → {legacyNew}.",
+                    $"GPU ENGINE mode changed: {previousLegacy} → {legacyNew}.")).Append('\n');
+        sb.Append(T("Збережено: config/nomad.local.json (gpuEngine.mode).",
+                    "Сохранено: config/nomad.local.json (gpuEngine.mode).",
+                    "Saved: config/nomad.local.json (gpuEngine.mode).")).Append('\n');
+        sb.Append(T("Фактичний режим", "Фактический режим", "Effective mode")).Append(": ").Append(status.EffectiveMode);
+        if (status.EffectiveModeReasonCode != GpuFallbackCodes.None && !string.IsNullOrEmpty(status.EffectiveModeReason))
+            sb.Append(" — ").Append(status.EffectiveModeReasonCode).Append(": ").Append(status.EffectiveModeReason);
+        sb.Append('\n');
+        if (!status.Enabled && !string.Equals(result.Mode, GpuExecutionModes.Basic, StringComparison.OrdinalIgnoreCase))
+            sb.Append(T("Увага: gpuEngine.enabled=false — GPU ENGINE вимкнено; режим не застосовується. Щоб увімкнути GPU ENGINE, встановіть gpuEngine.enabled=true у config/nomad.local.json (вручну; NOMAD не змінює цей параметр самостійно).",
+                        "Внимание: gpuEngine.enabled=false — GPU ENGINE отключён; режим не применяется. Чтобы включить GPU ENGINE, установите gpuEngine.enabled=true в config/nomad.local.json (вручную; NOMAD не меняет этот параметр самостоятельно).",
+                        "Note: gpuEngine.enabled=false — GPU ENGINE is disabled; the mode is not applied. To enable GPU ENGINE, set gpuEngine.enabled=true in config/nomad.local.json manually (NOMAD never changes this parameter itself).")).Append('\n');
+        if (result.State is not null)
+        {
+            sb.Append('\n').Append(Wave1Block(result.State, status.TaskStates, lang));
+        }
+        return sb.ToString().TrimEnd('\n');
+    }
+
+    /// <summary>Wave 1: /gpu devices — GPU, backend/API, VRAM (заявлений/підтверджений/зайнятий/вільний), runtime.</summary>
+    public static string Devices(GpuDevicesReport report, string lang)
+    {
+        var l = L(lang);
+        string T(string uk, string ru, string en) => l switch { ChatLanguages.Russian => ru, ChatLanguages.English => en, _ => uk };
+        var sb = new System.Text.StringBuilder();
+        sb.Append(T("NOMAD GPU ENGINE — пристрої (Wave 1)", "NOMAD GPU ENGINE — устройства (Wave 1)", "NOMAD GPU ENGINE — devices (Wave 1)")).Append('\n');
+        sb.Append("  ").Append(T("Обладнання", "Оборудование", "Hardware")).Append(": ").Append(report.HardwareSummary).Append('\n');
+        sb.Append("  Backend: ").Append(report.BackendSummary).Append('\n');
+        if (report.Devices.Count == 0)
+            sb.Append("  ").Append(T("GPU не виявлено — NOMAD працює у CPU-only (BASIC).", "GPU не обнаружен — NOMAD работает в CPU-only (BASIC).", "No GPU detected — NOMAD runs CPU-only (BASIC).")).Append('\n');
+        foreach (var d in report.Devices)
+        {
+            sb.Append("  GPU ").Append(d.Index).Append(": ").Append(d.Name).Append(" [").Append(TypeName(d.Type, l)).Append(", ").Append(d.Vendor)
+                .Append(", ").Append(d.PciId).Append("]\n");
+            sb.Append("    ").Append(T("Драйвер", "Драйвер", "Driver")).Append(": ").Append(d.DriverVersion).Append('\n');
+            sb.Append("    VRAM (").Append(T("заявлено драйвером", "заявлено драйвером", "reported by driver")).Append("): ")
+                .Append(d.VramReportedBytes is ulong r ? Memory(r) : GpuDetectionStatuses.Unknown).Append('\n');
+            sb.Append("    VRAM (").Append(T("підтверджено крос-API звіркою", "подтверждено кросс-API сверкой", "corroborated cross-API")).Append("): ")
+                .Append(d.VramConfirmedBytes is ulong c ? Memory(c) : T("не підтверджено", "не подтверждено", "not corroborated"))
+                .Append(" (").Append(d.VramSource).Append(")\n");
+            sb.Append("    ").Append(T("Зайнято резидентною пам'яттю NOMAD", "Занято резидентной памятью NOMAD", "Used by NOMAD residency")).Append(": ").Append(Memory(d.VramUsedByNomadBytes)).Append('\n');
+            sb.Append("    ").Append(T("Вільно для NOMAD (оцінка бюджету)", "Свободно для NOMAD (оценка бюджета)", "Free for NOMAD (budget estimate)")).Append(": ")
+                .Append(d.VramFreeForNomadBytes is ulong f ? Memory(f) : T("невідомо", "неизвестно", "unknown")).Append('\n');
+            if (!string.IsNullOrEmpty(d.Backend))
+                sb.Append("    Backend/API: ").Append(d.Backend).Append("=").Append(d.ApiStatus).Append(" (").Append(d.SupportStatus).Append(")\n");
+            if (!string.IsNullOrEmpty(d.Runtime))
+                sb.Append("    GPU-runtime: ").Append(d.Runtime).Append('\n');
+            foreach (var note in d.Notes) sb.Append("    ").Append(T("Примітка", "Примечание", "Note")).Append(": ").Append(note).Append('\n');
+        }
+        sb.Append("  GPU-runtime llama.cpp: ").Append(report.RuntimeBackends.Count == 0 ? T("не знайдено", "не найдено", "not found") : string.Join(", ", report.RuntimeBackends)).Append('\n');
+        foreach (var n in report.Notes) sb.Append("  - ").Append(n).Append('\n');
+        return sb.ToString().TrimEnd('\n');
+    }
+
+    /// <summary>Wave 1: /gpu workloads — активні задачі, стани типів задач, реєстр операцій, журнал рішень.</summary>
+    public static string Workloads(GpuWorkloadsReport report, string lang)
+    {
+        var l = L(lang);
+        string T(string uk, string ru, string en) => l switch { ChatLanguages.Russian => ru, ChatLanguages.English => en, _ => uk };
+        var sb = new System.Text.StringBuilder();
+        sb.Append(T("NOMAD GPU ENGINE — задачі та журнал рішень (Wave 1)", "NOMAD GPU ENGINE — задачи и журнал решений (Wave 1)", "NOMAD GPU ENGINE — workloads and decision journal (Wave 1)")).Append('\n');
+        sb.Append("  ").Append(T("Режим виконання", "Режим выполнения", "Execution mode")).Append(": ").Append(report.ExecutionMode.RequestedMode)
+            .Append(" (").Append(report.ExecutionMode.SelectionSource).Append(")\n");
+        sb.Append("  ").Append(T("Активні задачі", "Активные задачи", "Active workloads")).Append(": ").Append(report.Active.Count)
+            .Append(" (").Append(T("інтерактивних", "интерактивных", "interactive")).Append(' ').Append(report.ActiveInteractive)
+            .Append(", ").Append(T("фонових", "фоновых", "background")).Append(' ').Append(report.ActiveBackground).Append("); ")
+            .Append(T("фонові GPU-задачі відкладено", "фоновые GPU-задачи отложены", "background GPU work deferred")).Append(": ")
+            .Append(report.BackgroundGpuDeferred ? T("так (пріоритет інтерактивного чату)", "да (приоритет интерактивного чата)", "yes (interactive chat priority)") : T("ні", "нет", "no")).Append('\n');
+        foreach (var a in report.Active)
+            sb.Append("    [").Append(a.Id).Append("] ").Append(a.TaskType).Append('/').Append(a.Operation).Append(" model=").Append(a.ModelId)
+                .Append(" priority=").Append(a.Priority).Append(" state=").Append(a.EffectiveState).Append(" device=").Append(a.Device)
+                .Append(" backend=").Append(a.Backend).Append(" duration=").Append(a.DurationMs).Append(" ms\n");
+        sb.Append("  ").Append(T("Стани задач", "Состояния задач", "Task states")).Append(":\n");
+        foreach (var t in report.TaskStates)
+        {
+            sb.Append("    ").Append(t.TaskType).Append(": ").Append(t.RequestedMode).Append(" → ").Append(t.EffectiveState)
+                .Append(" (").Append(T("пристрій", "устройство", "device")).Append(' ').Append(t.Device).Append(", backend ").Append(t.Backend).Append(')');
+            if (!string.IsNullOrEmpty(t.ReasonCode)) sb.Append(" [").Append(t.ReasonCode).Append(']');
+            sb.Append('\n');
+        }
+        sb.Append("  ").Append(T("Реєстр операцій", "Реестр операций", "Operation registry")).Append(":\n");
+        foreach (var o in report.OperationRegistry)
+            sb.Append("    ").Append(o.TaskType).Append(" / ").Append(o.Operation).Append(": ").Append(o.Status)
+                .Append(string.IsNullOrEmpty(o.GpuHandler) ? "" : "; GPU: " + o.GpuHandler)
+                .Append(string.IsNullOrEmpty(o.CpuHandler) ? "" : "; CPU: " + o.CpuHandler).Append('\n');
+        sb.Append("  ").Append(T("Останні рішення", "Последние решения", "Recent decisions")).Append(" (").Append(report.RecentDecisions.Count).Append("):\n");
+        foreach (var d in report.RecentDecisions.Take(15))
+        {
+            sb.Append("    [").Append(d.At).Append("] ").Append(d.TaskType).Append(' ').Append(d.Operation)
+                .Append(" model=").Append(string.IsNullOrEmpty(d.ModelId) ? "—" : d.ModelId)
+                .Append(" requested=").Append(d.RequestedMode).Append(" effective=").Append(d.EffectiveState)
+                .Append(" device=").Append(d.Device).Append(" backend=").Append(d.Backend)
+                .Append(" reason=").Append(d.ReasonCode).Append(" status=").Append(d.Status)
+                .Append(" duration=").Append(d.DurationMs).Append(" ms; peak RAM=").Append(d.PeakRamMb.ToString("0.0", CultureInfo.InvariantCulture))
+                .Append(" MB, VRAM=").Append(d.PeakVramMb.ToString("0.0", CultureInfo.InvariantCulture)).Append(" MB\n");
+        }
+        if (report.RecentDecisions.Count == 0)
+            sb.Append("    ").Append(T("рішень ще не було.", "решений ещё не было.", "no decisions yet.")).Append('\n');
+        return sb.ToString().TrimEnd('\n');
+    }
+
+    /// <summary>Wave 1: /gpu memory — резидентні моделі, повний слід, бюджет, пікові RAM/VRAM, події вивантаження.</summary>
+    public static string Memory(GpuResidencySnapshot snapshot, string lang)
+    {
+        var l = L(lang);
+        string T(string uk, string ru, string en) => l switch { ChatLanguages.Russian => ru, ChatLanguages.English => en, _ => uk };
+        var sb = new System.Text.StringBuilder();
+        sb.Append(T("NOMAD GPU ENGINE — резидентна пам'ять (Wave 1: GpuMemoryResidency)", "NOMAD GPU ENGINE — резидентная память (Wave 1: GpuMemoryResidency)", "NOMAD GPU ENGINE — memory residency (Wave 1: GpuMemoryResidency)")).Append('\n');
+        var b = snapshot.Budget;
+        sb.Append("  ").Append(T("Бюджет", "Бюджет", "Budget")).Append(" (").Append(b.Device).Append("): ")
+            .Append(T("всього", "всего", "total")).Append(' ').Append(b.TotalBytes is ulong t ? Memory(t) : T("невідомо", "неизвестно", "unknown"))
+            .Append("; ").Append(T("резерв", "резерв", "reserve")).Append(' ').Append(Memory(b.ReserveBytes))
+            .Append("; ").Append(T("бюджет", "бюджет", "budget")).Append(' ').Append(b.BudgetBytes is ulong bb ? Memory(bb) : T("невідомо", "неизвестно", "unknown"))
+            .Append("; ").Append(T("зайнято резидентно", "занято резидентно", "used by residents")).Append(' ').Append(Memory(b.UsedByResidentsBytes))
+            .Append("; ").Append(T("вільно", "свободно", "free")).Append(' ').Append(b.FreeForNewBytes is ulong f ? Memory(f) : T("невідомо", "неизвестно", "unknown")).Append('\n');
+        sb.Append("  RAM: ").Append(T("всього", "всего", "total")).Append(' ').Append(b.TotalRamGb.ToString("0.0", CultureInfo.InvariantCulture))
+            .Append(" GB; ").Append(T("вільно", "свободно", "free")).Append(' ').Append(b.AvailableRamGb.ToString("0.0", CultureInfo.InvariantCulture))
+            .Append(" GB; ").Append(T("слід моделей NOMAD", "след моделей NOMAD", "NOMAD models footprint")).Append(' ').Append(b.ModelsFootprintGb.ToString("0.00", CultureInfo.InvariantCulture)).Append(" GB\n");
+        sb.Append("  ").Append(T("Резидентні моделі", "Резидентные модели", "Resident models")).Append(" (").Append(snapshot.Models.Count).Append("):\n");
+        foreach (var m in snapshot.Models)
+        {
+            sb.Append("    ").Append(m.Key).Append(" — ").Append(m.State).Append(", device ").Append(m.Device).Append(", backend ").Append(m.Backend)
+                .Append(", mode ").Append(m.Mode).Append(", gpuLayers ").Append(m.GpuLayers)
+                .Append(m.TotalLayers is int tl ? "/" + tl.ToString(CultureInfo.InvariantCulture) : "").Append('\n');
+            sb.Append("      ").Append(T("повний слід", "полный след", "full footprint")).Append(": ").Append(m.FootprintFormula).Append('\n');
+            sb.Append("      ").Append(T("активні запити", "активные запросы", "active requests")).Append(": ").Append(m.ActiveRequests)
+                .Append("; ").Append(T("активні операції", "активные операции", "active operations")).Append(": ").Append(m.ActiveOperations)
+                .Append("; pinned: ").Append(m.Pinned ? "true" : "false")
+                .Append("; reason=").Append(m.ReasonCode)
+                .Append(string.IsNullOrEmpty(m.LastUnloadResult) ? "" : "; unload=" + m.LastUnloadResult).Append('\n');
+        }
+        if (snapshot.Models.Count == 0)
+            sb.Append("    ").Append(T("резидентних моделей немає.", "резидентных моделей нет.", "no resident models.")).Append('\n');
+        sb.Append("  ").Append(T("Пікові", "Пиковые", "Peaks")).Append(": ").Append(T("резидентно", "резидентно", "resident")).Append(' ').Append(Memory(snapshot.PeakResidentBytes))
+            .Append("; RAM ").Append(snapshot.PeakRamMb.ToString("0.0", CultureInfo.InvariantCulture)).Append(" MB; VRAM ")
+            .Append(snapshot.PeakVramMb.ToString("0.0", CultureInfo.InvariantCulture)).Append(" MB\n");
+        sb.Append("  ").Append(T("Вивантаження", "Выгрузка", "Unloads")).Append(": ").Append(T("виконано", "выполнено", "completed")).Append(' ').Append(snapshot.UnloadCompletedCount)
+            .Append("; ").Append(T("відкладено (модель зайнята)", "отложено (модель занята)", "deferred (model busy)")).Append(' ').Append(snapshot.UnloadDeferredBusyCount).Append('\n');
+        if (snapshot.RecentEvents.Count > 0)
+        {
+            sb.Append("  ").Append(T("Останні події", "Последние события", "Recent events")).Append(":\n");
+            foreach (var e in snapshot.RecentEvents.TakeLast(10)) sb.Append("    ").Append(e).Append('\n');
+        }
+        return sb.ToString().TrimEnd('\n');
+    }
+
+    /// <summary>Wave 1: результат явного звільнення простоюючих резидентних моделей (/gpu memory release).</summary>
+    public static string MemoryReleased(int released, string lang) => L(lang) switch
+    {
+        ChatLanguages.Russian => $"Освобождено простаивающих резидентных моделей: {released}; занятые модели (активные запросы/операции) не выгружались.",
+        ChatLanguages.English => $"Released idle resident models: {released}; busy models (active requests/operations) were not unloaded.",
+        _ => $"Звільнено простоюючих резидентних моделей: {released}; зайняті моделі (активні запити/операції) не вивантажувалися."
+    };
+
+    public static string MemoryUsage(string? value, string lang) => L(lang) switch
+    {
+        ChatLanguages.Russian => $"Неизвестный аргумент memory: '{value}'. Используйте: /gpu memory | /gpu memory release",
+        ChatLanguages.English => $"Unknown memory argument: '{value}'. Use: /gpu memory | /gpu memory release",
+        _ => $"Невідомий аргумент memory: '{value}'. Використовуйте: /gpu memory | /gpu memory release"
+    };
+
+    /// <summary>Wave 1: /gpu opportunity — GPU Opportunity Detection усередині AUTO.</summary>
+    public static string Opportunity(GpuOpportunityReport report, string lang)
+    {
+        var l = L(lang);
+        string T(string uk, string ru, string en) => l switch { ChatLanguages.Russian => ru, ChatLanguages.English => en, _ => uk };
+        var sb = new System.Text.StringBuilder();
+        sb.Append(T("NOMAD GPU ENGINE — GPU Opportunity Detection (Wave 1, режим AUTO)", "NOMAD GPU ENGINE — GPU Opportunity Detection (Wave 1, режим AUTO)", "NOMAD GPU ENGINE — GPU Opportunity Detection (Wave 1, AUTO mode)")).Append('\n');
+        sb.Append("  ").Append(T("Режим", "Режим", "Mode")).Append(": ").Append(report.ExecutionMode)
+            .Append("; ").Append(T("інтерактивний діалог активний", "интерактивный диалог активен", "interactive dialog active")).Append(": ")
+            .Append(report.InteractiveBusy ? T("так (фонові GPU-задачі відкладаються)", "да (фоновые GPU-задачи откладываются)", "yes (background GPU work deferred)") : T("ні", "нет", "no")).Append('\n');
+        foreach (var c in report.Candidates)
+        {
+            sb.Append("  ").Append(c.TaskType).Append('/').Append(c.Operation).Append(": ")
+                .Append(c.Available ? T("ДОСТУПНО", "ДОСТУПНО", "AVAILABLE") : T("немає", "нет", "none"))
+                .Append(" [").Append(c.ReasonCode).Append("]");
+            if (c.Available)
+                sb.Append(" — backend ").Append(c.Backend).Append(", ").Append(T("пристрій", "устройство", "device")).Append(' ').Append(c.RecommendedDevice)
+                    .Append(", gpuLayers ").Append(c.GpuLayers)
+                    .Append(", ").Append(T("слід", "след", "footprint")).Append(' ').Append(Memory(c.EstimatedFootprintBytes));
+            sb.Append("; ").Append(c.Reason).Append('\n');
+        }
+        return sb.ToString().TrimEnd('\n');
+    }
+
+    /// <summary>Wave 1: /gpu p95 — звіт парного порівняння p95.</summary>
+    public static string Paired(GpuPairedComparisonReport report, string lang)
+    {
+        var l = L(lang);
+        string T(string uk, string ru, string en) => l switch { ChatLanguages.Russian => ru, ChatLanguages.English => en, _ => uk };
+        var sb = new System.Text.StringBuilder();
+        sb.Append(T("NOMAD GPU ENGINE — парне порівняння p95 (Wave 1)", "NOMAD GPU ENGINE — парное сравнение p95 (Wave 1)", "NOMAD GPU ENGINE — paired p95 comparison (Wave 1)")).Append('\n');
+        sb.Append("  ").Append(T("Статус", "Статус", "Status")).Append(": ").Append(report.Status).Append(" (").Append(report.ReasonCode).Append(") — ").Append(report.Reason).Append('\n');
+        sb.Append("  ").Append(T("Профіль", "Профиль", "Profile")).Append(": ").Append(report.Profile.ProfileId)
+            .Append(" (").Append(report.ProfileFingerprint.Length > 16 ? report.ProfileFingerprint[..16] + "…" : report.ProfileFingerprint).Append("); ")
+            .Append(T("модель", "модель", "model")).Append(' ').Append(report.Profile.ModelId)
+            .Append(", ctx ").Append(report.Profile.ContextSize).Append(", threads ").Append(report.Profile.Threads)
+            .Append(", backend ").Append(report.Profile.Backend).Append(", gpuLayers ").Append(report.Profile.GpuLayers).Append('\n');
+        sb.Append("  ").Append(T("Сценарій", "Сценарий", "Scenario")).Append(": ").Append(report.Profile.LoadScenario)
+            .Append("; prompt «").Append(report.Profile.Prompt).Append("»; maxTokens ").Append(report.Profile.MaxTokens)
+            .Append("; warmup ").Append(report.Profile.WarmupRequests).Append("; measured ").Append(report.Profile.MeasuredRequests)
+            .Append("; ").Append(T("фон", "фон", "background")).Append(": ").Append(report.Profile.BackgroundLoad).Append('\n');
+        sb.Append("  ").Append(T("Профілі ідентичні", "Профили идентичны", "Profiles match")).Append(": ").Append(report.ProfilesMatch ? T("так", "да", "yes") : T("НІ", "НЕТ", "NO"))
+            .Append(report.MismatchedComponents.Count > 0 ? " (" + string.Join(", ", report.MismatchedComponents) + ")" : "").Append('\n');
+        sb.Append("  baseline: p50 ").Append(report.Baseline.P50Ms.ToString("0.0", CultureInfo.InvariantCulture))
+            .Append(" ms, p95 ").Append(report.Baseline.P95Ms.ToString("0.0", CultureInfo.InvariantCulture))
+            .Append(" ms (n=").Append(report.Baseline.Count).Append(", ").Append(T("тайм-аутів", "тайм-аутов", "timeouts")).Append(' ').Append(report.BaselineTimeouts).Append(")\n");
+        sb.Append("  treatment: p50 ").Append(report.Treatment.P50Ms.ToString("0.0", CultureInfo.InvariantCulture))
+            .Append(" ms, p95 ").Append(report.Treatment.P95Ms.ToString("0.0", CultureInfo.InvariantCulture))
+            .Append(" ms (n=").Append(report.Treatment.Count).Append(", ").Append(T("тайм-аутів", "тайм-аутов", "timeouts")).Append(' ').Append(report.TreatmentTimeouts).Append(")\n");
+        sb.Append("  ").Append(T("Відхилення p95", "Отклонение p95", "p95 deviation")).Append(": ")
+            .Append(report.DeltaP95Percent.ToString("+0.0;-0.0", CultureInfo.InvariantCulture)).Append("% (")
+            .Append(report.DeltaP95Ms.ToString("+0.0;-0.0", CultureInfo.InvariantCulture)).Append(" ms); ")
+            .Append(T("ліміт", "лимит", "limit")).Append(' ').Append(report.LimitPercent.ToString("0.#", CultureInfo.InvariantCulture)).Append("%\n");
+        sb.Append("  ").Append(T("Своп", "Своп", "Swap")).Append(": ").Append(report.SwapDetected ? T("ТАК", "ДА", "YES") : T("ні", "нет", "no"))
+            .Append(string.IsNullOrEmpty(report.SwapDetail) ? "" : " (" + report.SwapDetail + ")").Append('\n');
+        sb.Append("  ").Append(T("Пікові ресурси", "Пиковые ресурсы", "Peak resources")).Append(": RAM ").Append(report.PeakRamMb.ToString("0.0", CultureInfo.InvariantCulture))
+            .Append(" MB, VRAM ").Append(report.PeakVramMb.ToString("0.0", CultureInfo.InvariantCulture)).Append(" MB\n");
+        sb.Append("  ").Append(T("Сирітські процеси", "Сиротские процессы", "Orphan processes")).Append(": ")
+            .Append(report.OrphanProcesses.Count == 0 ? T("немає", "нет", "none") : string.Join(", ", report.OrphanProcesses)).Append('\n');
+        if (!string.IsNullOrEmpty(report.ReportFile))
+            sb.Append("  ").Append(T("Звіт", "Отчёт", "Report")).Append(": ").Append(report.ReportFile).Append('\n');
+        return sb.ToString().TrimEnd('\n');
+    }
+
+    public static string PairedNone(string lang) => L(lang) switch
+    {
+        ChatLanguages.Russian => "Парное сравнение p95 ещё не выполнялось. Запуск: /gpu p95 run (фиксированный профиль: та же модель, контекст и сценарий для baseline и treatment).",
+        ChatLanguages.English => "Paired p95 comparison has not been run yet. Run: /gpu p95 run (fixed profile: the same model, context and load scenario for baseline and treatment).",
+        _ => "Парне порівняння p95 ще не виконувалося. Запуск: /gpu p95 run (фіксований профіль: та сама модель, контекст і сценарій навантаження для baseline і treatment)."
+    };
+
+    public static string PairedUsage(string? value, string lang) => L(lang) switch
+    {
+        ChatLanguages.Russian => $"Неизвестный аргумент p95: '{value}'. Используйте: /gpu p95 | /gpu p95 run",
+        ChatLanguages.English => $"Unknown p95 argument: '{value}'. Use: /gpu p95 | /gpu p95 run",
+        _ => $"Невідомий аргумент p95: '{value}'. Використовуйте: /gpu p95 | /gpu p95 run"
+    };
+
+    public static string Wave1ReportSaved(string relativePath, string lang) => L(lang) switch
+    {
+        ChatLanguages.Russian => $"Отчёт Wave 1 сохранён: {relativePath}",
+        ChatLanguages.English => $"Wave 1 report saved: {relativePath}",
+        _ => $"Звіт Wave 1 збережено: {relativePath}"
+    };
+
+    /// <summary>Wave 1: додаткові рядки в /gpu status (режим виконання, задачі, резидентні моделі, парне p95).</summary>
+    public static string Wave1StatusSuffix(GpuEngineStatus status, GpuExecutionModeState state, GpuResidencySnapshot memory,
+        GpuPairedComparisonReport? paired, string lang)
+    {
+        var l = L(lang);
+        string T(string uk, string ru, string en) => l switch { ChatLanguages.Russian => ru, ChatLanguages.English => en, _ => uk };
+        var sb = new System.Text.StringBuilder();
+        sb.Append('\n').Append(T("NOMAD GPU ENGINE — Wave 1: режим виконання та резидентної пам'яті", "NOMAD GPU ENGINE — Wave 1: режим выполнения и резидентной памяти", "NOMAD GPU ENGINE — Wave 1: execution mode and memory residency")).Append('\n');
+        sb.Append(Wave1Block(state, status.TaskStates, lang));
+        sb.Append("  ").Append(T("Резидентні моделі", "Резидентные модели", "Resident models")).Append(": ").Append(memory.Models.Count)
+            .Append("; ").Append(T("пік VRAM", "пик VRAM", "peak VRAM")).Append(' ').Append(memory.PeakVramMb.ToString("0.0", CultureInfo.InvariantCulture))
+            .Append(" MB, ").Append(T("пік RAM", "пик RAM", "peak RAM")).Append(' ').Append(memory.PeakRamMb.ToString("0.0", CultureInfo.InvariantCulture)).Append(" MB; ")
+            .Append(T("вивантажень", "выгрузок", "unloads")).Append(": ").Append(memory.UnloadCompletedCount)
+            .Append(", ").Append(T("відкладено (зайнято)", "отложено (занято)", "deferred (busy)")).Append(": ").Append(memory.UnloadDeferredBusyCount).Append('\n');
+        if (paired is not null)
+            sb.Append("  ").Append(T("Парне p95", "Парное p95", "Paired p95")).Append(": ").Append(paired.Status).Append(" (").Append(paired.ReasonCode)
+                .Append("); p95 ").Append(paired.Baseline.P95Ms.ToString("0.0", CultureInfo.InvariantCulture)).Append(" → ")
+                .Append(paired.Treatment.P95Ms.ToString("0.0", CultureInfo.InvariantCulture)).Append(" ms (")
+                .Append(paired.DeltaP95Percent.ToString("+0.0;-0.0", CultureInfo.InvariantCulture)).Append("%)\n");
+        return sb.ToString().TrimEnd('\n');
+    }
 
     public static string Error(string lang, string detail) => L(lang) switch
     {

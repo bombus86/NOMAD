@@ -160,6 +160,7 @@ public sealed class SystemStatusService
             ? "NOMAD GPU ENGINE не ініціалізовано."
             : $"NOMAD GPU ENGINE (GPU-01–10): виявлення обладнання, перевірка backend, режими виконання (план, вибір backend, fallback), LLM GPU offload через сумісний GPU-runtime llama.cpp, benchmark (лише вручну: /gpu benchmark run), адаптивний планувальник AUTO (/gpu scheduler), довідник legacy-підтримки (/gpu legacy), Knowledge & Vector Computing — embeddings/індексація через GPU-runtime llama.cpp, векторний пошук/порівняння на CPU (/gpu knowledge), Image & Audio Computing — оцінка готовності медіа-операцій (зображення/OCR/аудіо/ASR/відео не реалізовано; /gpu media; див. /gpu status) і фінальна стабілізація GPU-10 (сумісність, переносимість, контроль помилок, CPU-only, fallback; нових GPU-обчислень немає); інші GPU-обчислення не реалізовано — типово обчислення на CPU (CPU-only). " +
               $"Режим: налаштовано {gpuStatus.ConfiguredMode}, фактично {gpuStatus.EffectiveMode}{gpuModeReason}; " +
+              (string.IsNullOrEmpty(gpuStatus.ExecutionMode) ? "" : $"Wave 1: режим виконання {gpuStatus.ExecutionMode} ({gpuStatus.SelectionSource}; {gpuStatus.ExecutionModeReasonCode}); ") +
               $"{gpuHandlersNote}; " +
               $"виявлення: {GpuTexts.Summary(gpuReport)}; " +
               $"бібліотеки API: {string.Join(", ", gpuReport.ApiLibraries.Select(x => $"{x.Api}={x.Status}"))}; " +

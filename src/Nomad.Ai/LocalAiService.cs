@@ -93,6 +93,7 @@ public sealed class LocalAiService : ILlmProvider, IAdaptiveLlmControl, IDisposa
     private string? _lastStartFailureCode;
     private string? _lastStartFailureMessage;
     private string? _lastStartFailureModelId;
+    private string? _residencyKey;
     private bool _disposed;
 
     public LocalAiService(NomadPaths paths, NomadConfig config, ResourcePolicy resources, INomadLog log, IAiSettingsStore settings)
@@ -129,6 +130,12 @@ public sealed class LocalAiService : ILlmProvider, IAdaptiveLlmControl, IDisposa
     /// null — GPU ENGINE не підключено: LLM запускається на CPU-only (типова поведінка AI-LOCAL-01).
     /// </summary>
     public ILlmGpuOffloadPlanner? GpuPlanner { get; set; }
+
+    /// <summary>
+    /// Wave 1: координатор резидентної пам'яті GPU ENGINE (GpuMemoryResidency). Реєструє завантажену модель,
+    /// позначає активні запити (pin) і не дозволяє вивантажити модель під час виконання/активних запитів.
+    /// </summary>
+    public IGpuResidencyCoordinator? Residency { get; set; }
 
     // ==================== ILlmProvider ====================
 
@@ -338,6 +345,8 @@ public sealed class LocalAiService : ILlmProvider, IAdaptiveLlmControl, IDisposa
         var hint = TaskHint.FromMessages(request.Messages);
 
         LlamaServerProcess proc;
+        string? modelName;
+        IDisposable? residencyLease = null;
         await _lifecycle.WaitAsync(cancellationToken);
         try
         {
@@ -351,18 +360,22 @@ public sealed class LocalAiService : ILlmProvider, IAdaptiveLlmControl, IDisposa
                 _log.Warn("ai", $"Локальна модель недоступна для генерації [{ex.Code}]: {ex.Message}");
                 throw;
             }
+            // Wave 1: _activeRequests++ і pin резидентної моделі виконуються ПІД _lifecycle (до звільнення),
+            // щоб ReleaseResident/Stop не могли зупинити runtime між EnsureStarted і початком запиту.
+            string? key;
+            lock (_sync)
+            {
+                modelName = _loadedModel?.Name;
+                _activeRequests++;
+                key = _residencyKey;
+            }
+            if (key is not null) residencyLease = Residency?.BeginRequest(key, "LLM_INFERENCE");
         }
         finally
         {
             _lifecycle.Release();
         }
 
-        string? modelName;
-        lock (_sync)
-        {
-            modelName = _loadedModel?.Name;
-            _activeRequests++;
-        }
         try
         {
             var response = await proc.CompleteAsync(_http, request, cancellationToken);
@@ -387,6 +400,7 @@ public sealed class LocalAiService : ILlmProvider, IAdaptiveLlmControl, IDisposa
         }
         finally
         {
+            residencyLease?.Dispose();
             lock (_sync)
             {
                 if (_activeRequests > 0) _activeRequests--;
@@ -560,6 +574,9 @@ public sealed class LocalAiService : ILlmProvider, IAdaptiveLlmControl, IDisposa
             _lastStartFailureMessage = null;
             _lastStartFailureModelId = null;
             _resources.SetModelFootprint("llm", EstimateMb(entry.Info));
+            _residencyKey = null;
+            try { _residencyKey = Residency?.Register(BuildResidencyRequest(request, plan)); }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { _log.Warn("ai", $"Реєстрація резидентної пам'яті LLM не вдалася: {ex.GetType().Name}."); }
             if (_mode == AiMode.MANUAL && _selectedModelId is null)
             {
                 _selectedModelId = entry.Info.Id;
@@ -628,6 +645,15 @@ public sealed class LocalAiService : ILlmProvider, IAdaptiveLlmControl, IDisposa
         };
         try
         {
+            // Wave 1: перед GPU-запуском перевіряємо бюджет резидентної пам'яті (повний слід); простоюючі моделі
+            // можуть бути безпечно вивантажені, зайняті — ні. Відмова → fallback (AUTO) або явна відмова (MANUAL).
+            if (plan.GpuLayers > 0)
+            {
+                var admission = Residency?.Admit(BuildResidencyRequest(request, plan));
+                if (admission is { Allowed: false })
+                    throw new LocalAiException(NomadErrorCodes.AiGpuUnavailable,
+                        $"GPU: недостатньо резидентної пам'яті ({admission.ReasonCode}): {admission.Reason}", severity: ErrorSeverity.High);
+            }
             var proc = await LlamaServerProcess.StartAsync(runtimeExe, entry.FullPath, ctx, threads, timeout,
                 cancellationToken, options);
             return new StartedModel(proc, plan);
@@ -1330,10 +1356,17 @@ public sealed class LocalAiService : ILlmProvider, IAdaptiveLlmControl, IDisposa
             _log.Warn("ai", $"GPU-запуск моделі «{_loadedModel.Name}» аварійно завершився; наступний запуск цієї моделі — на CPU (fallback).");
         }
         try { proc.Dispose(); } catch { /* ignore */ }
+        var crashedKey = _residencyKey;
+        _residencyKey = null;
         _process = null;
         _loadedModel = null;
         _launchInfo = null;
         _resources.ClearModelFootprint("llm");
+        if (crashedKey is not null)
+        {
+            try { Residency?.MarkUnloaded(crashedKey, "runtime аварійно завершився"); }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { /* облік не має ламати обробку збою */ }
+        }
         _lastError = new AiErrorInfo
         {
             Code = NomadErrorCodes.AiRuntimeCrashed,
@@ -1350,12 +1383,58 @@ public sealed class LocalAiService : ILlmProvider, IAdaptiveLlmControl, IDisposa
         var proc = _process;
         if (proc is null) return;
         var pid = proc.ProcessId;
+        var key = _residencyKey;
+        _residencyKey = null;
         _process = null;
         _loadedModel = null;
         _launchInfo = null;
         _resources.ClearModelFootprint("llm");
         try { proc.Dispose(); } catch { /* ignore */ }
+        if (key is not null)
+        {
+            try { Residency?.MarkUnloaded(key, reason); }
+            catch (Exception ex) when (ex is not OutOfMemoryException) { /* облік не має ламати зупинку */ }
+        }
         _log.Info("ai", $"Runtime llama.cpp зупинено (причина: {reason}, pid={pid}); дочірній процес завершено.");
+    }
+
+    private static GpuResidencyRequest BuildResidencyRequest(LlmGpuOffloadRequest request, LlmGpuLaunchPlan plan) =>
+        GpuResidencyFootprint.ForLlm(request.ModelId, request.ModelName, plan.Device, plan.Backend, plan.Mode,
+            plan.GpuLayers, plan.TotalLayers ?? request.LayerCount, request.ModelSizeBytes,
+            GpuResidencyFootprint.ParseUlong(plan.LaunchParameters, "estimatedGpuMemoryBytes"), "llm-launch");
+
+    /// <summary>
+    /// Wave 1: безпечне вивантаження резидентної LLM на запит GpuMemoryResidency. Повертає false, якщо модель
+    /// виконує генерацію або має активні запити (_activeRequests &gt; 0) — ресурси НЕ звільняються.
+    /// Виклик синхронізований _lifecycle: новий запит не може початися між перевіркою та зупинкою runtime.
+    /// </summary>
+    public bool ReleaseResident(string key, string reason)
+    {
+        if (_disposed || string.IsNullOrWhiteSpace(key)) return false;
+        _lifecycle.Wait();
+        try
+        {
+            lock (_sync)
+            {
+                if (!string.Equals(_residencyKey, key, StringComparison.OrdinalIgnoreCase)) return false;
+                if (_process is null) return false;
+                if (_process.HasExited)
+                {
+                    HandleCrashLockedCore(_process);
+                    return false;
+                }
+                if (_activeRequests > 0) return false;
+                StopProcessLockedCore(reason);
+                _userStopped = false;
+                _lastError = null;
+                _log.Info("ai", $"Резидентну LLM вивантажено (причина: {reason}); модель буде запущено повторно за потреби.");
+                return true;
+            }
+        }
+        finally
+        {
+            _lifecycle.Release();
+        }
     }
 
     // ==================== RESOURCE-01: адаптивне керування ресурсами ====================

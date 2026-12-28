@@ -1452,7 +1452,12 @@ public sealed partial class ChatService
                 case "info":
                     return Out(Gpu.GpuTexts.Info(module.GetReport(), _config.GpuEngine, replyLang, module.GetStatus()), "gpu_info");
                 case "status":
-                    return Out(Gpu.GpuTexts.Status(module.GetStatus(), replyLang), "gpu_status");
+                {
+                    var status = module.GetStatus();
+                    var text = Gpu.GpuTexts.Status(status, replyLang) + "\n" +
+                               Gpu.GpuTexts.Wave1StatusSuffix(status, module.GetExecutionModeState(), module.GetMemoryReport(), module.GetLastPairedReport(), replyLang);
+                    return Out(text, "gpu_status");
+                }
                 case "detect":
                 {
                     var report = module.GetReport(refresh: true);
@@ -1464,11 +1469,57 @@ public sealed partial class ChatService
                 case "mode":
                 {
                     if (rest.Length == 0)
-                        return Out(Gpu.GpuTexts.Mode(module.GetStatus(), replyLang), "gpu_mode");
+                    {
+                        var status = module.GetStatus();
+                        return Out(Gpu.GpuTexts.ExecutionMode(status, module.GetExecutionModeState(), replyLang), "gpu_mode");
+                    }
+                    // Wave 1: явний вибір режиму виконання BASIC / AUTO / MANUAL (USER_SELECTED, overlay-конфіг).
+                    if (Gpu.GpuExecutionModes.Normalize(rest) is not null)
+                    {
+                        var previousLegacy = Gpu.GpuExecutionPlanner.NormalizeMode(module.GetStatus().ConfiguredMode) ?? module.GetStatus().ConfiguredMode;
+                        var changedWave = module.SetExecutionMode(rest);
+                        if (!changedWave.Ok)
+                            return Out(Gpu.GpuTexts.ModeUsage(rest, replyLang), "gpu_mode_usage", true, NomadErrorCodes.ValidationFailed);
+                        return Out(Gpu.GpuTexts.ExecutionModeChanged(changedWave, module.GetStatus(), previousLegacy, replyLang), "gpu_mode");
+                    }
                     var changed = module.SetMode(rest);
                     if (!changed.Ok)
                         return Out(Gpu.GpuTexts.ModeUsage(rest, replyLang), "gpu_mode_usage", true, NomadErrorCodes.ValidationFailed);
                     return Out(Gpu.GpuTexts.ModeChanged(changed, module.GetStatus(), replyLang), "gpu_mode");
+                }
+                case "devices":
+                    return Out(Gpu.GpuTexts.Devices(module.GetDevicesReport(), replyLang), "gpu_devices");
+                case "workloads":
+                    return Out(Gpu.GpuTexts.Workloads(module.GetWorkloadsReport(), replyLang), "gpu_workloads");
+                case "memory":
+                {
+                    if (rest.Length == 0)
+                        return Out(Gpu.GpuTexts.Memory(module.GetMemoryReport(), replyLang), "gpu_memory");
+                    if (string.Equals(rest, "release", StringComparison.OrdinalIgnoreCase))
+                    {
+                        var released = module.ReleaseIdle("команда /gpu memory release");
+                        var text = Gpu.GpuTexts.MemoryReleased(released, replyLang) + "\n" + Gpu.GpuTexts.Memory(module.GetMemoryReport(), replyLang);
+                        return Out(text, "gpu_memory");
+                    }
+                    return Out(Gpu.GpuTexts.MemoryUsage(rest, replyLang), "gpu_memory_usage", true, NomadErrorCodes.ValidationFailed);
+                }
+                case "opportunity":
+                    return Out(Gpu.GpuTexts.Opportunity(module.GetOpportunityReport(), replyLang), "gpu_opportunity");
+                case "p95":
+                case "paired":
+                {
+                    if (rest.Length == 0)
+                    {
+                        var last = module.GetLastPairedReport();
+                        return Out(last is null ? Gpu.GpuTexts.PairedNone(replyLang) : Gpu.GpuTexts.Paired(last, replyLang), "gpu_p95");
+                    }
+                    if (string.Equals(rest, "run", StringComparison.OrdinalIgnoreCase))
+                    {
+                        var paired = module.RunPairedComparisonAsync().GetAwaiter().GetResult();
+                        var failed = paired.Status is Gpu.GpuPairedStatuses.Invalid or Gpu.GpuPairedStatuses.Incomplete;
+                        return Out(Gpu.GpuTexts.Paired(paired, replyLang), "gpu_p95", failed, failed ? NomadErrorCodes.InternalError : null);
+                    }
+                    return Out(Gpu.GpuTexts.PairedUsage(rest, replyLang), "gpu_p95_usage", true, NomadErrorCodes.ValidationFailed);
                 }
                 case "exec":
                 {
@@ -1555,7 +1606,11 @@ public sealed partial class ChatService
                     var saved = module.SaveReport();
                     if (saved is null)
                         return Out(Gpu.GpuTexts.ReportSaved(null, replyLang), "gpu_report", true, NomadErrorCodes.ValidationFailed);
-                    return Out(Gpu.GpuTexts.ReportSaved(saved, replyLang), "gpu_report");
+                    // Wave 1: разом із звітом про обладнання зберігається повний звіт Wave 1 (режим, задачі, пристрої, пам'ять, рішення, paired p95).
+                    var wave1 = module.SaveWave1Report();
+                    var text = Gpu.GpuTexts.ReportSaved(saved, replyLang);
+                    if (wave1 is not null) text += "\n" + Gpu.GpuTexts.Wave1ReportSaved(wave1, replyLang);
+                    return Out(text, "gpu_report");
                 }
                 case "help":
                 case "?":

@@ -110,13 +110,19 @@ public sealed class NomadApplication : IDisposable
             ai.Translator = translation;
 
             // GPU-01: NOMAD GPU ENGINE — виявлення обладнання (лише читання даних ОС; без обчислень на GPU).
-            var gpu = new GpuModule(config, logger, database, paths.Root);
+            var gpu = new GpuModule(config, logger, database, paths.Root, resourcesOverride: () => resources.Snapshot());
             // GPU-04: LLM Engine передає GPU ENGINE запит на план запуску моделі (backend, пристрій, gpuLayers, KV-cache).
             localAi.GpuPlanner = gpu;
             // GPU-08: EMBEDDING ENGINE передає GPU ENGINE запит на план запуску embedding-рушія (embeddings/індексація);
             // стан EMBEDDING ENGINE використовується звітом /gpu knowledge.
             localEmbedding.GpuPlanner = gpu;
             gpu.EmbeddingStateProvider = () => embedding.GetState();
+            // Wave 1: GpuMemoryResidency — облік резидентної пам'яті LLM/EMBEDDINGS і безпечне вивантаження
+            // (ресурси моделі не звільняються, поки вона виконує операцію або має активні запити).
+            localAi.Residency = gpu;
+            localEmbedding.Residency = gpu;
+            gpu.RegisterResidencyUnloadHandler(GpuResidencyTaskTypes.Llm, (key, reason) => localAi.ReleaseResident(key, reason));
+            gpu.RegisterResidencyUnloadHandler(GpuResidencyTaskTypes.Embeddings, (key, reason) => localEmbedding.ReleaseResident(key, reason));
 
             var app = new NomadApplication
             {
@@ -168,6 +174,17 @@ public sealed class NomadApplication : IDisposable
             // GPU-01: автовизначення GPU на старті (Adaptive Environment Policy); лише читання даних,
             // результат кешується, помилка не блокує запуск NOMAD — робота продовжується у CPU-only режимі.
             gpu.GetReport();
+            // Wave 1: стан режиму виконання на старті. Без явного вибору (AUTO_DETECT) — AUTO за наявності
+            // сумісного GPU і підтримуваного сценарію, інакше BASIC; явний вибір власника не перезаписується.
+            try
+            {
+                var modeState = gpu.GetExecutionModeState();
+                logger.Info("gpu", $"Wave 1: режим виконання на старті: {modeState.RequestedMode} ({modeState.SelectionSource}; {modeState.ReasonCode}) — {modeState.Reason}");
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                logger.Warn("gpu", $"Wave 1: не вдалося визначити режим виконання на старті: {ex.GetType().Name}; NOMAD продовжує роботу у CPU-only.");
+            }
             // ADVANCED-01G.1 (BL-80): зовнішнє підтвердження/відхилення/скасування заявки (CLI, API, WEB, чат)
             // синхронізує крок Task Planner, що очікував підтвердження (WAITING → COMPLETED/FAILED).
             toolBroker.ExecutionCompleted += result =>

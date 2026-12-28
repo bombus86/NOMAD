@@ -13,6 +13,7 @@ using Microsoft.Extensions.Logging;
 using Nomad.Ai;
 using Nomad.Chat;
 using Nomad.Chat.Documents;
+using Nomad.Chat.Gpu;
 using Nomad.Chat.Tools;
 using Nomad.Chat.Translation;
 using Nomad.Core.Errors;
@@ -917,6 +918,47 @@ public sealed class NomadApiHost : IAsyncDisposable
         });
 
         web.MapPost("/api/ai/stop", () => Results.Json(localAi.Stop()));
+
+        // ---------- Wave 1: HYBRID COMPUTE ENGINE & EXECUTION MODES (єдиний контракт CLI/WEB) ----------
+        var gpuModule = _app.Gpu;
+
+        web.MapGet("/api/gpu/status", () => Results.Json(gpuModule.GetWave1Status()));
+
+        web.MapGet("/api/gpu/devices", () => Results.Json(gpuModule.GetDevicesReport()));
+
+        web.MapGet("/api/gpu/workloads", () => Results.Json(gpuModule.GetWorkloadsReport()));
+
+        web.MapGet("/api/gpu/memory", () => Results.Json(gpuModule.GetMemoryReport()));
+
+        web.MapPost("/api/gpu/memory/release", () =>
+        {
+            var released = gpuModule.ReleaseIdle("запит WEB /api/gpu/memory/release");
+            return Results.Json(new { ok = true, released, memory = gpuModule.GetMemoryReport() });
+        });
+
+        web.MapGet("/api/gpu/opportunity", () => Results.Json(gpuModule.GetOpportunityReport()));
+
+        web.MapGet("/api/gpu/paired", () =>
+        {
+            var last = gpuModule.GetLastPairedReport();
+            return Results.Json(last ?? new GpuPairedComparisonReport { Status = "NONE", ReasonCode = GpuWave1Codes.None, Reason = "парне порівняння p95 ще не виконувалося (/gpu p95 run)." });
+        });
+
+        web.MapPost("/api/gpu/mode", async (HttpContext context) =>
+        {
+            var body = await ReadJsonAsync<SetGpuModeRequest>(context);
+            if (body is null) throw Validation("Очікувався JSON-об'єкт із полем mode (BASIC, AUTO або MANUAL).");
+            var result = gpuModule.SetExecutionMode(body.Mode);
+            if (!result.Ok) throw Validation(result.Error);
+            return Results.Json(new { ok = true, result, status = gpuModule.GetWave1Status() });
+        });
+
+        web.MapPost("/api/gpu/report", () =>
+        {
+            var hardware = gpuModule.SaveReport();
+            var wave1 = gpuModule.SaveWave1Report();
+            return Results.Json(new { ok = hardware is not null, hardware, wave1 });
+        });
 
         // ---------- NOMAD EMBEDDING ENGINE (EMBEDDING-01: embeddings, індекс, семантика, гібридний пошук) ----------
         var embedding = _app.Embedding;

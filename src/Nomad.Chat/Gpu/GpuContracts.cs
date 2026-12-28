@@ -200,6 +200,14 @@ public sealed record GpuEngineStatus
     public string KnowledgeSummary { get; init; } = "";
     /// <summary>GPU-09: стислий стан Image &amp; Audio Computing (медіа-рушії не підключено; GPU-прискорення не реалізовано).</summary>
     public string MediaSummary { get; init; } = "";
+    /// <summary>Wave 1: запитаний режим виконання BASIC / AUTO / MANUAL (з урахуванням AUTO_DETECT).</summary>
+    public string ExecutionMode { get; init; } = "";
+    /// <summary>Wave 1: джерело вибору режиму — AUTO_DETECT або USER_SELECTED.</summary>
+    public string SelectionSource { get; init; } = "";
+    public string ExecutionModeReasonCode { get; init; } = "";
+    public string ExecutionModeReason { get; init; } = "";
+    /// <summary>Wave 1: requestedMode vs effectiveState окремо для LLM, EMBEDDINGS та контрактів Vector/Image/Audio.</summary>
+    public IReadOnlyList<GpuTaskEffectiveState> TaskStates { get; init; } = Array.Empty<GpuTaskEffectiveState>();
     public GpuHardwareReport Hardware { get; init; } = new();
 }
 

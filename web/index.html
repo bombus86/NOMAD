@@ -176,6 +176,7 @@
       <button class="tab" data-tab="translation" data-i18n="tabTranslation">Переклад</button>
       <button class="tab" data-tab="ai" data-i18n="tabAi">AI</button>
       <button class="tab" data-tab="embedding" data-i18n="tabEmbedding">Embeddings</button>
+      <button class="tab" data-tab="gpu" data-i18n="tabGpu">GPU</button>
       <button class="tab" data-tab="plans" data-i18n="tabPlans">Плани</button>
       <button class="tab" data-tab="tools" data-i18n="tabTools">Інструменти</button>
       <button class="tab" data-tab="system" data-i18n="tabSystem">Система</button>
@@ -475,6 +476,98 @@
               <tbody id="aiModelsBody"></tbody>
             </table>
           </div>
+        </div>
+      </div>
+
+      <!-- ==================== GPU ENGINE — Wave 1: HYBRID COMPUTE ENGINE & EXECUTION MODES ==================== -->
+      <div id="view-gpu" class="view">
+        <div class="section">
+          <div class="row" style="justify-content:space-between">
+            <h2 style="margin:0" data-i18n="gpuTitle">GPU ENGINE — режим виконання (Wave 1)</h2>
+            <button id="gpuRefresh" class="btn" data-i18n="refresh">Оновити</button>
+          </div>
+          <p class="sub" data-i18n="gpuSub">Єдиний перемикач BASIC / AUTO / MANUAL. AUTO_DETECT — стан до явного вибору; явний вибір зберігається в overlay-конфігу (config/nomad.local.json) без зміни базового config/nomad.json. MANUAL — строгий GPU-Only без прихованого CPU fallback.</p>
+          <div class="row" style="margin-top:10px" role="group" aria-label="GPU execution mode">
+            <button id="gpuModeBasic" class="btn gpu-mode-btn" data-gpu-mode="BASIC">BASIC</button>
+            <button id="gpuModeAuto" class="btn gpu-mode-btn" data-gpu-mode="AUTO">AUTO</button>
+            <button id="gpuModeManual" class="btn gpu-mode-btn" data-gpu-mode="MANUAL">MANUAL</button>
+          </div>
+          <div id="gpuModeBox" class="kv" style="margin-top:12px"></div>
+          <div id="gpuNotice" class="msg-inline"></div>
+        </div>
+        <div class="section">
+          <h3 data-i18n="gpuTaskStates">Задачі: requestedMode → effectiveState</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="gpuColTask">Задача</th>
+                  <th data-i18n="gpuColRequested">requestedMode</th>
+                  <th data-i18n="gpuColEffective">effectiveState</th>
+                  <th data-i18n="gpuColDevice">Пристрій</th>
+                  <th data-i18n="gpuColBackend">Backend</th>
+                  <th data-i18n="gpuColReasonCode">reasonCode</th>
+                  <th data-i18n="gpuColReason">Причина</th>
+                </tr>
+              </thead>
+              <tbody id="gpuTaskBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="section">
+          <h3 data-i18n="gpuDevices">GPU, VRAM і backend</h3>
+          <div id="gpuDevicesBox" class="kv"></div>
+        </div>
+        <div class="section">
+          <h3 data-i18n="gpuMemory">Резидентна пам'ять (GpuMemoryResidency)</h3>
+          <div id="gpuMemoryBox" class="kv"></div>
+          <div class="table-wrap" style="margin-top:10px">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="gpuColModel">Модель</th>
+                  <th data-i18n="gpuColTask">Задача</th>
+                  <th data-i18n="gpuColDevice">Пристрій</th>
+                  <th data-i18n="gpuColState">Стан</th>
+                  <th data-i18n="gpuColFootprint">Повний слід</th>
+                  <th data-i18n="gpuColRequests">Запити / операції</th>
+                  <th data-i18n="gpuColReasonCode">reasonCode</th>
+                </tr>
+              </thead>
+              <tbody id="gpuMemoryBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="section">
+          <h3 data-i18n="gpuWorkloads">Активні задачі та журнал рішень</h3>
+          <div id="gpuWorkloadsBox" class="kv"></div>
+          <div class="table-wrap" style="margin-top:10px">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="gpuColTime">Час</th>
+                  <th data-i18n="gpuColTask">Задача</th>
+                  <th data-i18n="gpuColOperation">Операція</th>
+                  <th data-i18n="gpuColRequested">requestedMode</th>
+                  <th data-i18n="gpuColEffective">effectiveState</th>
+                  <th data-i18n="gpuColDevice">Пристрій</th>
+                  <th data-i18n="gpuColReasonCode">reasonCode</th>
+                  <th data-i18n="gpuColStatus">Статус</th>
+                  <th data-i18n="gpuColDuration">Тривалість, мс</th>
+                  <th data-i18n="gpuColPeaks">Пік RAM / VRAM, МБ</th>
+                </tr>
+              </thead>
+              <tbody id="gpuDecisionBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="section">
+          <h3 data-i18n="gpuOpportunity">GPU Opportunity Detection (AUTO)</h3>
+          <div id="gpuOpportunityBox" class="kv"></div>
+        </div>
+        <div class="section">
+          <h3 data-i18n="gpuPaired">Парне порівняння p95</h3>
+          <div id="gpuPairedBox" class="kv"></div>
         </div>
       </div>
 
@@ -911,6 +1004,24 @@
       sugViewSource: "Переглянути джерело", sugHideSource: "Приховати джерело", sugNoSource: "Текст повідомлення-джерела недоступний.",
       sugAllow: "Дозволити знову", sugRefuseCat: "Заборонити категорію", sugAllowCat: "Дозволити категорію", sugRefusedCats: "Заборонені категорії",
       tabEmbedding: "Embeddings",
+      tabGpu: "GPU",
+      gpuTitle: "GPU ENGINE — режим виконання (Wave 1)",
+      gpuSub: "Єдиний перемикач BASIC / AUTO / MANUAL. AUTO_DETECT — стан до явного вибору; явний вибір зберігається в overlay-конфігу (config/nomad.local.json) без зміни базового config/nomad.json. MANUAL — строгий GPU-Only без прихованого CPU fallback.",
+      gpuModeLabel: "Режим виконання", gpuSelectionSource: "Джерело вибору", gpuAutoDetect: "AUTO_DETECT (автовизначення)", gpuUserSelected: "USER_SELECTED (явний вибір)",
+      gpuReasonCode: "reasonCode", gpuReason: "Причина", gpuEnabled: "gpuEngine.enabled", gpuLegacyMode: "gpuEngine.mode (legacy)", gpuEffectiveLegacy: "Фактичний режим GPU ENGINE",
+      gpuTaskStates: "Задачі: requestedMode → effectiveState", gpuColTask: "Задача", gpuColRequested: "requestedMode", gpuColEffective: "effectiveState",
+      gpuColDevice: "Пристрій", gpuColBackend: "Backend", gpuColReasonCode: "reasonCode", gpuColReason: "Причина",
+      gpuDevices: "GPU, VRAM і backend", gpuNoDevices: "GPU не виявлено — NOMAD працює у CPU-only (BASIC).",
+      gpuVramReported: "VRAM (драйвер)", gpuVramConfirmed: "VRAM (підтверджено)", gpuVramUsed: "Зайнято NOMAD", gpuVramFree: "Вільно для NOMAD", gpuDriver: "Драйвер", gpuApi: "Backend/API", gpuRuntime: "GPU-runtime",
+      gpuMemory: "Резидентна пам'ять (GpuMemoryResidency)", gpuBudget: "Бюджет", gpuUsed: "зайнято резидентно", gpuFree: "вільно", gpuPeaks: "Пікові", gpuPeakRam: "пік RAM", gpuPeakVram: "пік VRAM",
+      gpuUnloads: "Вивантаження", gpuUnloadDone: "виконано", gpuUnloadDeferred: "відкладено (зайнято)",
+      gpuColModel: "Модель", gpuColState: "Стан", gpuColFootprint: "Повний слід", gpuColRequests: "Запити / операції", gpuNoResidents: "резидентних моделей немає",
+      gpuWorkloads: "Активні задачі та журнал рішень", gpuActive: "Активні задачі", gpuInteractive: "інтерактивних", gpuBackground: "фонових", gpuBackgroundDeferred: "фонові GPU-задачі відкладено",
+      gpuColTime: "Час", gpuColOperation: "Операція", gpuColStatus: "Статус", gpuColDuration: "Тривалість, мс", gpuColPeaks: "Пік RAM / VRAM, МБ", gpuNoDecisions: "рішень ще не було",
+      gpuOpportunity: "GPU Opportunity Detection (AUTO)", gpuOpportunityBusy: "Інтерактивний діалог активний", gpuAvailable: "ДОСТУПНО", gpuNotAvailable: "немає",
+      gpuPaired: "Парне порівняння p95", gpuPairedNone: "Парне порівняння p95 ще не виконувалося (/gpu p95 run).",
+      gpuPairedStatus: "Статус", gpuPairedBaseline: "baseline p95", gpuPairedTreatment: "treatment p95", gpuPairedDelta: "Відхилення p95", gpuPairedLimit: "Ліміт", gpuPairedTimeouts: "Тайм-аути", gpuPairedSwap: "Своп", gpuPairedOrphans: "Сирітські процеси", gpuPairedPeaks: "Пік RAM / VRAM", gpuPairedProfile: "Профіль", gpuPairedIdentical: "Профілі ідентичні",
+      gpuModeChangedMsg: "Режим виконання змінено; стан оновлено.", gpuWorking: "Застосування режиму…",
       embTitle: "NOMAD EMBEDDING ENGINE",
       embSub: "Локальні векторні представлення тексту (EmbeddingGemma 2, llama.cpp, CPU-only, офлайн). Семантичний пошук доповнює FTS5, але не замінює його; без моделі або рушія працює лише FTS5.",
       embControl: "Керування", embMode: "Режим пошуку", embApplyMode: "Застосувати режим",
@@ -1141,6 +1252,24 @@
       sugViewSource: "Просмотреть источник", sugHideSource: "Скрыть источник", sugNoSource: "Текст сообщения-источника недоступен.",
       sugAllow: "Разрешить снова", sugRefuseCat: "Запретить категорию", sugAllowCat: "Разрешить категорию", sugRefusedCats: "Запрещённые категории",
       tabEmbedding: "Embeddings",
+      tabGpu: "GPU",
+      gpuTitle: "GPU ENGINE — режим выполнения (Wave 1)",
+      gpuSub: "Единый переключатель BASIC / AUTO / MANUAL. AUTO_DETECT — состояние до явного выбора; явный выбор сохраняется в overlay-конфиге (config/nomad.local.json) без изменения базового config/nomad.json. MANUAL — строгий GPU-Only без скрытого CPU fallback.",
+      gpuModeLabel: "Режим выполнения", gpuSelectionSource: "Источник выбора", gpuAutoDetect: "AUTO_DETECT (автоопределение)", gpuUserSelected: "USER_SELECTED (явный выбор)",
+      gpuReasonCode: "reasonCode", gpuReason: "Причина", gpuEnabled: "gpuEngine.enabled", gpuLegacyMode: "gpuEngine.mode (legacy)", gpuEffectiveLegacy: "Фактический режим GPU ENGINE",
+      gpuTaskStates: "Задачи: requestedMode → effectiveState", gpuColTask: "Задача", gpuColRequested: "requestedMode", gpuColEffective: "effectiveState",
+      gpuColDevice: "Устройство", gpuColBackend: "Backend", gpuColReasonCode: "reasonCode", gpuColReason: "Причина",
+      gpuDevices: "GPU, VRAM и backend", gpuNoDevices: "GPU не обнаружен — NOMAD работает в CPU-only (BASIC).",
+      gpuVramReported: "VRAM (драйвер)", gpuVramConfirmed: "VRAM (подтверждено)", gpuVramUsed: "Занято NOMAD", gpuVramFree: "Свободно для NOMAD", gpuDriver: "Драйвер", gpuApi: "Backend/API", gpuRuntime: "GPU-runtime",
+      gpuMemory: "Резидентная память (GpuMemoryResidency)", gpuBudget: "Бюджет", gpuUsed: "занято резидентно", gpuFree: "свободно", gpuPeaks: "Пиковые", gpuPeakRam: "пик RAM", gpuPeakVram: "пик VRAM",
+      gpuUnloads: "Выгрузка", gpuUnloadDone: "выполнено", gpuUnloadDeferred: "отложено (занято)",
+      gpuColModel: "Модель", gpuColState: "Состояние", gpuColFootprint: "Полный след", gpuColRequests: "Запросы / операции", gpuNoResidents: "резидентных моделей нет",
+      gpuWorkloads: "Активные задачи и журнал решений", gpuActive: "Активные задачи", gpuInteractive: "интерактивных", gpuBackground: "фоновых", gpuBackgroundDeferred: "фоновые GPU-задачи отложены",
+      gpuColTime: "Время", gpuColOperation: "Операция", gpuColStatus: "Статус", gpuColDuration: "Длительность, мс", gpuColPeaks: "Пик RAM / VRAM, МБ", gpuNoDecisions: "решений ещё не было",
+      gpuOpportunity: "GPU Opportunity Detection (AUTO)", gpuOpportunityBusy: "Интерактивный диалог активен", gpuAvailable: "ДОСТУПНО", gpuNotAvailable: "нет",
+      gpuPaired: "Парное сравнение p95", gpuPairedNone: "Парное сравнение p95 ещё не выполнялось (/gpu p95 run).",
+      gpuPairedStatus: "Статус", gpuPairedBaseline: "baseline p95", gpuPairedTreatment: "treatment p95", gpuPairedDelta: "Отклонение p95", gpuPairedLimit: "Лимит", gpuPairedTimeouts: "Тайм-ауты", gpuPairedSwap: "Своп", gpuPairedOrphans: "Сиротские процессы", gpuPairedPeaks: "Пик RAM / VRAM", gpuPairedProfile: "Профиль", gpuPairedIdentical: "Профили идентичны",
+      gpuModeChangedMsg: "Режим выполнения изменён; состояние обновлено.", gpuWorking: "Применение режима…",
       embTitle: "NOMAD EMBEDDING ENGINE",
       embSub: "Локальные векторные представления текста (EmbeddingGemma 2, llama.cpp, CPU-only, офлайн). Семантический поиск дополняет FTS5, но не заменяет его; без модели или движка работает только FTS5.",
       embControl: "Управление", embMode: "Режим поиска", embApplyMode: "Применить режим",
@@ -1371,6 +1500,24 @@
       sugViewSource: "View source", sugHideSource: "Hide source", sugNoSource: "Source message text is unavailable.",
       sugAllow: "Allow again", sugRefuseCat: "Refuse category", sugAllowCat: "Allow category", sugRefusedCats: "Refused categories",
       tabEmbedding: "Embeddings",
+      tabGpu: "GPU",
+      gpuTitle: "GPU ENGINE — execution mode (Wave 1)",
+      gpuSub: "Single BASIC / AUTO / MANUAL switch. AUTO_DETECT is the state before an explicit choice; an explicit choice is saved to the overlay config (config/nomad.local.json) without changing the base config/nomad.json. MANUAL is strict GPU-Only with no hidden CPU fallback.",
+      gpuModeLabel: "Execution mode", gpuSelectionSource: "Selection source", gpuAutoDetect: "AUTO_DETECT (auto-detected)", gpuUserSelected: "USER_SELECTED (explicit choice)",
+      gpuReasonCode: "reasonCode", gpuReason: "Reason", gpuEnabled: "gpuEngine.enabled", gpuLegacyMode: "gpuEngine.mode (legacy)", gpuEffectiveLegacy: "GPU ENGINE effective mode",
+      gpuTaskStates: "Tasks: requestedMode → effectiveState", gpuColTask: "Task", gpuColRequested: "requestedMode", gpuColEffective: "effectiveState",
+      gpuColDevice: "Device", gpuColBackend: "Backend", gpuColReasonCode: "reasonCode", gpuColReason: "Reason",
+      gpuDevices: "GPUs, VRAM and backend", gpuNoDevices: "No GPU detected — NOMAD runs CPU-only (BASIC).",
+      gpuVramReported: "VRAM (driver)", gpuVramConfirmed: "VRAM (corroborated)", gpuVramUsed: "Used by NOMAD", gpuVramFree: "Free for NOMAD", gpuDriver: "Driver", gpuApi: "Backend/API", gpuRuntime: "GPU runtime",
+      gpuMemory: "Memory residency (GpuMemoryResidency)", gpuBudget: "Budget", gpuUsed: "used by residents", gpuFree: "free", gpuPeaks: "Peaks", gpuPeakRam: "peak RAM", gpuPeakVram: "peak VRAM",
+      gpuUnloads: "Unloads", gpuUnloadDone: "completed", gpuUnloadDeferred: "deferred (busy)",
+      gpuColModel: "Model", gpuColState: "State", gpuColFootprint: "Full footprint", gpuColRequests: "Requests / operations", gpuNoResidents: "no resident models",
+      gpuWorkloads: "Active workloads and decision journal", gpuActive: "Active workloads", gpuInteractive: "interactive", gpuBackground: "background", gpuBackgroundDeferred: "background GPU work deferred",
+      gpuColTime: "Time", gpuColOperation: "Operation", gpuColStatus: "Status", gpuColDuration: "Duration, ms", gpuColPeaks: "Peak RAM / VRAM, MB", gpuNoDecisions: "no decisions yet",
+      gpuOpportunity: "GPU Opportunity Detection (AUTO)", gpuOpportunityBusy: "Interactive dialog active", gpuAvailable: "AVAILABLE", gpuNotAvailable: "none",
+      gpuPaired: "Paired p95 comparison", gpuPairedNone: "Paired p95 comparison has not been run yet (/gpu p95 run).",
+      gpuPairedStatus: "Status", gpuPairedBaseline: "baseline p95", gpuPairedTreatment: "treatment p95", gpuPairedDelta: "p95 deviation", gpuPairedLimit: "Limit", gpuPairedTimeouts: "Timeouts", gpuPairedSwap: "Swap", gpuPairedOrphans: "Orphan processes", gpuPairedPeaks: "Peak RAM / VRAM", gpuPairedProfile: "Profile", gpuPairedIdentical: "Profiles match",
+      gpuModeChangedMsg: "Execution mode changed; status refreshed.", gpuWorking: "Applying mode…",
       embTitle: "NOMAD EMBEDDING ENGINE",
       embSub: "Local text embeddings (EmbeddingGemma 2, llama.cpp, CPU-only, offline). Semantic search complements FTS5 but never replaces it; without a model or runtime only FTS5 works.",
       embControl: "Control", embMode: "Search mode", embApplyMode: "Apply mode",
@@ -1555,6 +1702,8 @@
     aiModels: null,
     aiBusy: false,
     aiPoll: null,
+    gpu: null,
+    gpuBusy: false,
     embedding: null,
     embBusy: false,
     embPoll: null,
@@ -1676,6 +1825,7 @@
     renderMemories();
     renderMemoryIdentity();
     renderAi();
+    renderGpu();
     renderEmbedding();
     renderEmbeddingSearch();
     renderTranslation();
@@ -1716,6 +1866,7 @@
     if (tab === "knowledge") { loadDocs(); }
     if (tab === "memory") { loadMemories(); loadSuggestions(); }
     if (tab === "ai") { loadAi(); }
+    if (tab === "gpu") { loadGpu(); }
     if (tab === "embedding") { loadEmbedding(); }
     if (tab === "translation") { loadTranslation(); }
     if (tab === "plans") { loadPlans(); }
@@ -2876,6 +3027,146 @@
     if (s === "ERROR" || s === "INCOMPATIBLE" || s === "UNREADABLE" || s === "MISSING") return "bad";
     if (s === "STOPPED" || s === "NOT CONFIGURED" || s === "UNKNOWN" || s === "LIMITED") return "warn";
     return "neutral";
+  }
+
+  // ---------- Wave 1: GPU ENGINE (BASIC / AUTO / MANUAL, devices, memory, workloads, paired p95) ----------
+  function gpuBytes(v) {
+    if (v == null) return "—";
+    const n = Number(v);
+    if (!isFinite(n)) return "—";
+    if (n >= 1073741824) return (n / 1073741824).toFixed(2) + " GB";
+    return (n / 1048576).toFixed(1) + " MB";
+  }
+  function gpuTd(text) { return el("td", null, text == null ? "" : String(text)); }
+
+  async function loadGpu() {
+    if (state.gpuBusy) return;
+    try {
+      state.gpu = await api("GET", "/api/gpu/status");
+      renderGpu();
+    } catch (err) { showError(err); }
+  }
+
+  async function setGpuMode(mode) {
+    if (state.gpuBusy) return;
+    state.gpuBusy = true;
+    const notice = $("gpuNotice");
+    if (notice) { notice.textContent = t("gpuWorking"); notice.className = "msg-inline"; }
+    renderGpu();
+    try {
+      const res = await api("POST", "/api/gpu/mode", { mode: mode });
+      state.gpuBusy = false;
+      if (res && res.status) state.gpu = res.status;
+      if (notice) { notice.textContent = t("gpuModeChangedMsg"); notice.className = "msg-inline"; }
+      renderGpu();
+    } catch (err) {
+      state.gpuBusy = false;
+      renderGpu();
+      if (notice) { notice.textContent = (err && err.message) ? err.message : String(err); notice.className = "msg-inline err"; }
+    }
+  }
+
+  function renderGpu() {
+    const modeBox = $("gpuModeBox");
+    if (!modeBox) return;
+    const modeBody = $("gpuTaskBody"), devBox = $("gpuDevicesBox"), memBox = $("gpuMemoryBox"), memBody = $("gpuMemoryBody");
+    const wlBox = $("gpuWorkloadsBox"), decBody = $("gpuDecisionBody"), oppBox = $("gpuOpportunityBox"), pairBox = $("gpuPairedBox");
+    clear(modeBox); clear(modeBody); clear(devBox); clear(memBox); clear(memBody); clear(wlBox); clear(decBody); clear(oppBox); clear(pairBox);
+    const st = state.gpu;
+    const busy = !!state.gpuBusy;
+    if ($("gpuRefresh")) $("gpuRefresh").disabled = busy;
+    document.querySelectorAll(".gpu-mode-btn").forEach((b) => {
+      b.disabled = busy || !st;
+      const active = st && st.executionMode && st.executionMode.requestedMode === b.getAttribute("data-gpu-mode");
+      b.classList.toggle("primary", !!active);
+    });
+    if (!st) { modeBox.appendChild(el("div", null, "…")); return; }
+    const em = st.executionMode || {}, eng = st.engine || {};
+    modeBox.appendChild(kvItem(t("gpuModeLabel"), (em.requestedMode || "") + (em.effectiveMode && em.effectiveMode !== em.requestedMode ? " → " + em.effectiveMode : "")));
+    modeBox.appendChild(kvItem(t("gpuSelectionSource"), em.selectionSource === "USER_SELECTED" ? t("gpuUserSelected") : t("gpuAutoDetect")));
+    modeBox.appendChild(kvItem(t("gpuReasonCode"), (em.reasonCode || "") + (em.reason ? " — " + em.reason : "")));
+    modeBox.appendChild(kvItem(t("gpuEnabled"), String(!!eng.enabled)));
+    modeBox.appendChild(kvItem(t("gpuLegacyMode"), eng.configuredMode || "—"));
+    modeBox.appendChild(kvItem(t("gpuEffectiveLegacy"), (eng.effectiveMode || "—") + (eng.effectiveModeReasonCode && eng.effectiveModeReasonCode !== "NONE" ? " [" + eng.effectiveModeReasonCode + "]" : "")));
+    (st.taskStates || []).forEach((ts) => {
+      const tr = el("tr");
+      tr.appendChild(gpuTd(ts.taskType)); tr.appendChild(gpuTd(ts.requestedMode)); tr.appendChild(gpuTd(ts.effectiveState));
+      tr.appendChild(gpuTd(ts.device)); tr.appendChild(gpuTd(ts.backend)); tr.appendChild(gpuTd(ts.reasonCode));
+      tr.appendChild(gpuTd(ts.contractOnly ? "(contract) " + (ts.reason || "") : (ts.reason || "")));
+      modeBody.appendChild(tr);
+    });
+    const dev = st.devices || {};
+    if (!dev.devices || dev.devices.length === 0) devBox.appendChild(el("div", null, t("gpuNoDevices")));
+    (dev.devices || []).forEach((d) => {
+      const wrap = el("div");
+      wrap.appendChild(el("b", null, "GPU " + d.index + ": " + d.name));
+      wrap.appendChild(el("div", null, [d.type, d.vendor, d.pciId, t("gpuDriver") + " " + (d.driverVersion || "—")].filter(Boolean).join(" · ")));
+      wrap.appendChild(el("div", null, t("gpuVramReported") + ": " + gpuBytes(d.vramReportedBytes) + " · " + t("gpuVramConfirmed") + ": " + gpuBytes(d.vramConfirmedBytes) + " (" + (d.vramSource || "—") + ")"));
+      wrap.appendChild(el("div", null, t("gpuVramUsed") + ": " + gpuBytes(d.vramUsedByNomadBytes) + " · " + t("gpuVramFree") + ": " + gpuBytes(d.vramFreeForNomadBytes)));
+      if (d.backend) wrap.appendChild(el("div", null, t("gpuApi") + ": " + d.backend + "=" + (d.apiStatus || "?") + " (" + (d.supportStatus || "?") + ")"));
+      if (d.runtime) wrap.appendChild(el("div", null, t("gpuRuntime") + ": " + d.runtime));
+      devBox.appendChild(wrap);
+    });
+    const mem = st.memory || {}, b = mem.budget || {};
+    memBox.appendChild(kvItem(t("gpuBudget"), (b.device || "—") + ": " + gpuBytes(b.totalBytes) + " · " + t("gpuUsed") + " " + gpuBytes(b.usedByResidentsBytes) + " · " + t("gpuFree") + " " + gpuBytes(b.freeForNewBytes)));
+    memBox.appendChild(kvItem(t("gpuPeaks"), t("gpuPeakRam") + " " + (mem.peakRamMb != null ? Number(mem.peakRamMb).toFixed(1) : "0") + " MB · " + t("gpuPeakVram") + " " + (mem.peakVramMb != null ? Number(mem.peakVramMb).toFixed(1) : "0") + " MB"));
+    memBox.appendChild(kvItem(t("gpuUnloads"), t("gpuUnloadDone") + " " + (mem.unloadCompletedCount || 0) + " · " + t("gpuUnloadDeferred") + " " + (mem.unloadDeferredBusyCount || 0)));
+    const models = mem.models || [];
+    if (models.length === 0) {
+      const tr = el("tr");
+      tr.appendChild(gpuTd(t("gpuNoResidents")));
+      for (let i = 0; i < 6; i++) tr.appendChild(gpuTd(""));
+      memBody.appendChild(tr);
+    }
+    models.forEach((m) => {
+      const tr = el("tr");
+      tr.appendChild(gpuTd((m.modelName || m.modelId || m.key) + " [" + (m.mode || "") + "]"));
+      tr.appendChild(gpuTd(m.taskType)); tr.appendChild(gpuTd(m.device)); tr.appendChild(gpuTd((m.state || "") + (m.pinned ? " · pinned" : "")));
+      tr.appendChild(gpuTd(m.footprintFormula || gpuBytes(m.totalBytes)));
+      tr.appendChild(gpuTd((m.activeRequests || 0) + " / " + (m.activeOperations || 0)));
+      tr.appendChild(gpuTd((m.reasonCode || "") + (m.lastUnloadResult ? " · " + m.lastUnloadResult : "")));
+      memBody.appendChild(tr);
+    });
+    const wl = st.workloads || {};
+    wlBox.appendChild(kvItem(t("gpuActive"), (wl.activeInteractive || 0) + " " + t("gpuInteractive") + " · " + (wl.activeBackground || 0) + " " + t("gpuBackground")));
+    wlBox.appendChild(kvItem(t("gpuBackgroundDeferred"), wl.backgroundGpuDeferred ? "true" : "false"));
+    const decisions = wl.recentDecisions || [];
+    if (decisions.length === 0) {
+      const tr = el("tr");
+      tr.appendChild(gpuTd(t("gpuNoDecisions")));
+      for (let i = 0; i < 9; i++) tr.appendChild(gpuTd(""));
+      decBody.appendChild(tr);
+    }
+    decisions.slice(0, 30).forEach((d) => {
+      const tr = el("tr");
+      tr.appendChild(gpuTd(fmtDate(d.at))); tr.appendChild(gpuTd(d.taskType)); tr.appendChild(gpuTd(d.operation));
+      tr.appendChild(gpuTd(d.requestedMode)); tr.appendChild(gpuTd(d.effectiveState)); tr.appendChild(gpuTd(d.device));
+      tr.appendChild(gpuTd(d.reasonCode)); tr.appendChild(gpuTd(d.status)); tr.appendChild(gpuTd(d.durationMs != null ? d.durationMs : ""));
+      tr.appendChild(gpuTd((d.peakRamMb != null ? Number(d.peakRamMb).toFixed(1) : "0") + " / " + (d.peakVramMb != null ? Number(d.peakVramMb).toFixed(1) : "0")));
+      decBody.appendChild(tr);
+    });
+    const opp = st.opportunities || {};
+    oppBox.appendChild(kvItem(t("gpuOpportunityBusy"), opp.interactiveBusy ? "true" : "false"));
+    (opp.candidates || []).forEach((c) => {
+      const wrap = el("div");
+      wrap.appendChild(el("b", null, c.taskType + "/" + c.operation + ": "));
+      wrap.appendChild(el("span", "badge " + (c.available ? "ok" : "neutral"), c.available ? t("gpuAvailable") : t("gpuNotAvailable")));
+      wrap.appendChild(el("div", null, "[" + (c.reasonCode || "") + "] " + (c.reason || "") + (c.available ? " · " + (c.backend || "") + " · " + (c.recommendedDevice || "") + " · gpuLayers " + (c.gpuLayers || 0) : "")));
+      oppBox.appendChild(wrap);
+    });
+    const p = st.paired;
+    if (!p) { pairBox.appendChild(el("div", null, t("gpuPairedNone"))); }
+    else {
+      pairBox.appendChild(kvItem(t("gpuPairedStatus"), (p.status || "") + " (" + (p.reasonCode || "") + ") — " + (p.reason || "")));
+      pairBox.appendChild(kvItem(t("gpuPairedProfile"), (p.profile ? p.profile.profileId : "") + " · " + (p.profile ? p.profile.modelId : "") + " · ctx " + (p.profile ? p.profile.contextSize : "") + " · " + t("gpuPairedIdentical") + ": " + (p.profilesMatch ? "true" : "false")));
+      pairBox.appendChild(kvItem(t("gpuPairedBaseline"), (p.baseline ? Number(p.baseline.p95Ms).toFixed(1) : "—") + " ms"));
+      pairBox.appendChild(kvItem(t("gpuPairedTreatment"), (p.treatment ? Number(p.treatment.p95Ms).toFixed(1) : "—") + " ms"));
+      pairBox.appendChild(kvItem(t("gpuPairedDelta"), (p.deltaP95Percent != null ? Number(p.deltaP95Percent).toFixed(1) : "0") + "% · " + t("gpuPairedLimit") + " " + (p.limitPercent != null ? p.limitPercent : "—") + "%"));
+      pairBox.appendChild(kvItem(t("gpuPairedTimeouts"), String((p.baselineTimeouts || 0) + (p.treatmentTimeouts || 0))));
+      pairBox.appendChild(kvItem(t("gpuPairedSwap"), p.swapDetected ? "true" : "false"));
+      pairBox.appendChild(kvItem(t("gpuPairedOrphans"), (p.orphanProcesses && p.orphanProcesses.length) ? p.orphanProcesses.join(", ") : "—"));
+      pairBox.appendChild(kvItem(t("gpuPairedPeaks"), (p.peakRamMb != null ? Number(p.peakRamMb).toFixed(1) : "0") + " MB / " + (p.peakVramMb != null ? Number(p.peakVramMb).toFixed(1) : "0") + " MB"));
+    }
   }
 
   async function loadAi() {
@@ -4757,6 +5048,8 @@
     $("sysRefresh").addEventListener("click", loadSystem);
     $("aiRefresh").addEventListener("click", loadAi);
     $("aiModeBtn").addEventListener("click", () => aiAction("/api/ai/mode", { mode: $("aiModeSelect").value }));
+    $("gpuRefresh").addEventListener("click", loadGpu);
+    document.querySelectorAll(".gpu-mode-btn").forEach((b) => b.addEventListener("click", () => setGpuMode(b.getAttribute("data-gpu-mode"))));
     $("aiStartBtn").addEventListener("click", () => aiAction("/api/ai/start", {}));
     $("aiStopBtn").addEventListener("click", () => aiAction("/api/ai/stop", {}));
     $("embRefresh").addEventListener("click", loadEmbedding);

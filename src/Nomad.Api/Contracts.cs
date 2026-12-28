@@ -413,6 +413,12 @@ public sealed class SetAiModeRequest
     public string? Mode { get; set; }
 }
 
+/// <summary>Wave 1: запит на зміну режиму виконання BASIC / AUTO / MANUAL (POST /api/gpu/mode).</summary>
+public sealed class SetGpuModeRequest
+{
+    public string? Mode { get; set; }
+}
+
 public sealed class SelectAiModelRequest
 {
     public string? Id { get; set; }

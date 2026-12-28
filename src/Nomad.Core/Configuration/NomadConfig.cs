@@ -307,6 +307,30 @@ public sealed class GpuEngineConfig
     public int OperationTimeoutMs { get; set; } = 300000;
     /// <summary>Тайм-аут коректного завершення GPU-процесу, мс (ТЗ §15.2).</summary>
     public int ProcessStopTimeoutMs { get; set; } = 5000;
+    /// <summary>
+    /// Wave 1: режим виконання BASIC / AUTO / MANUAL. Порожньо — явний вибір не зроблено (стан AUTO_DETECT:
+    /// AUTO за наявності сумісного GPU і підтримуваного сценарію, інакше BASIC). Зберігається лише в
+    /// config/nomad.local.json (overlay), базовий config/nomad.json не змінюється.
+    /// </summary>
+    public string ExecutionMode { get; set; } = "";
+    /// <summary>
+    /// Wave 1: джерело вибору режиму — AUTO_DETECT (автовизначення) або USER_SELECTED (явний вибір власника).
+    /// </summary>
+    public string SelectionSource { get; set; } = "";
+    /// <summary>Wave 1: GPU Opportunity Detection у режимі AUTO (пошук корисної роботи для GPU, напр. embeddings).</summary>
+    public bool OpportunityDetection { get; set; } = true;
+    /// <summary>Wave 1: GpuMemoryResidency — облік резидентності моделей і безпечне вивантаження при тиску пам'яті.</summary>
+    public bool ResidencyEnabled { get; set; } = true;
+    /// <summary>Wave 1: допустиме відхилення p95 інтерактивного запиту з фоновим GPU-навантаженням, % (фіксується у звіті).</summary>
+    public double InteractiveP95LimitPercent { get; set; } = 25;
+    /// <summary>Wave 1: кількість прогрівних інтерактивних запитів у парному порівнянні p95 (0–20).</summary>
+    public int PairedWarmupRequests { get; set; } = 1;
+    /// <summary>Wave 1: кількість вимірюваних інтерактивних запитів на фазу парного порівняння p95 (1–50).</summary>
+    public int PairedMeasuredRequests { get; set; } = 5;
+    /// <summary>Wave 1: максимум токенів генерації на інтерактивний запит у парному порівнянні p95 (4–256).</summary>
+    public int PairedMaxTokens { get; set; } = 16;
+    /// <summary>Wave 1: тайм-аут одного інтерактивного запиту парного порівняння p95, мс (1000–300000).</summary>
+    public int PairedTimeoutMs { get; set; } = 60000;
 }
 
 public sealed class ConfigLoadResult
@@ -535,6 +559,54 @@ public static class NomadConfigLoader
             root["gpuEngine"] = gpu;
         }
         gpu["mode"] = normalized;
+        // Legacy-режим знімає явний вибір Wave 1, щоб після перезапуску діяв саме він.
+        gpu.Remove("executionMode");
+        gpu.Remove("selectionSource");
+
+        var dir = Path.GetDirectoryName(localConfigPath);
+        if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+        var tempPath = localConfigPath + ".tmp-" + Guid.NewGuid().ToString("N")[..8];
+        File.WriteAllText(tempPath, root.ToJsonString(WriteOptions) + Environment.NewLine, new UTF8Encoding(false));
+        File.Move(tempPath, localConfigPath, overwrite: true);
+    }
+
+    /// <summary>
+    /// Wave 1: зберігає явно вибраний власником режим виконання (BASIC / AUTO / MANUAL) у локальний overlay
+    /// config/nomad.local.json: gpuEngine.executionMode, gpuEngine.selectionSource=USER_SELECTED і сумісний
+    /// legacy-режим gpuEngine.mode (BASIC→CPU, AUTO→AUTO, MANUAL→GPU). Базовий config/nomad.json не змінюється;
+    /// інші ключі overlay зберігаються.
+    /// </summary>
+    public static void SaveGpuExecutionMode(string localConfigPath, string executionMode)
+    {
+        var normalized = (executionMode ?? "").Trim().ToUpperInvariant();
+        if (normalized is not ("BASIC" or "AUTO" or "MANUAL"))
+            throw new ArgumentException($"Недозволений режим виконання: '{executionMode}'.", nameof(executionMode));
+        var legacy = normalized switch { "BASIC" => "CPU", "MANUAL" => "GPU", _ => "AUTO" };
+
+        JsonObject root;
+        if (File.Exists(localConfigPath))
+        {
+            var text = File.ReadAllText(localConfigPath, Encoding.UTF8);
+            var node = JsonNode.Parse(text, documentOptions: new JsonDocumentOptions
+            {
+                CommentHandling = JsonCommentHandling.Skip,
+                AllowTrailingCommas = true
+            });
+            root = node as JsonObject ?? new JsonObject();
+        }
+        else
+        {
+            root = new JsonObject { ["version"] = 1 };
+        }
+
+        if (root["gpuEngine"] is not JsonObject gpu)
+        {
+            gpu = new JsonObject();
+            root["gpuEngine"] = gpu;
+        }
+        gpu["executionMode"] = normalized;
+        gpu["selectionSource"] = "USER_SELECTED";
+        gpu["mode"] = legacy;
 
         var dir = Path.GetDirectoryName(localConfigPath);
         if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
@@ -587,6 +659,13 @@ public static class NomadConfigLoader
         config.GpuEngine.PreferredBackend = (config.GpuEngine.PreferredBackend ?? "AUTO").Trim().ToUpperInvariant();
         config.GpuEngine.PreferredDevice = (config.GpuEngine.PreferredDevice ?? "AUTO").Trim();
         config.GpuEngine.GpuLayers = (config.GpuEngine.GpuLayers ?? "AUTO").Trim().ToUpperInvariant();
+        config.GpuEngine.ExecutionMode = (config.GpuEngine.ExecutionMode ?? "").Trim().ToUpperInvariant();
+        config.GpuEngine.SelectionSource = (config.GpuEngine.SelectionSource ?? "").Trim().ToUpperInvariant();
+        // Wave 1: заданий executionMode без джерела (або зі старим AUTO_DETECT) означає явний вибір власника;
+        // без executionMode стан завжди AUTO_DETECT.
+        config.GpuEngine.SelectionSource = config.GpuEngine.ExecutionMode.Length == 0
+            ? "AUTO_DETECT"
+            : "USER_SELECTED";
     }
 
     private static List<string> Validate(NomadConfig config)
@@ -860,6 +939,23 @@ public static class NomadConfigLoader
             errors.Add($"gpuEngine.operationTimeoutMs: має бути в діапазоні 1000–600000 (отримано {g.OperationTimeoutMs})");
         if (g.ProcessStopTimeoutMs is < 500 or > 60000)
             errors.Add($"gpuEngine.processStopTimeoutMs: має бути в діапазоні 500–60000 (отримано {g.ProcessStopTimeoutMs})");
+        if (g.ExecutionMode.Length > 0 && g.ExecutionMode is not ("BASIC" or "AUTO" or "MANUAL"))
+            errors.Add($"gpuEngine.executionMode: дозволено BASIC/AUTO/MANUAL або порожньо (отримано '{g.ExecutionMode}')");
+        if (g.SelectionSource is not ("AUTO_DETECT" or "USER_SELECTED"))
+            errors.Add($"gpuEngine.selectionSource: дозволено AUTO_DETECT/USER_SELECTED (отримано '{g.SelectionSource}')");
+        if (g.SelectionSource == "USER_SELECTED" && g.ExecutionMode.Length == 0)
+            errors.Add("gpuEngine.selectionSource=USER_SELECTED вимагає gpuEngine.executionMode (BASIC/AUTO/MANUAL)");
+        if (double.IsNaN(g.InteractiveP95LimitPercent) || double.IsInfinity(g.InteractiveP95LimitPercent) ||
+            g.InteractiveP95LimitPercent is < 0 or > 1000)
+            errors.Add($"gpuEngine.interactiveP95LimitPercent: має бути в діапазоні 0–1000 (отримано {g.InteractiveP95LimitPercent.ToString(System.Globalization.CultureInfo.InvariantCulture)})");
+        if (g.PairedWarmupRequests is < 0 or > 20)
+            errors.Add($"gpuEngine.pairedWarmupRequests: має бути в діапазоні 0–20 (отримано {g.PairedWarmupRequests})");
+        if (g.PairedMeasuredRequests is < 1 or > 50)
+            errors.Add($"gpuEngine.pairedMeasuredRequests: має бути в діапазоні 1–50 (отримано {g.PairedMeasuredRequests})");
+        if (g.PairedMaxTokens is < 4 or > 256)
+            errors.Add($"gpuEngine.pairedMaxTokens: має бути в діапазоні 4–256 (отримано {g.PairedMaxTokens})");
+        if (g.PairedTimeoutMs is < 1000 or > 300000)
+            errors.Add($"gpuEngine.pairedTimeoutMs: має бути в діапазоні 1000–300000 (отримано {g.PairedTimeoutMs})");
     }
 
     private static readonly string[] ProtectedNomadTopLevel =
