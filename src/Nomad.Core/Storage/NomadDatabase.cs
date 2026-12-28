@@ -382,6 +382,55 @@ public static class DatabaseMigrations
             CREATE INDEX IF NOT EXISTS ix_tool_trash_state ON tool_trash(state, trashed_at DESC);
             CREATE INDEX IF NOT EXISTS ix_tool_trash_original ON tool_trash(original_path);
             CREATE INDEX IF NOT EXISTS ix_tool_trash_operation ON tool_trash(operation_id);
+            """),
+        // NOMAD AI AGENT ENGINE — WAVE 1 (AGENT FOUNDATION): строго адитивна міграція v10.
+        // Створюються ЛИШЕ нові таблиці agent_runs і agent_step_attempts; жодна таблиця v9
+        // не змінюється, не перебудовується й не видаляється. Зовнішніх ключів на task_plans /
+        // task_plan_steps немає, щоб не змінювати поведінку видалення планів v9.
+        new(10, "agent-engine-wave1-foundation", """
+            CREATE TABLE IF NOT EXISTS agent_runs (
+                id TEXT PRIMARY KEY,
+                parent_run_id TEXT NULL,
+                agent_role TEXT NOT NULL DEFAULT 'assistant',
+                active_plan_id TEXT NULL,
+                status TEXT NOT NULL DEFAULT 'CREATED',
+                stop_reason TEXT NULL,
+                max_tool_retries INTEGER NOT NULL DEFAULT 2,
+                max_llm_replans INTEGER NOT NULL DEFAULT 2,
+                max_steps_per_run INTEGER NOT NULL DEFAULT 20,
+                max_duration_seconds INTEGER NOT NULL DEFAULT 600,
+                tool_retries_used INTEGER NOT NULL DEFAULT 0,
+                llm_replans_used INTEGER NOT NULL DEFAULT 0,
+                steps_used INTEGER NOT NULL DEFAULT 0,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                started_at TEXT NULL,
+                completed_at TEXT NULL
+            );
+            CREATE INDEX IF NOT EXISTS ix_agent_runs_status ON agent_runs(status, updated_at DESC);
+            CREATE INDEX IF NOT EXISTS ix_agent_runs_created ON agent_runs(created_at DESC);
+            CREATE INDEX IF NOT EXISTS ix_agent_runs_parent ON agent_runs(parent_run_id) WHERE parent_run_id IS NOT NULL;
+            CREATE INDEX IF NOT EXISTS ix_agent_runs_plan ON agent_runs(active_plan_id) WHERE active_plan_id IS NOT NULL;
+
+            CREATE TABLE IF NOT EXISTS agent_step_attempts (
+                id TEXT PRIMARY KEY,
+                run_id TEXT NOT NULL REFERENCES agent_runs(id) ON DELETE CASCADE,
+                plan_id TEXT NULL,
+                step_id TEXT NULL,
+                attempt_number INTEGER NOT NULL DEFAULT 1,
+                idempotency_key TEXT NOT NULL DEFAULT '',
+                initiated_by TEXT NOT NULL DEFAULT 'user',
+                status TEXT NOT NULL DEFAULT 'PENDING',
+                error_code TEXT NULL,
+                started_at TEXT NOT NULL,
+                completed_at TEXT NULL,
+                result_reference TEXT NULL,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS ix_agent_step_attempts_run ON agent_step_attempts(run_id, started_at);
+            CREATE INDEX IF NOT EXISTS ix_agent_step_attempts_step ON agent_step_attempts(run_id, plan_id, step_id, attempt_number);
+            CREATE UNIQUE INDEX IF NOT EXISTS ux_agent_step_attempts_idempotency ON agent_step_attempts(run_id, idempotency_key) WHERE idempotency_key <> '';
             """)
     };
 

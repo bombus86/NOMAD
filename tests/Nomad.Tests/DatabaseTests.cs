@@ -45,10 +45,10 @@ public sealed class DatabaseTests
         db.Initialize();
 
         Assert.True(File.Exists(paths.DatabasePath));
-        // ADVANCED-01F: актуальна схема v9 (міграція додає tool_trash).
-        Assert.Equal(9, db.SchemaVersion);
-        Assert.Equal(9, db.LatestSchemaVersion);
-        Assert.Equal(9, ReadUserVersion(paths.DatabasePath));
+        // NOMAD AI AGENT ENGINE — WAVE 1: актуальна схема v10 (адитивна міграція agent_runs / agent_step_attempts).
+        Assert.Equal(10, db.SchemaVersion);
+        Assert.Equal(10, db.LatestSchemaVersion);
+        Assert.Equal(10, ReadUserVersion(paths.DatabasePath));
         Assert.Equal(1, Scalar(paths.DatabasePath, "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='settings';"));
         Assert.Equal(1, Scalar(paths.DatabasePath, "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='system_events';"));
         Assert.Equal(1, Scalar(paths.DatabasePath, "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='conversations';"));
@@ -72,12 +72,14 @@ public sealed class DatabaseTests
         Assert.Equal(1, Scalar(paths.DatabasePath, "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='tool_approvals';"));
         Assert.Equal(1, Scalar(paths.DatabasePath, "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='tool_execution_log';"));
         Assert.Equal(1, Scalar(paths.DatabasePath, "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='tool_trash';"));
+        Assert.Equal(1, Scalar(paths.DatabasePath, "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='agent_runs';"));
+        Assert.Equal(1, Scalar(paths.DatabasePath, "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='agent_step_attempts';"));
 
         db.RecordSystemEvent("startup", "test", "Тестовий запуск", new Dictionary<string, string> { ["k"] = "v" });
         var status = db.GetStatus();
         Assert.True(status.Exists);
         Assert.Equal(1, status.SystemEvents);
-        Assert.Equal(9, status.SchemaVersion);
+        Assert.Equal(10, status.SchemaVersion);
         Assert.True(status.SizeBytes > 0);
     }
 

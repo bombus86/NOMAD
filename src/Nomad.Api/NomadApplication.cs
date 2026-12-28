@@ -1,5 +1,6 @@
 using Nomad.Ai;
 using Nomad.Chat;
+using Nomad.Chat.Agent;
 using Nomad.Chat.Gpu;
 using Nomad.Chat.Resources;
 using Nomad.Chat.Tools;
@@ -42,6 +43,12 @@ public sealed class NomadApplication : IDisposable
     public MemorySuggestionService? MemorySuggestions { get; private set; }
     /// <summary>ADVANCED-01E: Tool Broker (реєстр інструментів, дозволи, підтвердження, журнал виконань).</summary>
     public ToolBrokerService? ToolBroker { get; private set; }
+    /// <summary>
+    /// NOMAD AI AGENT ENGINE — WAVE 1 (AGENT FOUNDATION): базовий сервіс життєвого циклу AgentRun / AgentStepAttempt.
+    /// Не є другим Orchestrator: планування — наявний TaskPlannerService, дії — наявний ToolBrokerService.
+    /// Автономний цикл виконання — Wave 2 (у Wave 1 не реалізовано).
+    /// </summary>
+    public AgentFoundationService? AgentFoundation { get; private set; }
     /// <summary>GPU-01: NOMAD GPU ENGINE — виявлення обладнання, режими/план, LLM GPU offload, benchmark, Knowledge &amp; Vector (GPU-08).</summary>
     public GpuModule Gpu { get; private set; } = null!;
     public ChatService ChatService { get; private set; } = null!;
@@ -192,6 +199,13 @@ public sealed class NomadApplication : IDisposable
                 try { taskPlanner.OnToolExecutionCompleted(result); }
                 catch (Exception ex) { logger.Warn("task-planner", $"Не вдалося синхронізувати крок плану після завершення інструмента: {ex.GetType().Name}."); }
             };
+
+            // NOMAD AI AGENT ENGINE — WAVE 1 (AGENT FOUNDATION): життєвий цикл AgentRun / AgentStepAttempt
+            // поверх наявних NomadDatabase, TaskPlannerService, ToolBrokerService та INomadLog.
+            // Не змінює поведінку /plan, /tools, чату й політики безпеки; автономний цикл не запускається.
+            app.AgentFoundation = new AgentFoundationService(database, logger, taskPlanner, toolBroker);
+            logger.Info("agent", $"Agent Engine Wave 1: Agent Foundation підключено (схема v{database.SchemaVersion}; " +
+                                 $"автономний цикл виконання не активний — Wave 2).");
 
             if (configLoad.LocalConfigCreated)
                 logger.Info("config", $"Створено локальну конфігурацію {paths.Display(paths.LocalConfigPath)} (поза Git і portable-архівом).");

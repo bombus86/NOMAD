@@ -1525,7 +1525,7 @@ public sealed class NomadApiHost : IAsyncDisposable
         {
             ErrorCategory.NotFound => StatusCodes.Status404NotFound,
             ErrorCategory.Validation or ErrorCategory.Chat or ErrorCategory.Knowledge or ErrorCategory.Memory or ErrorCategory.Ai => StatusCodes.Status400BadRequest,
-            ErrorCategory.Plan or ErrorCategory.Tool => StatusCodes.Status409Conflict,
+            ErrorCategory.Plan or ErrorCategory.Tool or ErrorCategory.Agent => StatusCodes.Status409Conflict,
             ErrorCategory.Security => StatusCodes.Status403Forbidden,
             _ => StatusCodes.Status500InternalServerError
         }

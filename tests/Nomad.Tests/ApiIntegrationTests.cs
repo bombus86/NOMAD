@@ -45,15 +45,15 @@ public sealed class ApiIntegrationTests
         Assert.Equal("2.1.0", root.GetProperty("version").GetString());
         Assert.Equal("EMBEDDING-01", root.GetProperty("revision").GetString());
         Assert.Equal("EMBEDDING", root.GetProperty("stage").GetString());
-        // ADVANCED-01F: схема v9 (таблиця tool_trash).
-        Assert.Equal(9, root.GetProperty("schemaVersion").GetInt32());
+        // NOMAD AI AGENT ENGINE — WAVE 1: схема v10 (адитивні таблиці agent_runs / agent_step_attempts).
+        Assert.Equal(10, root.GetProperty("schemaVersion").GetInt32());
         Assert.Equal("Explicit", root.GetProperty("root").GetProperty("source").GetString());
         Assert.Equal(Nomad.Core.NomadPaths.NormalizeDirectory(ws.Root),
             root.GetProperty("root").GetProperty("path").GetString());
         Assert.True(root.GetProperty("root").GetProperty("markerPresent").GetBoolean());
         Assert.Equal("ok", root.GetProperty("config").GetProperty("status").GetString());
         Assert.True(root.GetProperty("database").GetProperty("exists").GetBoolean());
-        Assert.Equal(9, root.GetProperty("database").GetProperty("schemaVersion").GetInt32());
+        Assert.Equal(10, root.GetProperty("database").GetProperty("schemaVersion").GetInt32());
         Assert.Equal("127.0.0.1", root.GetProperty("api").GetProperty("host").GetString());
         Assert.False(root.GetProperty("api").GetProperty("allowLan").GetBoolean());
         Assert.True(root.GetProperty("api").GetProperty("running").GetBoolean());

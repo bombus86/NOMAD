@@ -30,6 +30,7 @@ public enum ErrorCategory
     Ai,
     Translation,
     Tool,
+    Agent,
     Internal
 }
 
@@ -187,6 +188,14 @@ public static class NomadErrorCodes
     public const string ToolOperationTimeout = "NOMAD_TOOL_OPERATION_TIMEOUT";
     public const string ToolConflictDetected = "NOMAD_TOOL_CONFLICT_DETECTED";
     public const string ToolProviderUnavailable = "NOMAD_TOOL_PROVIDER_UNAVAILABLE";
+
+    // NOMAD AI AGENT ENGINE — WAVE 1: Agent Foundation
+    public const string AgentRunNotFound = "NOMAD_AGENT_RUN_NOT_FOUND";
+    public const string AgentAttemptNotFound = "NOMAD_AGENT_ATTEMPT_NOT_FOUND";
+    public const string AgentInvalidInput = "NOMAD_AGENT_INVALID_INPUT";
+    public const string AgentInvalidStatus = "NOMAD_AGENT_INVALID_STATUS";
+    public const string AgentInvalidTransition = "NOMAD_AGENT_INVALID_TRANSITION";
+    public const string AgentBudgetExceeded = "NOMAD_AGENT_BUDGET_EXCEEDED";
 
     public const string CliUnknownCommand = "NOMAD_CLI_UNKNOWN_COMMAND";
     public const string CliInvalidArgument = "NOMAD_CLI_INVALID_ARGUMENT";
