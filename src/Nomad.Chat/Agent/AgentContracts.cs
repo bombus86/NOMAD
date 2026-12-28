@@ -1,3 +1,5 @@
+using Nomad.Chat.Tools;
+
 namespace Nomad.Chat.Agent;
 
 // ==================== NOMAD AI AGENT ENGINE — WAVE 1 (AGENT FOUNDATION) ====================
@@ -419,4 +421,48 @@ public interface IAgentOrchestrator
     /// Лічильник ToolRetriesUsed не змінюється. Автоматичного переходу в BUDGET_EXCEEDED немає (рішення — за циклом Wave 2).
     /// </summary>
     AgentBudgetCheck TryConsumeLlmReplan(string runId);
+
+    // ==================== Wave 2: керований послідовний цикл виконання ====================
+
+    /// <summary>
+    /// Виконує наступний готовий крок активного плану запуску (послідовно, з повагою до графа залежностей).
+    /// Перед виконанням перевіряє IdempotencyKey і наявність завислих спроб; після — оновлює спробу та стан запуску
+    /// (WAITING_APPROVAL / WAITING_RESOURCE / RECONCILIATION_REQUIRED / COMPLETED / FAILED / BUDGET_EXCEEDED / BLOCKED / CANCELLED).
+    /// </summary>
+    Task<AgentLoopResult> RunNextStepAsync(string runId, string? idempotencyKey = null, string? stepId = null,
+        string actor = "agent", CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Послідовно виконує готові кроки плану в межах бюджетів AgentBudget до завершення плану,
+    /// зупинки (CancellationToken / RequestStop), очікування підтвердження/ресурсу або звірки.
+    /// </summary>
+    Task<AgentLoopResult> ExecuteLoopAsync(string runId, string actor = "agent", CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Звірка після рестарту: незавершені запуски RUNNING → RECONCILIATION_REQUIRED,
+    /// їхні активні спроби (PENDING/RUNNING) → UNKNOWN_OUTCOME. Автопоновлення виконання не виконується.
+    /// </summary>
+    AgentReconciliationSummary ReconcileAfterRestart();
+
+    /// <summary>Явна звірка: підтвердити виконання кроку (спроба → SUCCEEDED, крок плану → COMPLETED).</summary>
+    AgentReconciliationResult ReconcileConfirmStep(string runId, string attemptId, string? result = null,
+        string actor = "user", string? resultReference = null);
+
+    /// <summary>Явна звірка: відхилити стару спробу (→ FAILED) і дозволити повтор кроку з новим AttemptId.</summary>
+    AgentReconciliationResult ReconcileRetryStep(string runId, string attemptId, string? reason = null, string actor = "user");
+
+    /// <summary>Явна звірка: скасувати запуск (незавершені спроби → CANCELLED, запуск → CANCELLED).</summary>
+    AgentReconciliationResult ReconcileCancelRun(string runId, string? reason = null, string actor = "user");
+
+    /// <summary>
+    /// Синхронізує запуск у WAITING_APPROVAL із рішенням Tool Broker (approve/reject/expire/cancel).
+    /// Повертає актуальний стан запуску; якщо рішення ще немає — стан не змінюється.
+    /// </summary>
+    AgentRun? SynchronizeWaitingApproval(string runId);
+
+    /// <summary>
+    /// Синхронізація стану запуску після завершення запиту Tool Broker (підключається до ToolBrokerService.ExecutionCompleted).
+    /// Помилки не впливають на Tool Broker.
+    /// </summary>
+    void OnToolExecutionCompleted(ToolResult? result);
 }

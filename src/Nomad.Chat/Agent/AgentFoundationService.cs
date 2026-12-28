@@ -21,7 +21,7 @@ namespace Nomad.Chat.Agent;
 /// <see cref="ToolBrokerService"/> (посилання зберігаються для Wave 2, без зміни їхньої поведінки).
 /// </para>
 /// </summary>
-public sealed class AgentFoundationService : IAgentOrchestrator
+public sealed partial class AgentFoundationService : IAgentOrchestrator
 {
     public const string LogSource = "agent";
     public const string DefaultStopReason = "user_request";
@@ -200,6 +200,13 @@ public sealed class AgentFoundationService : IAgentOrchestrator
             var stopReason = run.StopReason;
             if (AgentRunStatuses.IsTerminal(target))
                 stopReason = stopRequest ? (cleanReason ?? DefaultStopReason) : (cleanReason ?? stopReason);
+            else if (cleanReason is not null && target is AgentRunStatuses.WaitingApproval or AgentRunStatuses.WaitingResource
+                     or AgentRunStatuses.ReconciliationRequired or AgentRunStatuses.Paused)
+                // Wave 2: причина очікування/звірки зберігається в stop_reason (не лише для термінальних станів).
+                stopReason = cleanReason;
+            else if (cleanReason is null && target is AgentRunStatuses.Running or AgentRunStatuses.Ready)
+                // Wave 2: під час поновлення виконання причина попередньої зупинки очищується.
+                stopReason = null;
             var planId = cleanPlan ?? run.ActivePlanId;
 
             using (var cmd = cn.CreateCommand())

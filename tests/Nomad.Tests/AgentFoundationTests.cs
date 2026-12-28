@@ -781,7 +781,7 @@ public sealed class AgentFoundationTests
     // ==================== 8. інтеграція в NomadApplication ====================
 
     [Fact]
-    public void NomadApplication_WiresAgentFoundation_WithExistingServices_AndRunPersistsAcrossRestart()
+    public async Task NomadApplication_WiresAgentFoundation_WithExistingServices_AndRunPersistsAcrossRestart()
     {
         using var ws = new TestWorkspace("agent-app");
         ws.WriteBaseConfig(port: TestWorkspace.FreePort());
@@ -833,23 +833,32 @@ public sealed class AgentFoundationTests
             Assert.Null(planAfter.Steps[0].ToolId);
         }
 
-        // Повторний запуск застосунку: схема v10, AgentRun і AgentStepAttempt збережені, планер працює.
+        // Повторний запуск застосунку: схема v10, планер працює.
+        // Wave 2 (Startup Reconciliation): незавершений AgentRun у RUNNING переводиться в RECONCILIATION_REQUIRED,
+        // а його незавершена спроба (PENDING) — в UNKNOWN_OUTCOME; автопоновлення виконання не відбувається.
         using (var app2 = NomadApplication.Create(ws.Root, applyCpuLimit: false))
         {
             Assert.Equal(10, app2.Database.SchemaVersion);
             Assert.NotNull(app2.AgentFoundation);
             var run = app2.AgentFoundation!.GetRun(runId);
             Assert.NotNull(run);
-            Assert.Equal(AgentRunStatuses.Running, run!.Status);
+            Assert.Equal(AgentRunStatuses.ReconciliationRequired, run!.Status);
+            Assert.Equal(AgentStopReasons.StaleOperationAfterRestart, run.StopReason);
             Assert.Equal(planId, run.ActivePlanId);
             Assert.NotNull(run.StartedAt);
             var attempt = app2.AgentFoundation.GetAttempt(attemptId);
             Assert.NotNull(attempt);
             Assert.Equal(planId, attempt!.PlanId);
             Assert.Equal("template", attempt.InitiatedBy);
-            Assert.Equal(AgentStepAttemptStatuses.Pending, attempt.Status);
+            Assert.Equal(AgentStepAttemptStatuses.UnknownOutcome, attempt.Status);
+            Assert.Equal(AgentAttemptErrorCodes.StaleOperationAfterRestart, attempt.ErrorCode);
+            Assert.NotNull(attempt.CompletedAt);
             Assert.Equal(planId, app2.TaskPlanner!.GetPlan(planId).Id);
             Assert.Empty(app2.AgentFoundation.ListRuns(AgentRunStatuses.Completed));
+            // Без явної звірки цикл не виконує кроків і не змінює стан.
+            var blocked = await app2.AgentFoundation.ExecuteLoopAsync(runId);
+            Assert.Equal(AgentLoopOutcomes.ReconciliationRequired, blocked.Outcome);
+            Assert.Equal(AgentRunStatuses.ReconciliationRequired, blocked.RunStatus);
         }
     }
 }

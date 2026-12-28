@@ -204,8 +204,28 @@ public sealed class NomadApplication : IDisposable
             // поверх наявних NomadDatabase, TaskPlannerService, ToolBrokerService та INomadLog.
             // Не змінює поведінку /plan, /tools, чату й політики безпеки; автономний цикл не запускається.
             app.AgentFoundation = new AgentFoundationService(database, logger, taskPlanner, toolBroker);
-            logger.Info("agent", $"Agent Engine Wave 1: Agent Foundation підключено (схема v{database.SchemaVersion}; " +
-                                 $"автономний цикл виконання не активний — Wave 2).");
+            // NOMAD AI AGENT ENGINE — WAVE 2 (MANAGED EXECUTION LOOP):
+            // синхронізація AgentRun у WAITING_APPROVAL із рішеннями Tool Broker (approve/reject/cancel)
+            // та звірка після рестарту: RUNNING → RECONCILIATION_REQUIRED, активні спроби → UNKNOWN_OUTCOME.
+            // Автономний фоновий цикл не запускається: виконання — лише явним викликом ExecuteLoopAsync / RunNextStepAsync.
+            toolBroker.ExecutionCompleted += result =>
+            {
+                try { app.AgentFoundation.OnToolExecutionCompleted(result); }
+                catch (Exception ex) { logger.Warn("agent", $"Не вдалося синхронізувати AgentRun після завершення інструмента: {ex.GetType().Name}."); }
+            };
+            try
+            {
+                var reconciliation = app.AgentFoundation.ReconcileAfterRestart();
+                if (reconciliation.RunsMarked > 0 || reconciliation.AttemptsMarked > 0)
+                    logger.Warn("agent", $"Agent Engine Wave 2: звірка після рестарту: запусків → RECONCILIATION_REQUIRED: {reconciliation.RunsMarked}, " +
+                                         $"спроб → UNKNOWN_OUTCOME: {reconciliation.AttemptsMarked}.");
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                logger.Warn("agent", $"Agent Engine Wave 2: помилка звірки після рестарту: {ex.GetType().Name}: {ex.Message}");
+            }
+            logger.Info("agent", $"Agent Engine Wave 2: керований цикл виконання підключено (схема v{database.SchemaVersion}; " +
+                                 "запуск лише явним викликом, без фонового автозапуску).");
 
             if (configLoad.LocalConfigCreated)
                 logger.Info("config", $"Створено локальну конфігурацію {paths.Display(paths.LocalConfigPath)} (поза Git і portable-архівом).");
