@@ -247,3 +247,7 @@ Release build `Nomad.slnx --no-restore`: PASS 0/0 (перша повна 61,94 �
 ## 2026-12-28T14:50:00+02:00 - Wave 1: приймання власником
 
 Власник прийняв Wave 1 (**ACCEPTED**): «Приймаю. Тести й виправлення іншим разом.» Код не змінювався (коміт `09faf99`); історія GPU-01–GPU-10 без змін, `stash@{0}` збережено. Цільова збірка `dotnet build Nomad.slnx --no-restore` — PASS (6 проєктів, 0 помилок / 0 попереджень, 24,96 с). Тести, виправлення, реальні GPU-прогони та p95 — `DEFERRED` / `UNVERIFIED` (окреме завдання). Оновлено `STATUS.md`, `EVENT_LOG.md`.
+
+## 2026-12-28T16:16:00+02:00 - Agent Engine Wave 2: приймання власником
+
+Власник прийняв Wave 2 (**ACCEPTED**): «Приймаю.» Код не змінювався (коміт `0322cae`). Реалізовано керований послідовний цикл виконання кроків плану (MANAGED EXECUTION LOOP) поверх наявних `TaskPlannerService` і `ToolBrokerService`; схема SQLite лишилася v10, політики безпеки не змінювалися, фоновий автозапуск відсутній. Перевірка: `dotnet build Nomad.slnx --no-restore` — PASS (0/0); цільові тести: 21/21 PASS (`AgentExecutionLoopTests` + `AgentFoundationTests`, 1,79 хв) і 26/26 PASS (`TaskPlannerTests` + `ToolBrokerTests`, 4 хв 31 с); 0 TIMEOUT. Міні-завдання: BL-81 `DEFERRED` (Wave 4), `NO APPLICABLE DEFECTS`. Оновлено `STATUS.md`, `EVENT_LOG.md`.
