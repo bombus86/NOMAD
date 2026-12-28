@@ -27,3 +27,12 @@ Thumbs.db
 *.gguf
 *.bin
 
+# GPU ENGINE runtime data (reports, benchmark profiles, compatibility cache)
+GPU/Reports/
+GPU/Benchmarks/
+GPU/Profiles/
+GPU/Cache/
+
+# Portable GPU runtime bundles (downloaded per machine, not tracked)
+engines/llama.cpp/windows-*/
+

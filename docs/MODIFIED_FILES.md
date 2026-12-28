@@ -777,3 +777,28 @@
 | `.tmp-gpu02/real/`, `real-cli-out.log`, `real-cli-out2.log` | Ізольований корінь реального запуску (порт 8452), вивід CLI, `GPU/Cache/compatibility-matrix.json` (16 263 Б), журнал `data/logs/nomad-20261226.log` |
 
 **Незмінні робочі файли після GPU-02:** `data/nomad.db` (2 379 776 Б, `b00fe691abc1137882b5c492f0020616325e4f49ca5e3bd12866a7d888bf0c10`), `config/nomad.local.json` (362 Б, `fbfeb2b78298fc34ceef43d772a1ceb26d3564648b3cf35e1c52a9c50065cd5f`), `config/nomad.json` (3456 Б, `eeca6003cd9c4634cc43a0e4760915249ba300faf136068a804fb044ed7bc39f`), схема БД v9, `workspace/` (відсутній). `web/index.html` не змінювався.
+
+---
+
+## 2026-12-28 — NOMAD AI GPU ENGINE: GPU-10 GPU ENGINE Stabilization
+
+**Статус:** READY FOR ACCEPTANCE (рішення про `ACCEPTED` — за власником).
+
+**Змінені файли продукту**
+
+| Шлях | Що |
+|---|---|
+| `src/Nomad.Chat/Gpu/GpuTexts.cs` | BL-105: `GpuTexts.Media` не додає повторний суфікс «(не реалізовано)» до `CandidateGpuPath`; тексти GPU-01–10 у `Status`/`Help`/`Backends`/`Mode`/`Info`/`Media`/`Error` (uk/ru/en), виправлено пунктуацію |
+| `src/Nomad.Chat/Gpu/GpuModule.cs` | `TryWriteReport<T>` для `SaveReport`/`SaveLegacyReport`/`SaveKnowledgeReport`/`SaveMediaReport` (помилка ФС → `[warn][gpu]` і `null`); ізоляція винятків `SetMode`/`SaveMatrixCache` |
+| `src/Nomad.Api/SystemStatusService.cs` | `/status`: текст компонента `gpu` GPU-01–10 + примітка GPU-10; безпечний `GetStatus()` (виняток → `LIMITED`, CPU-only) |
+| `src/Nomad.Chat/ChatService.cs` | `/gpu` ловить будь-який виняток, крім `OutOfMemoryException`; коментар GPU-01–10 |
+| `src/Nomad.Chat/Gpu/GpuBackendManager.cs` | текст причини fallback `GPU-01–GPU-10` |
+| `tests/Nomad.Tests/GpuStabilizationTests.cs` | новий набір (5 тестів): BL-105 у всіх мовах, тексти GPU-01–10, ізоляція помилок ФС звітів, ізоляція винятку probe backend, disabled/CPU-only без зміни локального конфіга |
+| `tests/Nomad.Tests/GpuMediaTests.cs`, `GpuTests.cs`, `GpuExecutionTests.cs`, `GpuKnowledgeTests.cs`, `GpuLegacyTests.cs` | оновлені очікування GPU-01–09 → GPU-01–10 |
+| `.gitignore` | ігнорування runtime-даних GPU (`GPU/Reports/`, `GPU/Benchmarks/`, `GPU/Profiles/`, `GPU/Cache/`) і `engines/llama.cpp/windows-*/` |
+| `app/` | перепубліковано self-contained win-x64 Release: 356 файлів, 124 335 112 Б; `app/Nomad.Chat.dll` SHA-256 `3392e5b75f7a0190c9fe83ee938aabb4dee75dfc4dec3850a55a066301f1e359` = Release-збірці |
+| `docs/GPU-10.md`, `GPU/INFO.md`, `STATUS.md`, `BACKLOG.md`, `EVENT_LOG.md`, `docs/MODIFIED_FILES.md`, `docs/NOMAD_DEV_LOG.md`, `docs/TEST_RESULTS.md` | документація GPU-10 |
+
+**Службове (не є файлами продукту):** `.tmp-gpu10/` — `real/` (ізольований корінь, порт 8462), `commands.txt`, `pre-run-hashes.txt`, `real-cli-out.log`, `test-run1.log`, `test-run2.log`, `build2.log`, `publish.log`; збережено до приймання. Старі `.tmp-gpu01`…`.tmp-gpu05`, `.tmp-gpu07`…`.tmp-gpu09` прибрано (0 reparse points).
+
+**Незмінні робочі файли після GPU-10:** `data/nomad.db` `7e8ea89ee83694bf2f74cc8e9b907a6b7d586573d439df6e424edc037c67ca48`, `config/nomad.json` `235aaf45abe8eb5eb6a0755170f1d2cd9a02860d69eaca77cfa7b5cb02380e1b`, `config/nomad.local.json` `07808d3d8ef7cbf9f415f278d5b281398894d47341da4a32b80fd62eb82052cf`.

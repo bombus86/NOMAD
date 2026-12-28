@@ -49,7 +49,7 @@ public static class GpuSupportRules
         GpuOperations.ImageProcessing or GpuOperations.AudioProcessing or GpuOperations.Ocr or GpuOperations.Asr or GpuOperations.VideoProcessing =>
             (GpuSupportStatuses.Unsupported,
                 "медіа-обчислення (зображення/OCR/аудіо/ASR/відео) у NOMAD не реалізовано: медіа-рушії не підключено (ADVANCED-01E — PLANNED), CPU-шлях відсутній; GPU-09 — лише оцінка готовності, NOMAD працює без цих операцій."),
-        _ => (GpuSupportStatuses.Unsupported, "операція не реалізована в NOMAD (поза обсягом виконаних етапів GPU-01–GPU-09).")
+        _ => (GpuSupportStatuses.Unsupported, "операція не реалізована в NOMAD (поза обсягом виконаних етапів GPU-01–GPU-10).")
     };
 
     /// <summary>Статус операції на GPU backend: успадковує статус backend; для UNSUPPORTED пояснює операцію.</summary>

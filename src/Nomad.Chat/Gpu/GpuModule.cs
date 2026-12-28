@@ -401,12 +401,8 @@ public sealed class GpuModule : ILlmGpuOffloadPlanner, IEmbeddingGpuPlanner
     {
         if (_root is null) return null;
         var report = GetLegacyReport();
-        var dir = Path.Combine(_root, "GPU", "Reports");
-        Directory.CreateDirectory(dir);
-        var stamp = _clock().ToUniversalTime().ToString("yyyyMMdd-HHmmss-fff", CultureInfo.InvariantCulture);
-        var path = Path.Combine(dir, "legacy-" + stamp + ".json");
-        File.WriteAllText(path, JsonSerializer.Serialize(report, ReportJsonOptions) + Environment.NewLine, new UTF8Encoding(false));
-        var relative = Path.GetRelativePath(_root, path).Replace('\\', '/');
+        var relative = TryWriteReport("legacy", report, "legacy-підтримки");
+        if (relative is null) return null;
         _log.Info(LogSource, $"Звіт legacy-підтримки збережено: {relative}.");
         try
         {
@@ -690,12 +686,8 @@ public sealed class GpuModule : ILlmGpuOffloadPlanner, IEmbeddingGpuPlanner
     {
         if (_root is null) return null;
         var report = GetKnowledgeReport();
-        var dir = Path.Combine(_root, "GPU", "Reports");
-        Directory.CreateDirectory(dir);
-        var stamp = _clock().ToUniversalTime().ToString("yyyyMMdd-HHmmss-fff", CultureInfo.InvariantCulture);
-        var path = Path.Combine(dir, "knowledge-" + stamp + ".json");
-        File.WriteAllText(path, JsonSerializer.Serialize(report, ReportJsonOptions) + Environment.NewLine, new UTF8Encoding(false));
-        var relative = Path.GetRelativePath(_root, path).Replace('\\', '/');
+        var relative = TryWriteReport("knowledge", report, "Knowledge & Vector Computing");
+        if (relative is null) return null;
         _log.Info(LogSource, $"Звіт Knowledge & Vector Computing збережено: {relative}.");
         try
         {
@@ -743,12 +735,8 @@ public sealed class GpuModule : ILlmGpuOffloadPlanner, IEmbeddingGpuPlanner
     {
         if (_root is null) return null;
         var report = GetMediaReport();
-        var dir = Path.Combine(_root, "GPU", "Reports");
-        Directory.CreateDirectory(dir);
-        var stamp = _clock().ToUniversalTime().ToString("yyyyMMdd-HHmmss-fff", CultureInfo.InvariantCulture);
-        var path = Path.Combine(dir, "media-" + stamp + ".json");
-        File.WriteAllText(path, JsonSerializer.Serialize(report, ReportJsonOptions) + Environment.NewLine, new UTF8Encoding(false));
-        var relative = Path.GetRelativePath(_root, path).Replace('\\', '/');
+        var relative = TryWriteReport("media", report, "Image & Audio Computing");
+        if (relative is null) return null;
         _log.Info(LogSource, $"Звіт Image & Audio Computing збережено: {relative}.");
         try
         {
@@ -962,7 +950,7 @@ public sealed class GpuModule : ILlmGpuOffloadPlanner, IEmbeddingGpuPlanner
                     persisted = true;
                     path = "config/nomad.local.json";
                 }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException or ArgumentException)
+                catch (Exception ex) when (ex is not OutOfMemoryException)
                 {
                     persistError = ex.GetType().Name + ": " + ex.Message;
                 }
@@ -1011,13 +999,8 @@ public sealed class GpuModule : ILlmGpuOffloadPlanner, IEmbeddingGpuPlanner
     {
         if (_root is null) return null;
         var report = GetReport();
-        var dir = Path.Combine(_root, "GPU", "Reports");
-        Directory.CreateDirectory(dir);
-        var stamp = _clock().ToUniversalTime().ToString("yyyyMMdd-HHmmss-fff", CultureInfo.InvariantCulture);
-        var path = Path.Combine(dir, "hardware-" + stamp + ".json");
-        var json = JsonSerializer.Serialize(report, ReportJsonOptions);
-        File.WriteAllText(path, json + Environment.NewLine, new UTF8Encoding(false));
-        var relative = Path.GetRelativePath(_root, path).Replace('\\', '/');
+        var relative = TryWriteReport("hardware", report, "про обладнання");
+        if (relative is null) return null;
         _log.Info(LogSource, $"Звіт про обладнання збережено: {relative}.");
         try
         {
@@ -1026,6 +1009,29 @@ public sealed class GpuModule : ILlmGpuOffloadPlanner, IEmbeddingGpuPlanner
         }
         catch (Exception ex) when (ex is not OutOfMemoryException) { /* журнал не має ламати команду */ }
         return relative;
+    }
+
+    /// <summary>
+    /// GPU-10: безпечний запис JSON-звіту в &lt;корінь&gt;/GPU/Reports/&lt;prefix&gt;-&lt;UTC&gt;.json.
+    /// Помилка файлової системи не перериває роботу NOMAD: журналюється попередження, повертається null.
+    /// </summary>
+    private string? TryWriteReport<T>(string prefix, T report, string label)
+    {
+        if (_root is null) return null;
+        try
+        {
+            var dir = Path.Combine(_root, "GPU", "Reports");
+            Directory.CreateDirectory(dir);
+            var stamp = _clock().ToUniversalTime().ToString("yyyyMMdd-HHmmss-fff", CultureInfo.InvariantCulture);
+            var path = Path.Combine(dir, prefix + "-" + stamp + ".json");
+            File.WriteAllText(path, JsonSerializer.Serialize(report, ReportJsonOptions) + Environment.NewLine, new UTF8Encoding(false));
+            return Path.GetRelativePath(_root, path).Replace('\\', '/');
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            _log.Warn(LogSource, $"Не вдалося зберегти звіт {label}: {ex.GetType().Name}. NOMAD продовжує роботу у CPU-only режимі.");
+            return null;
+        }
     }
 
     /// <summary>Локальна матриця сумісності зберігається в &lt;корінь&gt;/GPU/Cache/compatibility-matrix.json.</summary>
@@ -1040,7 +1046,7 @@ public sealed class GpuModule : ILlmGpuOffloadPlanner, IEmbeddingGpuPlanner
             File.WriteAllText(path, JsonSerializer.Serialize(report, ReportJsonOptions) + Environment.NewLine, new UTF8Encoding(false));
             _log.Info(LogSource, "Матрицю сумісності збережено: GPU/Cache/compatibility-matrix.json.");
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+        catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             _log.Warn(LogSource, $"Не вдалося зберегти матрицю сумісності: {ex.GetType().Name}. NOMAD продовжує роботу у CPU-only режимі.");
         }

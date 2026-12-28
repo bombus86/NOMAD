@@ -1414,7 +1414,7 @@ public sealed partial class ChatService
         }
     }
 
-    // ==================== NOMAD GPU ENGINE (GPU-01–08: обладнання, backend, режими, LLM offload, benchmark, планувальник AUTO, legacy-підтримка, Knowledge & Vector Computing) ====================
+    // ==================== NOMAD GPU ENGINE (GPU-01–10: обладнання, backend, режими, LLM offload, benchmark, планувальник AUTO, legacy-підтримка, Knowledge & Vector Computing, Image & Audio Computing, стабілізація) ====================
 
     /// <summary>
     /// Команда /gpu: info (звіт про обладнання), status (стан модуля), detect (повторне виявлення),
@@ -1564,7 +1564,7 @@ public sealed partial class ChatService
                     return Out(Gpu.GpuTexts.Help(replyLang), "gpu_usage", true, NomadErrorCodes.ValidationFailed);
             }
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+        catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             _log.Warn("gpu", $"Команда /gpu {sub} завершилася помилкою: {ex.GetType().Name}. NOMAD продовжує роботу у CPU-only режимі.");
             return Out(Gpu.GpuTexts.Error(replyLang, ex.GetType().Name), "gpu_error", true, NomadErrorCodes.InternalError);

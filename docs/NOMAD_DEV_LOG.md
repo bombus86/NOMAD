@@ -1142,3 +1142,16 @@ Runtime-журнали застосунку: `data/logs/nomad-YYYYMMDD.log` (н�
 - Без LLM (`.tmp-chat-diag-01/real`, порт 8472, `LLM: NOT CONFIGURED`): 10 рядків таблиці ТЗ, `/help`, `/capabilities`, `Вибач.`, `Ні, не потрібно.`, `Так, добре.`, `Розкажи цікавий факт про космос`, англійські `Hello! Who are you?`, `What can you do?`, `Thanks!` — PASS; `Привіт! Ти хто?` → коротка ідентичність без каталогу.
 - З локальною LLM (`.tmp-chat-diag-01/real-llm`, порт 8473, `LLM: READY`, junction `models`/`engines`): `Привіт! Ти хто?` і `Що ти вмієш?` — базові; `/ai start 2` → Qwen3.5-0.8B; складний запит → відповідь LLM; `Дякую!` — базова; `/ai stop`; залишкових процесів немає.
 - Робочі `config/`, `data/`, `models/`, `engines/` не змінювалися. Створено `docs/CHAT-DIAG-01.md`; оновлено `STATUS.md`, `BACKLOG.md` (BL-78, BL-97, BL-98), `EVENT_LOG.md`, `docs/TEST_RESULTS.md`, `docs/RESPONSE_ROUTING.md`, `docs/MODIFIED_FILES.md`. Статус: IMPLEMENTED / READY FOR ACCEPTANCE; `ACCEPTED` не оголошено.
+
+---
+
+## 2026-12-28 — NOMAD AI GPU ENGINE: GPU-10 GPU ENGINE Stabilization
+
+**Виконано**
+- Фінальна стабілізація GPU ENGINE (ТЗ §17) після GPU-09 ACCEPTED. Міні-завдання: BL-105 (P3) — `GpuTexts.Media` більше не додає повторний суфікс «(не реалізовано)» до `CandidateGpuPath`; BL-78 — безпечно прибрано `.tmp-gpu01`…`.tmp-gpu05`, `.tmp-gpu07`…`.tmp-gpu09` (перевірено 0 reparse points/junction; ≈1,56 ГБ), `.tmp-gpu10` залишено до приймання; BL-101/BL-103 — `UNVERIFIED` (потрібен придатний GPU/вимір).
+- Оновлено всі тексти GPU-01–09 → GPU-01–10 у `GpuTexts` (uk/ru/en; `/gpu status|help|backends|mode|info`) і `SystemStatusService` (`/status`), коментар `ChatService`, `GpuBackendManager`; додано згадку GPU-10.
+- Контроль помилок: `GpuModule.TryWriteReport<T>` для всіх чотирьох методів збереження звітів (помилка ФС → `[warn][gpu]` + `null`); `SystemStatusService` ізолює виняток `Gpu.GetStatus()` (`gpu: LIMITED`); `ChatService` `/gpu` ловить будь-який виняток, крім `OutOfMemoryException`; `SetMode`/`SaveMatrixCache` ізолюють винятки.
+- Тести: новий `GpuStabilizationTests` (5); оновлені очікування GPU-01–10 у `GpuMediaTests`/`GpuTests`/`GpuExecutionTests`/`GpuKnowledgeTests`/`GpuLegacyTests`.
+- `.gitignore`: `GPU/Reports/`, `GPU/Benchmarks/`, `GPU/Profiles/`, `GPU/Cache/`, `engines/llama.cpp/windows-*/`.
+- Перевірки: Release build 0/0; цільові xUnit (2 прогони, 0 TIMEOUT): 246/248 (виправлено 2 тестові очікування) → **248/248 PASS** (43 с); `app/` перепубліковано (356 файлів, 124 335 112 Б); реальний запуск `app/nomad.exe --root .tmp-gpu10/real` (1, порт 8462, `RootSource=Explicit`): CPU-only fallback `NO_GPU_BACKEND`, `/gpu media` 12 × `NOT_IMPLEMENTED` без дублювання суфікса, звіт `GPU/Reports/media-20261228-072403-842.json` (36 351 Б), журнал `[gpu]`, 7 `system_events` GPU, 0 процесів, хеші основного кореня без змін.
+- Документація: `docs/GPU-10.md`, `GPU/INFO.md`, `STATUS.md`, `BACKLOG.md`, `EVENT_LOG.md`, `docs/MODIFIED_FILES.md`, `docs/TEST_RESULTS.md`. Статус: READY FOR ACCEPTANCE; `ACCEPTED` не оголошено.

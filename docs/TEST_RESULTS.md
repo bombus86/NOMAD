@@ -718,3 +718,17 @@ Release build: 0 помилок, 0 попереджень, 8,31 с. Вебтес
 | PRE-копія | `.tmp-01g3\pre-backup\NOMAD_ADVANCED-01G.3-PRE-20261225-1330.zip` — 19 файлів, 1 581 924 Б; архів 359 129 Б, SHA-256 `7da4a7c35e3098acbddd5b70fb59f3eb0a2036aed454cedd2094199ea732b1b7` |
 
 **Разом:** xUnit **426/426 PASS** двічі (нові `WebSearchProviderTests` 27/27; `WebHttpTransportTests` 34/34; `WebTests` 113 випадків; цільовий веб-прогін 174/174); Release build 0/0; живий smoke реального пошуку — **NOT VERIFIED** (немає ключа/дозволу); фінальних FAIL немає. Реальний пошук (Brave Search API) реалізовано; браузер/JS/CAPTCHA **не** реалізовано (BL-82 відкрито частково). **Статус:** IMPLEMENTED / READY FOR ACCEPTANCE (рішення за власником). Звіт — `docs\ADVANCED-01G.3.md`.
+
+---
+
+## GPU-10 — GPU ENGINE Stabilization (2026-12-28)
+
+**Статус:** READY FOR ACCEPTANCE (рішення про `ACCEPTED` — за власником).
+
+- Release build `Nomad.slnx -c Release --no-restore`: **PASS**, 0 попереджень, 0 помилок (2 збірки: початкова й після виправлення 2 тестових очікувань).
+- Цільові xUnit (ліміт 2–3, тайм-аут 300 с, 0 TIMEOUT): прогін 1 `FullyQualifiedName~Gpu|FullyQualifiedName~ConfigTests` — 246/248 (2 виправлені очікування); прогін 2 — **248/248 PASS** (43 с), з них `GpuStabilizationTests` — 5/5.
+- Публікація `app/`: `dotnet publish src/Nomad.Cli/Nomad.Cli.csproj -c Release -r win-x64 --self-contained true --no-restore -o app` — PASS, 356 файлів, 124 335 112 Б; `app/Nomad.Chat.dll` = Release-збірці (`3392e5b7…`).
+- Реальний CLI (1 запуск): `app/nomad.exe --root .tmp-gpu10/real` (порт 8462, `RootSource=Explicit`, `gpuEngine.enabled=true`, `mode=GPU`): AMD Radeon Vega 3 + NVIDIA GT 710; API `OPENCL/VULKAN/CUDA=AVAILABLE`, матриця NOMAD `UNSUPPORTED` → фактичний режим `CPU` (`NO_GPU_BACKEND`), CPU-only fallback. `/gpu status` (GPU-01–10), `/gpu media` (12 × `NOT_IMPLEMENTED`, 0 дубльованих суфіксів), `/gpu media report` → `GPU/Reports/media-20261228-072403-842.json` (36 351 Б), `/gpu legacy` (GT 710 `CONFIRMED` за виміром GPU-06, Vega 3 `UNVERIFIED`), `/gpu knowledge` (CPU, embedding `NOT_CONFIGURED`), `/status` (`gpu: LIMITED`, GPU-01–10). Журнал `[gpu]`; `system_events`: `gpu-engine` 2, `media` 3, `legacy` 1, `knowledge` 1. Залишкових процесів 0; хеші основного кореня до/після збігаються.
+- Відкриті пункти: BL-104 (медіа-рушії відсутні, свідомо), BL-103/BL-101 (`UNVERIFIED`, потрібен придатний GPU/вимір), BL-102 (документальні `POSSIBLE`), BL-100 (benchmark однієї моделі), BL-78 (частково; `.tmp-gpu10` до приймання).
+
+**Разом:** Release build 0/0; цільові xUnit 248/248 PASS (2 прогони, 0 TIMEOUT); реальний CLI 1 запуск у ізольованому корені; конфігурація/БД основного кореня без змін. Звіт — `docs/GPU-10.md`.

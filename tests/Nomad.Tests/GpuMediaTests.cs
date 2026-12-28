@@ -417,7 +417,7 @@ public sealed class GpuMediaTests
         Assert.Contains("CPU-only без медіа-операцій", status.MediaSummary);
 
         var text = GpuTexts.Status(status, ChatLanguages.Ukrainian);
-        Assert.Contains("GPU-01–09", text);
+        Assert.Contains("GPU-01–10", text);
         Assert.Contains("Image & Audio Computing (GPU-09)", text);
         Assert.Contains("Knowledge & Vector Computing", text);
     }
@@ -494,7 +494,7 @@ public sealed class GpuMediaTests
 
             var help = GpuTexts.Help(lang);
             Assert.Contains("/gpu media", help);
-            Assert.Contains("GPU-01–09", help);
+            Assert.Contains("GPU-01–10", help);
             Assert.Contains("GPU-09", help);
 
             Assert.Contains("media", GpuTexts.MediaUsage("bad", lang));
@@ -513,12 +513,13 @@ public sealed class GpuMediaTests
 
         foreach (var lang in new[] { ChatLanguages.Ukrainian, ChatLanguages.Russian, ChatLanguages.English })
         {
-            Assert.Contains("GPU-01–09", GpuTexts.Status(status, lang));
+            Assert.Contains("GPU-01–10", GpuTexts.Status(status, lang));
             Assert.Contains("Image & Audio Computing", GpuTexts.Status(status, lang));
-            Assert.Contains("GPU-01–GPU-09", GpuTexts.Backends(backends, config.GpuEngine, lang));
+            Assert.Contains("GPU-01–GPU-10", GpuTexts.Backends(backends, config.GpuEngine, lang));
             Assert.Contains("/gpu media", GpuTexts.Backends(backends, config.GpuEngine, lang));
             Assert.Contains("/gpu media", GpuTexts.Mode(status, lang));
-            Assert.Contains("GPU-09", GpuTexts.Info(module.GetReport(), config.GpuEngine, lang, status));
+            Assert.Contains("Image & Audio Computing", GpuTexts.Info(module.GetReport(), config.GpuEngine, lang, status));
+            Assert.Contains("GPU-01–GPU-10", GpuTexts.Info(module.GetReport(), config.GpuEngine, lang, status));
             Assert.DoesNotContain("GPU-01–08", GpuTexts.Status(status, lang));
         }
     }
@@ -564,7 +565,7 @@ public sealed class GpuMediaTests
 
         var status = app.ChatService.ExecuteCommand(null, "/gpu status");
         Assert.Equal("gpu_status", status.Action);
-        Assert.Contains("GPU-01–09", status.Text);
+        Assert.Contains("GPU-01–10", status.Text);
         Assert.Contains("Image & Audio Computing (GPU-09)", status.Text);
 
         var logs = Directory.GetFiles(Path.Combine(ws.Root, "data", "logs"), "*.log").Select(ReadShared).ToList();
