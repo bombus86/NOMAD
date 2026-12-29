@@ -1110,7 +1110,7 @@ public sealed class MemorySuggestionsTests
         string memId, convId;
         using (var app = NomadApplication.Create(ws.Root, applyCpuLimit: false))
         {
-            Assert.Equal(10, app.Database.SchemaVersion);
+            Assert.Equal(11, app.Database.SchemaVersion);
             var chat = app.ChatService;
             var res = await chat.SendAsync(null, "Привіт", null, "uk");
             convId = res.Conversation.Id;
@@ -1135,8 +1135,8 @@ public sealed class MemorySuggestionsTests
 
         using (var app2 = NomadApplication.Create(ws.Root, applyCpuLimit: false))
         {
-            Assert.Equal(10, app2.Database.SchemaVersion);
-            Assert.Equal(10, app2.Database.LatestSchemaVersion);
+            Assert.Equal(11, app2.Database.SchemaVersion);
+            Assert.Equal(11, app2.Database.LatestSchemaVersion);
             Assert.True(TableExists(dbPath, "memory_suggestions"));
             Assert.True(TableExists(dbPath, "memory_category_refusals"));
             // Резервна копія перед міграцією створена.

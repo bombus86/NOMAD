@@ -465,4 +465,39 @@ public interface IAgentOrchestrator
     /// Помилки не впливають на Tool Broker.
     /// </summary>
     void OnToolExecutionCompleted(ToolResult? result);
+
+    // ==================== Wave 3: VERIFY, контрольні точки, відновлення, відкат ====================
+
+    /// <summary>Вердикти перевірки запуску в хронологічному порядку (VERIFIED / UNVERIFIED / VERIFICATION_FAILED).</summary>
+    IReadOnlyList<AgentStepVerification> ListVerifications(string runId);
+
+    /// <summary>Повертає збережений вердикт перевірки за id або null.</summary>
+    AgentStepVerification? GetVerification(string verificationId);
+
+    /// <summary>Створює компактну контрольну точку стану запуску (з CheckpointHash) і журналює її.</summary>
+    AgentCheckpoint CreateCheckpoint(string runId, string? note = null);
+
+    /// <summary>Усі контрольні точки запуску в хронологічному порядку (включно з пошкодженими для діагностики).</summary>
+    IReadOnlyList<AgentCheckpoint> ListCheckpoints(string runId);
+
+    /// <summary>Остання валідна (за CheckpointHash) контрольна точка запуску або null.</summary>
+    AgentCheckpoint? GetLatestCheckpoint(string runId);
+
+    /// <summary>
+    /// Контрольоване відновлення з останньої валідної контрольної точки: PAUSED → READY; для READY повертає
+    /// підтвердження валідності. Для RECONCILIATION_REQUIRED автопоновлення заборонено (повертає відмову без змін стану).
+    /// </summary>
+    AgentRecoveryResult ResumeFromCheckpoint(string runId, string actor = "user");
+
+    /// <summary>Оцінює підтримку відкату спроби (ROLLBACK_SUPPORTED / NOT_SUPPORTED) без виконання змін.</summary>
+    AgentRollbackResult AssessRollback(string attemptId);
+
+    /// <summary>
+    /// Виконує безпечний відкат підтримуваної спроби наявними механізмами NOMAD (кошик NOMAD / filesystem.restore).
+    /// Незворотні або зовнішні дії чесно повертають NOT_SUPPORTED; результат зберігається в agent_rollbacks.
+    /// </summary>
+    AgentRollbackResult RollbackAttempt(string attemptId, string actor = "user", string? reason = null);
+
+    /// <summary>Журнал оцінок/виконань відкатів запуску в хронологічному порядку.</summary>
+    IReadOnlyList<AgentRollbackResult> ListRollbacks(string runId);
 }

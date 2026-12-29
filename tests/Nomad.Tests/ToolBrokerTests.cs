@@ -1219,7 +1219,7 @@ public sealed class ToolBrokerTests
         using (var app = NewApp(ws))
         {
             // NOMAD AI AGENT ENGINE — WAVE 1: схема v10; міграція v7→v8→v9→v10 виконується транзакційно.
-            Assert.Equal(10, app.Database.SchemaVersion);
+            Assert.Equal(11, app.Database.SchemaVersion);
             memoryId = app.Memory.Create("USER", "Факт для перевірки міграції", approve: true).Id;
             Assert.True((await app.ToolBroker!.ExecuteAsync(Input("system.info"))).Success);
         }
@@ -1249,8 +1249,8 @@ public sealed class ToolBrokerTests
 
         using (var app2 = NomadApplication.Create(ws.Root, applyCpuLimit: false))
         {
-            Assert.Equal(10, app2.Database.SchemaVersion);
-            Assert.Equal(10, app2.Database.LatestSchemaVersion);
+            Assert.Equal(11, app2.Database.SchemaVersion);
+            Assert.Equal(11, app2.Database.LatestSchemaVersion);
             Assert.True(TableExists(dbPath, "tool_requests"));
             Assert.True(TableExists(dbPath, "tool_approvals"));
             Assert.True(TableExists(dbPath, "tool_execution_log"));

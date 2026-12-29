@@ -197,15 +197,15 @@ public sealed class AgentFoundationTests
         using (var db10 = new NomadDatabase(paths, log, backupBeforeMigration: true))
         {
             db10.Initialize();
-            Assert.Equal(10, db10.SchemaVersion);
-            Assert.Equal(10, db10.LatestSchemaVersion);
+            Assert.Equal(11, db10.SchemaVersion);
+            Assert.Equal(11, db10.LatestSchemaVersion);
             Assert.NotNull(db10.LastBackupPath);
             Assert.True(File.Exists(db10.LastBackupPath));
             Assert.Contains("nomad-pre-migration-v9-", Path.GetFileName(db10.LastBackupPath));
             Assert.Equal(9, ReadUserVersion(db10.LastBackupPath!));
         }
 
-        Assert.Equal(10, ReadUserVersion(dbPath));
+        Assert.Equal(11, ReadUserVersion(dbPath));
         Assert.True(TableExists(dbPath, "agent_runs"));
         Assert.True(TableExists(dbPath, "agent_step_attempts"));
 
@@ -234,7 +234,7 @@ public sealed class AgentFoundationTests
         using (var db10Again = new NomadDatabase(paths, log))
         {
             db10Again.Initialize();
-            Assert.Equal(10, db10Again.SchemaVersion);
+            Assert.Equal(11, db10Again.SchemaVersion);
         }
     }
 
@@ -789,7 +789,7 @@ public sealed class AgentFoundationTests
         string runId, attemptId, planId;
         using (var app = NomadApplication.Create(ws.Root, applyCpuLimit: false))
         {
-            Assert.Equal(10, app.Database.SchemaVersion);
+            Assert.Equal(11, app.Database.SchemaVersion);
             Assert.NotNull(app.AgentFoundation);
             Assert.Same(app.TaskPlanner, app.AgentFoundation!.TaskPlanner);
             Assert.Same(app.ToolBroker, app.AgentFoundation.ToolBroker);
@@ -838,7 +838,7 @@ public sealed class AgentFoundationTests
         // а його незавершена спроба (PENDING) — в UNKNOWN_OUTCOME; автопоновлення виконання не відбувається.
         using (var app2 = NomadApplication.Create(ws.Root, applyCpuLimit: false))
         {
-            Assert.Equal(10, app2.Database.SchemaVersion);
+            Assert.Equal(11, app2.Database.SchemaVersion);
             Assert.NotNull(app2.AgentFoundation);
             var run = app2.AgentFoundation!.GetRun(runId);
             Assert.NotNull(run);

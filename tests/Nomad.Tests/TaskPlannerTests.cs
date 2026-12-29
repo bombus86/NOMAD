@@ -232,7 +232,7 @@ public sealed class TaskPlannerTests
             // Повторний запуск: план, кроки, статуси, залежності, результати зберігаються; план сам не запускається.
             using (var app2 = NomadApplication.Create(ws.Root, applyCpuLimit: false))
             {
-                Assert.Equal(10, app2.Database.SchemaVersion);
+                Assert.Equal(11, app2.Database.SchemaVersion);
                 var p = app2.TaskPlanner!;
                 var plan = p.GetPlan(planId);
                 Assert.Equal("Підготувати домашній сервер", plan.Name);

@@ -6,8 +6,9 @@ namespace Nomad.Chat.Agent;
 
 // ==================== NOMAD AI AGENT ENGINE — WAVE 2 (MANAGED EXECUTION LOOP) ====================
 // Керований послідовний цикл виконання кроків плану поверх наявних TaskPlannerService і ToolBrokerService.
-// Другий Orchestrator / ToolBroker / LLM Runtime не створюються; політики безпеки не змінюються;
-// схема SQLite залишається v10 (без нових міграцій).
+// Другий Orchestrator / ToolBroker / LLM Runtime не створюються; політики безпеки не змінюються.
+// Wave 3: успіх інструмента проходить явну перевірку (VERIFY), контрольні точки та безпечні відкати;
+// схема SQLite — v11 (лише адитивні таблиці agent_verifications / agent_checkpoints / agent_rollbacks).
 
 public sealed partial class AgentFoundationService
 {
@@ -185,6 +186,7 @@ public sealed partial class AgentFoundationService
             updatedRun = TransitionRun(id, AgentRunStatuses.Ready, AgentStopReasons.ReconciledConfirmed);
         }
         _log.Info(LogSource, $"Звірка (confirm): AgentRun {id}, спроба {aid} → {updatedAttempt.Status}, запуск → {updatedRun.Status} (актор {actorClean}).");
+        SafeVerificationCheckpoint(id, "reconciled_confirm");
         return new AgentReconciliationResult
         {
             RunId = id, RunStatus = updatedRun.Status, AttemptId = aid, AttemptStatus = updatedAttempt.Status,
@@ -226,6 +228,7 @@ public sealed partial class AgentFoundationService
         var why = Clean(reason);
         _log.Info(LogSource, $"Звірка (retry): AgentRun {id}, спроба {aid} → {updatedAttempt.Status}, запуск → {updatedRun.Status}" +
                              (why is null ? "." : $" (причина: {why}).") + " Наступний крок створить новий AttemptId.");
+        SafeVerificationCheckpoint(id, "reconciled_retry");
         return new AgentReconciliationResult
         {
             RunId = id, RunStatus = updatedRun.Status, AttemptId = aid, AttemptStatus = updatedAttempt.Status,
@@ -251,6 +254,7 @@ public sealed partial class AgentFoundationService
         var updatedRun = TransitionRun(id, AgentRunStatuses.Cancelled, why);
         _log.Info(LogSource, $"Звірка (cancel): AgentRun {id} → {updatedRun.Status} (актор {actorClean}, причина: {why}); " +
                              $"скасовано незавершених спроб: {unresolved.Count}.");
+        SafeVerificationCheckpoint(id, "reconciled_cancel");
         return new AgentReconciliationResult
         {
             RunId = id, RunStatus = updatedRun.Status, AttemptId = last?.AttemptId ?? "",
@@ -278,7 +282,7 @@ public sealed partial class AgentFoundationService
             using (var cmd = cn.CreateCommand())
             {
                 cmd.Transaction = tx;
-                cmd.CommandText = $"SELECT {RunColumns} FROM agent_runs WHERE status IN ('RUNNING','RECONCILIATION_REQUIRED') " +
+                cmd.CommandText = $"SELECT {RunColumns} FROM agent_runs WHERE status IN ('RUNNING','VERIFYING','RECONCILIATION_REQUIRED') " +
                                   "ORDER BY created_at ASC, rowid ASC;";
                 using var r = cmd.ExecuteReader();
                 while (r.Read()) runs.Add(ReadRun(r));
@@ -298,13 +302,13 @@ public sealed partial class AgentFoundationService
                 }
 
                 var runTransitioned = false;
-                if (run.Status == AgentRunStatuses.Running)
+                if (run.Status is AgentRunStatuses.Running or AgentRunStatuses.Verifying)
                 {
                     using var cmd = cn.CreateCommand();
                     cmd.Transaction = tx;
                     cmd.CommandText =
                         "UPDATE agent_runs SET status = $status, stop_reason = $reason, updated_at = $updated " +
-                        "WHERE id = $id AND status = 'RUNNING';";
+                        "WHERE id = $id AND status IN ('RUNNING','VERIFYING');";
                     cmd.Parameters.AddWithValue("$status", AgentRunStatuses.ReconciliationRequired);
                     cmd.Parameters.AddWithValue("$reason", AgentStopReasons.StaleOperationAfterRestart);
                     cmd.Parameters.AddWithValue("$updated", now);
@@ -352,6 +356,8 @@ public sealed partial class AgentFoundationService
             _log.Warn(LogSource, ev.Message);
             try { _database.RecordSystemEvent("agent_reconciliation", LogSource, ev.Message, ev.Meta); }
             catch (Exception ex) { _log.Warn(LogSource, $"Не вдалося записати подію звірки в system_events: {ex.Message}"); }
+            if (ev.Meta.TryGetValue("runId", out var affectedRunId) && !string.IsNullOrWhiteSpace(affectedRunId))
+                SafeVerificationCheckpoint(affectedRunId, "startup_reconciliation");
         }
         if (affected.Count == 0)
             _log.Info(LogSource, "Startup reconciliation: незавершених AgentRun (RUNNING) не виявлено.");
@@ -422,15 +428,8 @@ public sealed partial class AgentFoundationService
         var status = result.Status;
         if (status == ToolExecutionStatuses.Succeeded || result.Success)
         {
-            UpdateAttemptStatus(attempt.AttemptId, AgentStepAttemptStatuses.Succeeded, null, requestId);
-            TransitionRun(run.RunId, AgentRunStatuses.Running);
-            TaskPlan? plan = null;
-            if (!string.IsNullOrWhiteSpace(attempt.PlanId) && TaskPlanner is not null)
-            {
-                try { plan = TaskPlanner.GetPlan(attempt.PlanId!); } catch (NomadException) { plan = null; }
-            }
-            if (plan is not null && plan.Status == PlanStatuses.Completed)
-                TransitionRun(run.RunId, AgentRunStatuses.Completed, AgentStopReasons.PlanCompleted);
+            // Wave 3: після підтвердження рівня B крок так само проходить явну перевірку (VERIFY).
+            ApplyVerifiedApprovalSuccess(run, attempt, result);
             return;
         }
         if (status == ToolExecutionStatuses.Failed && result.ErrorCode == ToolErrorCodes.ResourceLimitExceeded)
@@ -552,6 +551,17 @@ public sealed partial class AgentFoundationService
                 RunId = runId, RunStatus = run.Status, Outcome = AgentLoopOutcomes.ReconciliationRequired,
                 Reason = run.StopReason, PlanId = run.ActivePlanId,
                 Message = "Запуск у RECONCILIATION_REQUIRED: потрібна явна звірка (confirm / retry / cancel); автопоновлення заборонено."
+            };
+        }
+
+        // Wave 3: PAUSED не відновлюється автоматично — лише контрольовано через ResumeFromCheckpoint.
+        if (run.Status == AgentRunStatuses.Paused)
+        {
+            return new AgentLoopResult
+            {
+                RunId = runId, RunStatus = run.Status, Outcome = AgentLoopOutcomes.Paused,
+                Reason = run.StopReason, PlanId = run.ActivePlanId,
+                Message = "Запуск на паузі (PAUSED): автопоновлення не виконується; потрібне контрольоване відновлення з контрольної точки."
             };
         }
 
@@ -747,25 +757,8 @@ public sealed partial class AgentFoundationService
 
         if (tool.Success || status == ToolExecutionStatuses.Succeeded)
         {
-            var okAttempt = UpdateAttemptStatus(attempt.AttemptId, AgentStepAttemptStatuses.Succeeded, null, tool.RequestId);
-            var after = TaskPlanner!.GetPlan(plan.Id);
-            var completedPlan = after.Status == PlanStatuses.Completed;
-            var updatedRun = completedPlan
-                ? TransitionRun(runId, AgentRunStatuses.Completed, AgentStopReasons.PlanCompleted)
-                : GetRun(runId) ?? throw RunNotFound(runId);
-            var outcome = completedPlan ? AgentLoopOutcomes.Completed : AgentLoopOutcomes.StepCompleted;
-            var item = new AgentStepLoopResult
-            {
-                StepId = step.Id, StepNumber = step.Number, StepName = step.Name, Outcome = outcome,
-                AttemptId = okAttempt.AttemptId, IdempotencyKey = key, ToolRequestId = tool.RequestId,
-                ToolStatus = status, Executed = true, Message = tool.Message
-            };
-            return new AgentLoopResult
-            {
-                RunId = runId, RunStatus = updatedRun.Status, Outcome = outcome,
-                Reason = completedPlan ? AgentStopReasons.PlanCompleted : null, PlanId = plan.Id, StepId = step.Id,
-                StepsExecuted = 1, Steps = new[] { item }, Message = tool.Message
-            };
+            // Wave 3: успіх інструмента ≠ підтверджений критерій — крок проходить явну перевірку (VERIFY).
+            return ApplyVerifiedStepSuccess(runId, plan, step, attempt, key, tool);
         }
 
         if (status == ToolExecutionStatuses.Failed && tool.ErrorCode == ToolErrorCodes.ResourceLimitExceeded)
@@ -1168,7 +1161,9 @@ public sealed partial class AgentFoundationService
             PlanId = result.PlanId, StepId = result.StepId,
             StepsExecuted = collected.Count(s => s.Executed),
             StepsSkipped = collected.Count(s => s.DuplicateSkipped),
-            Steps = collected, Message = result.Message
+            Steps = collected, VerificationOutcome = result.VerificationOutcome,
+            VerificationReason = result.VerificationReason, VerificationId = result.VerificationId,
+            Message = result.Message
         };
     }
 

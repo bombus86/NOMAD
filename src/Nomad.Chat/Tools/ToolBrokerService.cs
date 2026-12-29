@@ -85,6 +85,11 @@ public sealed class ToolBrokerService : IToolBroker, IDisposable
 
     public ToolWorkspace Workspace => _workspace;
 
+    // Wave 3: лише читання незмінних шляхів/конфігурації для наявних безпечних механізмів (кошик NOMAD).
+    public NomadPaths Paths => _paths;
+
+    public NomadConfig Config => _config;
+
     private void RegisterBuiltIns()
     {
         foreach (var tool in new ITool[]

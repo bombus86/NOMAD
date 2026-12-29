@@ -45,10 +45,10 @@ public sealed class DatabaseTests
         db.Initialize();
 
         Assert.True(File.Exists(paths.DatabasePath));
-        // NOMAD AI AGENT ENGINE — WAVE 1: актуальна схема v10 (адитивна міграція agent_runs / agent_step_attempts).
-        Assert.Equal(10, db.SchemaVersion);
-        Assert.Equal(10, db.LatestSchemaVersion);
-        Assert.Equal(10, ReadUserVersion(paths.DatabasePath));
+        // NOMAD AI AGENT ENGINE — WAVE 3: актуальна схема v11 (адитивні таблиці agent_verifications / agent_checkpoints / agent_rollbacks).
+        Assert.Equal(11, db.SchemaVersion);
+        Assert.Equal(11, db.LatestSchemaVersion);
+        Assert.Equal(11, ReadUserVersion(paths.DatabasePath));
         Assert.Equal(1, Scalar(paths.DatabasePath, "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='settings';"));
         Assert.Equal(1, Scalar(paths.DatabasePath, "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='system_events';"));
         Assert.Equal(1, Scalar(paths.DatabasePath, "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='conversations';"));
@@ -79,7 +79,7 @@ public sealed class DatabaseTests
         var status = db.GetStatus();
         Assert.True(status.Exists);
         Assert.Equal(1, status.SystemEvents);
-        Assert.Equal(10, status.SchemaVersion);
+        Assert.Equal(11, status.SchemaVersion);
         Assert.True(status.SizeBytes > 0);
     }
 

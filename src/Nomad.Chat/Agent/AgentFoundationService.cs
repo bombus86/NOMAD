@@ -51,6 +51,9 @@ public sealed partial class AgentFoundationService : IAgentOrchestrator
     /// <summary>Наявний Tool Broker (єдина точка виконання дозволених дій); використовується в Wave 2, не дублюється.</summary>
     public ToolBrokerService? ToolBroker { get; }
 
+    /// <summary>Wave 3: вузький сервіс перевірки результатів, контрольних точок і безпечних відкатів (не Orchestrator).</summary>
+    public AgentVerificationService Verification { get; }
+
     public AgentFoundationService(NomadDatabase database, INomadLog log,
         TaskPlannerService? taskPlanner = null, ToolBrokerService? toolBroker = null,
         Func<DateTimeOffset>? clock = null)
@@ -60,6 +63,7 @@ public sealed partial class AgentFoundationService : IAgentOrchestrator
         TaskPlanner = taskPlanner;
         ToolBroker = toolBroker;
         _clock = clock ?? (() => DateTimeOffset.UtcNow);
+        Verification = new AgentVerificationService(database, log, taskPlanner, toolBroker, _clock, _writeLock);
     }
 
     // ==================== AgentRun: життєвий цикл ====================
@@ -162,7 +166,14 @@ public sealed partial class AgentFoundationService : IAgentOrchestrator
         var id = Clean(runId);
         if (id is null) throw RunNotFound(runId);
         var target = NormalizeRunStatus(toStatus) ?? throw InvalidStatus(toStatus, "AgentRun");
-        return ApplyRunTransition(id, target, reason, activePlanId, stopRequest: false);
+        var updated = ApplyRunTransition(id, target, reason, activePlanId, stopRequest: false);
+        if (target == AgentRunStatuses.Paused)
+        {
+            // Wave 3: явна пауза фіксує контрольну точку для контрольованого відновлення.
+            try { Verification.CreateCheckpoint(id, "run_paused"); }
+            catch (Exception ex) { _log.Warn(LogSource, $"Не вдалося створити контрольну точку паузи для AgentRun {id}: {ex.Message}"); }
+        }
+        return updated;
     }
 
     public AgentRun RequestStop(string runId, string reason = DefaultStopReason)

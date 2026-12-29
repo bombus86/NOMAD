@@ -431,6 +431,66 @@ public static class DatabaseMigrations
             CREATE INDEX IF NOT EXISTS ix_agent_step_attempts_run ON agent_step_attempts(run_id, started_at);
             CREATE INDEX IF NOT EXISTS ix_agent_step_attempts_step ON agent_step_attempts(run_id, plan_id, step_id, attempt_number);
             CREATE UNIQUE INDEX IF NOT EXISTS ux_agent_step_attempts_idempotency ON agent_step_attempts(run_id, idempotency_key) WHERE idempotency_key <> '';
+            """),
+        // NOMAD AI AGENT ENGINE — WAVE 3 (VERIFICATION & RECOVERY): строго адитивна міграція v11.
+        // Створюються ЛИШЕ нові таблиці agent_verifications, agent_checkpoints, agent_rollbacks;
+        // жодна таблиця v9/v10 не змінюється, не перебудовується й не видаляється.
+        new(11, "agent-engine-wave3-verification-recovery", """
+            CREATE TABLE IF NOT EXISTS agent_verifications (
+                id TEXT PRIMARY KEY,
+                run_id TEXT NOT NULL,
+                plan_id TEXT NULL,
+                step_id TEXT NULL,
+                attempt_id TEXT NOT NULL,
+                tool_id TEXT NULL,
+                tool_request_id TEXT NULL,
+                outcome TEXT NOT NULL,
+                reason_code TEXT NOT NULL DEFAULT '',
+                details TEXT NOT NULL DEFAULT '',
+                evidence TEXT NOT NULL DEFAULT '{}',
+                verified_at TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS ix_agent_verifications_run ON agent_verifications(run_id, verified_at);
+            CREATE INDEX IF NOT EXISTS ix_agent_verifications_attempt ON agent_verifications(attempt_id);
+
+            CREATE TABLE IF NOT EXISTS agent_checkpoints (
+                id TEXT PRIMARY KEY,
+                run_id TEXT NOT NULL,
+                plan_id TEXT NULL,
+                step_id TEXT NULL,
+                attempt_id TEXT NULL,
+                run_status TEXT NOT NULL,
+                plan_status TEXT NULL,
+                steps_used INTEGER NOT NULL DEFAULT 0,
+                tool_retries_used INTEGER NOT NULL DEFAULT 0,
+                llm_replans_used INTEGER NOT NULL DEFAULT 0,
+                max_tool_retries INTEGER NOT NULL DEFAULT 0,
+                max_llm_replans INTEGER NOT NULL DEFAULT 0,
+                max_steps_per_run INTEGER NOT NULL DEFAULT 0,
+                max_duration_seconds INTEGER NOT NULL DEFAULT 0,
+                last_verified_step_id TEXT NULL,
+                checkpoint_hash TEXT NOT NULL,
+                note TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS ix_agent_checkpoints_run ON agent_checkpoints(run_id, created_at);
+
+            CREATE TABLE IF NOT EXISTS agent_rollbacks (
+                id TEXT PRIMARY KEY,
+                run_id TEXT NOT NULL,
+                attempt_id TEXT NOT NULL,
+                plan_id TEXT NULL,
+                step_id TEXT NULL,
+                tool_id TEXT NULL,
+                status TEXT NOT NULL,
+                reason TEXT NOT NULL DEFAULT '',
+                details TEXT NOT NULL DEFAULT '',
+                restore_reference TEXT NULL,
+                created_at TEXT NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS ix_agent_rollbacks_run ON agent_rollbacks(run_id, created_at);
+            CREATE INDEX IF NOT EXISTS ix_agent_rollbacks_attempt ON agent_rollbacks(attempt_id);
             """)
     };
 

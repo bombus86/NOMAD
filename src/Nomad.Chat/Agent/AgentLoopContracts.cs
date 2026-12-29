@@ -30,6 +30,8 @@ public static class AgentLoopOutcomes
     public const string Cancelled = "CANCELLED";
     /// <summary>Повторний виклик з тим самим IdempotencyKey: виконання не дублювалося.</summary>
     public const string DuplicateSkipped = "DUPLICATE_SKIPPED";
+    /// <summary>Запуск на паузі (PAUSED): керований цикл не виконує кроків до контрольованого відновлення.</summary>
+    public const string Paused = "PAUSED";
 }
 
 /// <summary>Явні рішення ручної звірки (reconciliation) після RECONCILIATION_REQUIRED.</summary>
@@ -66,6 +68,10 @@ public static class AgentStopReasons
     public const string ReconciledConfirmed = "reconciled_confirmed";
     public const string ReconciledRetry = "reconciled_retry";
     public const string ReconciledCancelled = "reconciled_cancelled";
+    // Wave 3: причини зупинки/звірки під час явної перевірки результатів (VERIFY).
+    public const string VerificationFailedPrefix = "verification_failed:";
+    public const string VerificationIndeterminatePrefix = "verification_indeterminate:";
+    public const string RecoveredFromCheckpoint = "recovered_from_checkpoint";
 }
 
 /// <summary>Коди помилок, що записуються в agent_step_attempts.error_code циклом Wave 2.</summary>
@@ -97,6 +103,10 @@ public sealed class AgentStepLoopResult
     public bool Executed { get; init; }
     /// <summary>true — виконання не дублювалося через наявний IdempotencyKey / уже завершений крок.</summary>
     public bool DuplicateSkipped { get; init; }
+    // Wave 3: явний вердикт перевірки результатів (VERIFIED / UNVERIFIED / VERIFICATION_FAILED).
+    public string? VerificationOutcome { get; init; }
+    public string? VerificationReason { get; init; }
+    public string? VerificationId { get; init; }
     public string Message { get; init; } = "";
 }
 
@@ -115,6 +125,10 @@ public sealed class AgentLoopResult
     public int StepsExecuted { get; init; }
     public int StepsSkipped { get; init; }
     public IReadOnlyList<AgentStepLoopResult> Steps { get; init; } = Array.Empty<AgentStepLoopResult>();
+    // Wave 3: вердикт перевірки останнього виконаного кроку (якщо перевірка відбувалася).
+    public string? VerificationOutcome { get; init; }
+    public string? VerificationReason { get; init; }
+    public string? VerificationId { get; init; }
     public string Message { get; init; } = "";
 }
 
